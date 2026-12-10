@@ -146,6 +146,13 @@ function countPyqRepeats(pyqStr) {
     if (!matches) return 0;
     return new Set(matches).size;
 }
+function countWords(text) {
+    const cleaned = String(text || '')
+        .replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, ' math ')
+        .trim();
+    if (!cleaned) return 0;
+    return cleaned.split(/\s+/).filter(Boolean).length;
+}
 
 function showToast(msg) {
     const toast = $('toast');
@@ -883,6 +890,7 @@ function initPublicPage() {
             const safeImg = sanitizeUrl(item.image_url, true);
             const ytEmbed = getYouTubeEmbedUrl(item.video_url);
             const repeats = countPyqRepeats(item.pyq_year);
+            const wordCount = countWords(item.answer);
 
             const prioBadge =
                 item.priority === 'sure_shot'
@@ -915,6 +923,7 @@ function initPublicPage() {
                         <div class="qa-answer-box">
                             <div class="answer-header">
                                 <span class="answer-label">Verified Solution</span>
+                                <span class="badge badge-tag">${wordCount} ${wordCount === 1 ? 'Word' : 'Words'}</span>
                                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                                     ${ytEmbed ? `<button class="btn btn-sm btn-rose watch-vid-btn" data-id="${item.id}">Watch Video</button>` : ''}
                                     <button class="btn btn-sm speak-btn" data-id="${item.id}">Listen</button>
@@ -3252,3 +3261,4 @@ document.addEventListener('DOMContentLoaded', () => {
         initAdminPage();
     }
 });
+
