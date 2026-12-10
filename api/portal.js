@@ -2,14 +2,12 @@ const { getSupabaseAdmin, parseJsonBody } = require('./_supabase');
 
 module.exports = async function handler(req, res) {
     res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
 
     try {
         const db = getSupabaseAdmin();
 
-        // GET /api/portal -> Load all public portal data in one clean call
         if (req.method === 'GET') {
-            res.setHeader('Cache-Control', 's-maxage=20, stale-while-revalidate=60');
-
             const [qRes, sRes, dRes, nRes, setRes, cdRes, patRes, mcqRes, chRes, sylRes, pollRes, guideRes, qlRes] =
                 await Promise.all([
                     db.from('questions').select('*').eq('is_published', true).order('is_important', { ascending: false }).order('created_at', { ascending: false }),
@@ -27,7 +25,28 @@ module.exports = async function handler(req, res) {
                     db.from('quick_links').select('*').order('display_order', { ascending: true })
                 ]);
 
-            return res.status(200).json({
+            const named = {
+                questions: qRes,
+                suggestions: sRes,
+                departments: dRes,
+                notices: nRes,
+                settings: setRes,
+                countdowns: cdRes,
+                patterns: patRes,
+                mcqs: mcqRes,
+                cheatsheets: chRes,
+                syllabus: sylRes,
+                polls: pollRes,
+                guides: guideRes,
+                quickLinks: qlRes
+            };
+
+            const errors = {};
+            for (const [k, r] of Object.entries(named)) {
+                if (r && r.error) errors[k] = r.error.message || String(r.error);
+            }
+
+            const payload = {
                 questions: qRes.data || [],
                 suggestions: sRes.data || [],
                 departments: dRes.data || [],
@@ -41,10 +60,15 @@ module.exports = async function handler(req, res) {
                 polls: pollRes.data || [],
                 guides: guideRes.data || [],
                 quickLinks: qlRes.data || []
-            });
+            };
+
+            if (Object.keys(errors).length > 0) {
+                payload._errors = errors;
+            }
+
+            return res.status(200).json(payload);
         }
 
-        // POST /api/portal -> Public actions (vote, unlock, download count, request)
         if (req.method === 'POST') {
             const { action, payload = {} } = parseJsonBody(req);
 
