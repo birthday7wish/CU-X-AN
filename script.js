@@ -252,7 +252,7 @@ function initPublicPage() {
     let siteSettings = {
         whatsapp_channel_url: DEFAULT_WHATSAPP_CHANNEL,
         upi_id: '',
-        upi_name: 'CU X SPECIAL',
+        upi_name: 'PorashonaX',
         upi_qr_url: ''
     };
 
@@ -990,7 +990,7 @@ function initPublicPage() {
             const item = allQuestions.find(q => q.id === copyBtn.dataset.id);
             if (item) {
                 try {
-                    await navigator.clipboard.writeText(`CU X SPECIAL — Not Official, Just Essential\n${item.subject} (${item.semester || ''})\n\nQ: ${item.question}\n\nAns:\n${item.answer}`);
+                    await navigator.clipboard.writeText(`PorashonaX — Not Official, Just Essential\n${item.subject} (${item.semester || ''})\n\nQ: ${item.question}\n\nAns:\n${item.answer}`);
                     showToast('Q&A copied to clipboard!');
                 } catch { showToast('Clipboard blocked'); }
             }
@@ -1096,7 +1096,7 @@ function initPublicPage() {
         ctx.fillStyle = brandGrad;
         ctx.font = '900 64px "Cinzel", serif';
         setTracking('5px');
-        ctx.fillText('CU X SPECIAL', 86, 158);
+        ctx.fillText('PorashonaX', 86, 158);
 
         ctx.fillStyle = '#38bdf8';
         ctx.font = '700 25px "Space Grotesk", sans-serif';
@@ -1150,7 +1150,7 @@ function initPublicPage() {
         const displayChannel = (siteSettings.whatsapp_channel_url || DEFAULT_WHATSAPP_CHANNEL).replace(/^https?:\/\//i, '');
         ctx.fillStyle = '#94a3b8';
         ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('Free all-department Q&As & PDFs on CU X SPECIAL', 86, 1742);
+        ctx.fillText('Free all-department Q&As & PDFs on PorashonaX', 86, 1742);
         ctx.fillStyle = '#4ade80';
         ctx.font = '700 25px "JetBrains Mono", monospace';
         ctx.fillText(displayChannel, 86, 1798);
@@ -1373,7 +1373,7 @@ function initPublicPage() {
             const item = allSuggestions.find(s => s.id === shareBtn.dataset.id);
             if (!item) return;
             const link = buildShareUrl('suggestions', { subject: item.subject, semester: item.semester });
-            const msg = `*CU X SPECIAL* — _Not Official, Just Essential_\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})\nDownload: ${link}\nChannel: ${siteSettings.whatsapp_channel_url}`;
+            const msg = `*PorashonaX* — _Not Official, Just Essential_\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})\nDownload: ${link}\nChannel: ${siteSettings.whatsapp_channel_url}`;
             try { await navigator.clipboard.writeText(msg); showToast('Share message copied!'); }
             catch { showToast('Clipboard blocked'); }
             return;
@@ -1977,7 +1977,7 @@ function initPublicPage() {
         }
         const picked = shuffled.slice(0, Math.min(count, shuffled.length));
 
-        if ($('mockPaperTitle')) $('mockPaperTitle').textContent = `CU X SPECIAL Mock — ${sub || 'All Subjects'} (${sem || 'All Semesters'})`;
+        if ($('mockPaperTitle')) $('mockPaperTitle').textContent = `PorashonaX Mock — ${sub || 'All Subjects'} (${sem || 'All Semesters'})`;
         if ($('mockQuestionsList')) {
             $('mockQuestionsList').innerHTML = picked.map((q, idx) => `
                 <div class="mock-q-item">
@@ -2049,7 +2049,7 @@ function initPublicPage() {
             localStorage.setItem('cux_last_req_ts', String(Date.now()));
             $('requestForm')?.reset();
             $('requestModal')?.classList.add('hidden');
-            showToast('Sent to CU X SPECIAL Admin Inbox!');
+            showToast('Sent to PorashonaX Admin Inbox!');
         } catch (err) {
             showToast(err.message || 'Submission failed');
         } finally {
@@ -2128,7 +2128,7 @@ function initAdminPage() {
     const TOKEN_KEY = 'cux_admin_session_token';
     let adminToken = localStorage.getItem(TOKEN_KEY) || '';
     let currentAdmin = null;
-    let siteSettings = { whatsapp_channel_url: DEFAULT_WHATSAPP_CHANNEL, upi_id: '', upi_name: 'CU X SPECIAL', upi_qr_url: '' };
+    let siteSettings = { whatsapp_channel_url: DEFAULT_WHATSAPP_CHANNEL, upi_id: '', upi_name: 'PorashonaX', upi_qr_url: '' };
 
     let allItems = [];
     let allSuggestions = [];
@@ -2188,7 +2188,7 @@ function initAdminPage() {
             adminToken = result.token;
             localStorage.setItem(TOKEN_KEY, adminToken);
             if ($('loginPassword')) $('loginPassword').value = '';
-            showToast('Welcome to CU X SPECIAL Admin!');
+            showToast('Welcome to PorashonaX Admin!');
             await checkSession();
         } catch (err) {
             showLoginError(`Connection Error: ${err.message}`);
@@ -2336,8 +2336,8 @@ function initAdminPage() {
         const wa = siteSettings.whatsapp_channel_url || DEFAULT_WHATSAPP_CHANNEL;
 
         const text = type === 'suggestion'
-            ? `*NEW SUGGESTION PDF — CU X SPECIAL*\n_Not Official, Just Essential_\n\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})${item.unlock_code ? `\nUnlock Code: *${item.unlock_code}*` : ''}\nDownload: ${link}\nChannel: ${wa}`
-            : `*NEW Q&A — CU X SPECIAL*\n_Not Official, Just Essential_\n\n*${item.subject}* (${item.semester} • ${item.paper_type})\nUnit: ${item.chapter}\nQ: ${item.question.slice(0, 140)}...\nRead Answer: ${link}\nChannel: ${wa}`;
+            ? `*NEW SUGGESTION PDF — PorashonaX*\n_Not Official, Just Essential_\n\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})${item.unlock_code ? `\nUnlock Code: *${item.unlock_code}*` : ''}\nDownload: ${link}\nChannel: ${wa}`
+            : `*NEW Q&A — PorashonaX*\n_Not Official, Just Essential_\n\n*${item.subject}* (${item.semester} • ${item.paper_type})\nUnit: ${item.chapter}\nQ: ${item.question.slice(0, 140)}...\nRead Answer: ${link}\nChannel: ${wa}`;
 
         try { await navigator.clipboard.writeText(text); showToast('Announcement copied for channel!'); }
         catch { showToast('Clipboard blocked'); }
