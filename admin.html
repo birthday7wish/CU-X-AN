@@ -1,133 +1,275 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CU X SPECIAL — Admin Studio | Not Official, Just Essential</title>
+    <title>PorashonaX — Admin Studio | Not Official, Just Essential</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-black: #02040a;
-            --bg-navy: #071026;
-            --glass: rgba(9, 19, 44, 0.78);
-            --glass-strong: rgba(6, 14, 34, 0.92);
-            --border: rgba(96, 165, 250, 0.18);
-            --border-bright: rgba(56, 189, 248, 0.48);
+        /* ==========================================
+           BORDERLESS LIQUID GLASS + FLOWING WAVES TOKENS
+           ========================================== */
+        :root,
+        [data-theme="dark"] {
+            --bg-base: #020612;
+            --bg-grad: radial-gradient(ellipse at 50% -10%, #0d2152 0%, #050b1d 48%, #02040a 100%);
+            --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cpath d='M0 24 Q 30 6 60 24 T 120 24' fill='none' stroke='rgba(34,211,238,0.18)' stroke-width='1.15'/%3E%3Cpath d='M0 36 Q 30 18 60 36 T 120 36' fill='none' stroke='rgba(250,204,21,0.12)' stroke-width='0.95'/%3E%3C/svg%3E");
+            --ring-color: rgba(56, 189, 248, 0.12);
+            --ring-color-2: rgba(250, 204, 21, 0.1);
+            --beam-grad: linear-gradient(125deg, transparent 22%, rgba(56, 189, 248, 0.08) 38%, rgba(250, 204, 21, 0.05) 50%, rgba(139, 92, 246, 0.07) 64%, transparent 80%);
+
+            --glass: rgba(9, 19, 44, 0.54);
+            --glass-strong: rgba(6, 14, 34, 0.76);
+            --glass-soft: rgba(255, 255, 255, 0.065);
+            --glass-hover: rgba(255, 255, 255, 0.12);
+            --glass-highlight: rgba(255, 255, 255, 0.16);
+            --glass-highlight-strong: rgba(125, 211, 252, 0.3);
+            --input-bg: rgba(3, 8, 22, 0.58);
+
             --text: #f8fafc;
-            --text-soft: #cbd5e1;
-            --muted: #8aa0c6;
-            --electric: #3b82f6;
-            --cyan: #06b6d4;
-            --cyan-bright: #22d3ee;
-            --gold: #f59e0b;
-            --gold-bright: #ffd700;
-            --rose: #f43f5e;
-            --emerald: #10b981;
-            --violet: #8b5cf6;
-            --shadow-lg: 0 22px 55px rgba(0, 0, 0, 0.7);
+            --text-soft: #d5e1f4;
+            --muted: #8ea5cd;
+
+            --primary: #3b82f6;
+            --primary-grad: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+            --primary-soft: rgba(59, 130, 246, 0.22);
+            --gold: #facc15;
+            --gold-text: #fde047;
+            --gold-soft: rgba(250, 204, 21, 0.19);
+            --rose: #fb7185;
+            --rose-soft: rgba(244, 63, 94, 0.22);
+            --emerald: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.22);
+            --violet: #a78bfa;
+            --violet-soft: rgba(139, 92, 246, 0.22);
+            --cyan: #22d3ee;
+            --cyan-soft: rgba(6, 182, 212, 0.22);
+
+            --orb-1: radial-gradient(circle, rgba(37, 99, 235, 0.62), transparent 68%);
+            --orb-2: radial-gradient(circle, rgba(6, 182, 212, 0.52), transparent 68%);
+            --orb-3: radial-gradient(circle, rgba(139, 92, 246, 0.46), transparent 68%);
+            --orb-4: radial-gradient(circle, rgba(245, 158, 11, 0.38), transparent 70%);
+
+            --shadow-sm: inset 0 1px 0 0 var(--glass-highlight), 0 10px 28px rgba(0, 0, 0, 0.4);
+            --shadow-md: inset 0 1px 0 0 var(--glass-highlight-strong), 0 18px 46px rgba(0, 0, 0, 0.54);
+            --shadow-lg: inset 0 1px 0 0 var(--glass-highlight-strong), 0 26px 66px rgba(0, 0, 0, 0.7);
+        }
+
+        [data-theme="light"] {
+            --bg-base: #e9f0fb;
+            --bg-grad: linear-gradient(145deg, #eef5ff 0%, #e4eefc 46%, #f3eeff 100%);
+            --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cpath d='M0 24 Q 30 6 60 24 T 120 24' fill='none' stroke='rgba(29,78,216,0.14)' stroke-width='1.15'/%3E%3Cpath d='M0 36 Q 30 18 60 36 T 120 36' fill='none' stroke='rgba(217,119,6,0.13)' stroke-width='0.95'/%3E%3C/svg%3E");
+            --ring-color: rgba(29, 78, 216, 0.1);
+            --ring-color-2: rgba(217, 119, 6, 0.11);
+            --beam-grad: linear-gradient(125deg, transparent 22%, rgba(59, 130, 246, 0.08) 38%, rgba(245, 158, 11, 0.06) 50%, rgba(124, 58, 237, 0.06) 64%, transparent 80%);
+
+            --glass: rgba(255, 255, 255, 0.64);
+            --glass-strong: rgba(255, 255, 255, 0.82);
+            --glass-soft: rgba(15, 23, 42, 0.055);
+            --glass-hover: rgba(15, 23, 42, 0.1);
+            --glass-highlight: rgba(255, 255, 255, 0.94);
+            --glass-highlight-strong: rgba(255, 255, 255, 1);
+            --input-bg: rgba(255, 255, 255, 0.72);
+
+            --text: #0b132b;
+            --text-soft: #334155;
+            --muted: #586a89;
+
+            --primary: #1d4ed8;
+            --primary-grad: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+            --primary-soft: rgba(29, 78, 216, 0.13);
+            --gold: #d97706;
+            --gold-text: #b45309;
+            --gold-soft: rgba(245, 158, 11, 0.16);
+            --rose: #e11d48;
+            --rose-soft: rgba(225, 29, 72, 0.13);
+            --emerald: #059669;
+            --emerald-soft: rgba(5, 150, 105, 0.14);
+            --violet: #7c3aed;
+            --violet-soft: rgba(124, 58, 237, 0.14);
+            --cyan: #0284c7;
+            --cyan-soft: rgba(2, 132, 199, 0.14);
+
+            --orb-1: radial-gradient(circle, rgba(59, 130, 246, 0.36), transparent 68%);
+            --orb-2: radial-gradient(circle, rgba(6, 182, 212, 0.32), transparent 68%);
+            --orb-3: radial-gradient(circle, rgba(168, 85, 247, 0.25), transparent 68%);
+            --orb-4: radial-gradient(circle, rgba(251, 191, 36, 0.3), transparent 70%);
+
+            --shadow-sm: inset 0 1px 0 0 var(--glass-highlight), 0 8px 26px rgba(15, 23, 42, 0.08);
+            --shadow-md: inset 0 1px 0 0 var(--glass-highlight-strong), 0 16px 38px rgba(15, 23, 42, 0.12);
+            --shadow-lg: inset 0 1px 0 0 var(--glass-highlight-strong), 0 24px 56px rgba(15, 23, 42, 0.17);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Outfit', 'Anek Bangla', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: radial-gradient(circle at top right, #0e204d 0%, #050a19 48%, #020308 100%);
+            font-family: 'Plus Jakarta Sans', 'Anek Bangla', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-base);
             color: var(--text);
             min-height: 100vh;
             overflow-x: hidden;
-            line-height: 1.55;
+            line-height: 1.58;
+            transition: color 0.25s ease;
         }
         .hidden { display: none !important; }
 
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #02040a; }
-        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--electric), var(--cyan), var(--gold)); border-radius: 99px; }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #3b82f6, #06b6d4, #f59e0b); border-radius: 99px; }
 
-        /* Animated Background Scene */
-        .bg-scene { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
-        .bg-grid {
+        /* ==========================================
+           MULTI-LAYER FLOWING WAVES + AURORA SCENE
+           ========================================== */
+        .bg-scene {
+            position: fixed; inset: 0; z-index: -2;
+            background: var(--bg-grad);
+            overflow: hidden; pointer-events: none;
+            transition: background 0.35s ease;
+        }
+        .orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(84px); will-change: transform;
+            animation: auroraDrift 20s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 540px; height: 540px; top: -150px; left: -120px; background: var(--orb-1); }
+        .orb-2 { width: 480px; height: 480px; top: 10%; right: -140px; background: var(--orb-2); animation-delay: -5s; animation-duration: 24s; }
+        .orb-3 { width: 460px; height: 460px; bottom: -140px; left: 14%; background: var(--orb-3); animation-delay: -10s; animation-duration: 26s; }
+        .orb-4 { width: 380px; height: 380px; bottom: 6%; right: 10%; background: var(--orb-4); animation-delay: -7s; animation-duration: 22s; }
+
+        .bg-beams {
+            position: absolute; inset: -25%;
+            background: var(--beam-grad);
+            animation: beamShift 18s ease-in-out infinite alternate;
+        }
+        .bg-pattern {
             position: absolute; inset: 0;
-            background-image:
-                linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
-            background-size: 46px 46px;
-            mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 85%);
+            background-image: var(--bg-pattern);
+            background-size: 120px 48px;
+            animation: waveFlow 14s linear infinite;
+            mask-image: radial-gradient(ellipse 94% 88% at 50% 32%, rgba(0, 0, 0, 0.95) 35%, rgba(0, 0, 0, 0.3) 100%);
+            -webkit-mask-image: radial-gradient(ellipse 94% 88% at 50% 32%, rgba(0, 0, 0, 0.95) 35%, rgba(0, 0, 0, 0.3) 100%);
         }
-        .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4; animation: floatOrb 19s ease-in-out infinite alternate; }
-        .orb-1 { width: 440px; height: 440px; top: -110px; left: -90px; background: radial-gradient(circle, #1d4ed8, transparent 70%); }
-        .orb-2 { width: 400px; height: 400px; bottom: -100px; right: -80px; background: radial-gradient(circle, #06b6d4, transparent 70%); animation-delay: -6s; }
-        .orb-3 { width: 320px; height: 320px; top: 45%; left: 45%; background: radial-gradient(circle, #7c3aed, transparent 72%); opacity: 0.24; animation-delay: -11s; }
+        .bg-rings {
+            position: absolute; top: -180px; left: 50%;
+            width: 820px; height: 820px; margin-left: -410px;
+            border-radius: 50%; border: 1px dashed var(--ring-color);
+            animation: slowSpin 75s linear infinite;
+        }
+        .bg-rings::before, .bg-rings::after { content: ''; position: absolute; border-radius: 50%; }
+        .bg-rings::before { inset: 95px; border: 1px solid var(--ring-color-2); }
+        .bg-rings::after { inset: 210px; border: 1px dotted var(--ring-color); }
 
-        @keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(40px, -30px) scale(1.1); } 100% { transform: translate(-35px, 45px) scale(0.95); } }
+        @keyframes auroraDrift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(55px, 38px) scale(1.14); } 100% { transform: translate(-40px, 65px) scale(0.94); } }
+        @keyframes beamShift { 0% { transform: translateX(-4%) rotate(-2deg); } 100% { transform: translateX(4%) rotate(2deg); } }
+        @keyframes waveFlow { from { background-position: 0 0; } to { background-position: 120px 0; } }
+        @keyframes slowSpin { to { transform: rotate(360deg); } }
         @keyframes textShine { to { background-position: 220% center; } }
-        @keyframes rainbowFlow { to { background-position: 250% 0; } }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Login View */
-        .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-        .login-card {
-            position: relative; width: 100%; max-width: 440px;
-            background: var(--glass-strong); backdrop-filter: blur(22px);
-            border: 1px solid rgba(56, 189, 248, 0.32); border-radius: 22px; padding: 34px 30px;
-            box-shadow: var(--shadow-lg), 0 0 42px rgba(37, 99, 235, 0.2); overflow: hidden;
-            animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        /* SVG Icons */
+        .ico {
+            width: 17px; height: 17px;
+            stroke: currentColor; stroke-width: 2;
+            fill: none; stroke-linecap: round; stroke-linejoin: round;
+            flex-shrink: 0;
         }
-        .login-card::before {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-            background: linear-gradient(90deg, var(--electric), var(--cyan-bright), var(--gold-bright), var(--rose), var(--electric));
-            background-size: 250% 100%; animation: rainbowFlow 5s linear infinite;
+        .ico-sm { width: 15px; height: 15px; }
+
+        /* ==========================================
+           LOGIN SCREEN (BORDERLESS LIQUID GLASS)
+           ========================================== */
+        .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; position: relative; }
+        .login-top-theme { position: fixed; top: 18px; right: 18px; z-index: 20; }
+        .login-card {
+            position: relative; width: 100%; max-width: 430px;
+            background: var(--glass-strong);
+            backdrop-filter: blur(28px) saturate(195%); -webkit-backdrop-filter: blur(28px) saturate(195%);
+            border-radius: 26px; padding: 34px 28px;
+            box-shadow: var(--shadow-lg);
+            animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
         .brand-logo {
-            width: 44px; height: 44px; border-radius: 13px;
-            background: linear-gradient(135deg, #0c1f4a, #030612);
-            border: 1px solid rgba(255, 215, 0, 0.55);
-            display: grid; place-items: center; font-weight: 900; color: var(--gold-bright);
-            box-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
-            flex-shrink: 0;
+            width: 42px; height: 42px; border-radius: 13px;
+            background: linear-gradient(135deg, #0b1938 0%, #1d4ed8 60%, #06b6d4 100%);
+            color: #fde047; display: grid; place-items: center;
+            font-weight: 900; font-size: 1rem;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.36); flex-shrink: 0;
         }
         .brand-title {
-            font-size: 1.35rem; font-weight: 900; letter-spacing: 0.06em;
-            background: linear-gradient(90deg, #ffffff 0%, #38bdf8 30%, #ffd700 60%, #a78bfa 85%, #ffffff 100%);
+            font-size: 1.25rem; font-weight: 900; letter-spacing: 0.04em;
+            background: linear-gradient(90deg, var(--text) 0%, #38bdf8 35%, #f59e0b 70%, var(--text) 100%);
             background-size: 220% auto;
             -webkit-background-clip: text; background-clip: text; color: transparent;
-            animation: textShine 5s linear infinite;
+            animation: textShine 6s linear infinite;
         }
-        .brand-sub { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--cyan-bright); font-weight: 700; display: block; }
-        .login-card p { color: var(--text-soft); font-size: 0.91rem; margin-bottom: 20px; }
+        .brand-sub { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--cyan); font-weight: 800; display: block; }
+        [data-theme="light"] .brand-sub { color: var(--primary); }
+        .login-card p { color: var(--text-soft); font-size: 0.9rem; margin-bottom: 20px; }
 
-        /* Header */
-        header { position: sticky; top: 0; z-index: 40; background: rgba(3, 7, 18, 0.86); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
-        .header-inner { max-width: 1320px; margin: 0 auto; padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-        .header-brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .admin-pill { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; padding: 4px 10px; border-radius: 999px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.45); color: #6ee7b7; }
-        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        /* ==========================================
+           FLOATING LIQUID-GLASS HEADER
+           ========================================== */
+        .navbar-shell { position: sticky; top: 0; z-index: 45; padding: 12px 14px 6px; }
+        .navbar {
+            max-width: 1320px; margin: 0 auto;
+            background: var(--glass-strong);
+            backdrop-filter: blur(26px) saturate(195%); -webkit-backdrop-filter: blur(26px) saturate(195%);
+            border-radius: 20px; padding: 10px 16px;
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+            box-shadow: var(--shadow-md);
+        }
+        .header-brand { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+        .admin-pill {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 700;
+            padding: 4px 10px; border-radius: 999px;
+            background: var(--emerald-soft); color: var(--emerald);
+        }
+        .header-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
 
-        /* Navigation Tabs */
-        .admin-nav-wrap { max-width: 1320px; margin: 20px auto 0; padding: 0 20px; }
-        .admin-tabs { display: flex; gap: 9px; flex-wrap: wrap; }
+        .icon-btn {
+            width: 38px; height: 38px; border-radius: 12px;
+            border: none; background: var(--glass-soft); color: var(--text);
+            display: grid; place-items: center; cursor: pointer; text-decoration: none;
+            transition: transform 0.18s, background-color 0.18s;
+            flex-shrink: 0;
+        }
+        .icon-btn:hover { transform: translateY(-2px); background: var(--glass-hover); }
+
+        /* ==========================================
+           8-TAB STUDIO NAVIGATION
+           ========================================== */
+        .admin-nav-wrap { max-width: 1320px; margin: 14px auto 0; padding: 0 14px; }
+        .admin-tabs {
+            display: flex; gap: 6px; overflow-x: auto; padding: 5px;
+            background: var(--glass); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+            border-radius: 16px; box-shadow: var(--shadow-sm);
+        }
         .admin-tab {
-            padding: 10px 16px; border-radius: 13px; border: 1px solid var(--border);
-            background: var(--glass); color: var(--text-soft); font-family: inherit;
-            font-size: 0.89rem; font-weight: 700; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;
+            padding: 9px 14px; border-radius: 12px; border: none;
+            background: transparent; color: var(--text-soft); font-family: inherit;
+            font-size: 0.84rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 7px;
+            transition: background-color 0.18s, color 0.18s;
         }
-        .admin-tab:hover { border-color: var(--cyan-bright); color: #fff; transform: translateY(-1px); }
+        .admin-tab:hover { color: var(--text); background: var(--glass-hover); }
         .admin-tab.active {
-            background: linear-gradient(135deg, rgba(29, 78, 216, 0.44), rgba(6, 182, 212, 0.25));
-            border-color: var(--cyan-bright); color: #fff;
-            box-shadow: 0 8px 24px rgba(6, 182, 212, 0.22);
+            background: var(--primary-grad); color: #ffffff;
+            box-shadow: 0 5px 16px rgba(37, 99, 235, 0.36);
         }
         .tab-badge {
-            background: var(--rose); color: #fff; font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+            background: #f43f5e; color: #fff; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
         }
 
-        /* Dashboard Containers */
+        /* ==========================================
+           DASHBOARD GRIDS & GLASS PANELS
+           ========================================== */
         .dashboard-container {
-            max-width: 1320px; margin: 18px auto 70px; padding: 0 20px;
-            display: grid; grid-template-columns: 460px 1fr; gap: 22px; align-items: start;
+            max-width: 1320px; margin: 16px auto 76px; padding: 0 14px;
+            display: grid; grid-template-columns: 455px 1fr; gap: 18px; align-items: start;
+            animation: fadeUp 0.28s ease;
         }
         .dashboard-container.equal-cols { grid-template-columns: 1fr 1fr; }
         .dashboard-container.single-col { grid-template-columns: 1fr; }
@@ -136,131 +278,204 @@
         }
 
         .panel {
-            position: relative; background: var(--glass); backdrop-filter: blur(20px);
-            border: 1px solid var(--border); border-radius: 20px; padding: 22px;
-            box-shadow: var(--shadow-lg); overflow: hidden;
+            background: var(--glass);
+            backdrop-filter: blur(22px) saturate(195%); -webkit-backdrop-filter: blur(22px) saturate(195%);
+            border-radius: 22px; padding: 20px;
+            box-shadow: var(--shadow-sm);
         }
-        .panel::before {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-            background: linear-gradient(90deg, transparent, var(--cyan-bright), var(--gold-bright), transparent); opacity: 0.75;
+        .panel-title {
+            font-size: 1.08rem; font-weight: 800; margin-bottom: 14px;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
         }
-        .panel-title { font-size: 1.12rem; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-        .panel-stack { display: flex; flex-direction: column; gap: 20px; }
+        .panel-stack { display: flex; flex-direction: column; gap: 18px; }
 
-        /* Forms */
-        .field { margin-bottom: 12px; }
-        .field label { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 5px; }
+        /* ==========================================
+           BORDERLESS INPUTS & FORMS
+           ========================================== */
+        .field { margin-bottom: 11px; }
+        .field label {
+            display: block; font-size: 0.73rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 5px;
+        }
         .field-hint { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
         .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         @media (max-width: 500px) { .field-grid { grid-template-columns: 1fr; } }
 
-        input[type="text"], input[type="password"], input[type="url"], input[type="datetime-local"], select, textarea {
-            width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-            background: rgba(3, 8, 22, 0.88); color: var(--text); font-family: inherit; font-size: 0.91rem; outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
+        input[type="text"], input[type="password"], input[type="url"], input[type="number"], input[type="datetime-local"], select, textarea {
+            width: 100%; padding: 10px 12px; border: none; border-radius: 12px;
+            background: var(--input-bg); color: var(--text); font-family: inherit; font-size: 0.9rem; outline: none;
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+            transition: box-shadow 0.18s, background-color 0.18s;
         }
-        textarea { resize: vertical; min-height: 86px; line-height: 1.55; }
-        input::placeholder, textarea::placeholder { color: #64748b; }
-        input:focus, select:focus, textarea:focus { border-color: var(--cyan-bright); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16); }
-        select option { background: #060e24; color: #f8fafc; }
+        textarea { resize: vertical; min-height: 82px; line-height: 1.55; }
+        input::placeholder, textarea::placeholder { color: var(--muted); }
+        input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 2px var(--cyan); }
+        [data-theme="dark"] select option { background: #081228; color: #f8fafc; }
+        [data-theme="light"] select option { background: #ffffff; color: #0f172a; }
 
-        .file-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; background: rgba(3, 8, 22, 0.65); border: 1px dashed var(--border-bright); border-radius: 10px; padding: 9px 11px; }
+        .file-box {
+            margin-top: 6px; display: flex; gap: 8px; align-items: center;
+            background: var(--glass-soft); border-radius: 12px; padding: 9px 11px;
+        }
         .file-box input[type="file"] { font-size: 0.8rem; color: var(--text-soft); width: 100%; }
 
-        .check-row { display: flex; gap: 16px; flex-wrap: wrap; margin: 13px 0 16px; padding: 11px 14px; background: rgba(3, 8, 22, 0.65); border: 1px solid var(--border); border-radius: 12px; }
-        .check-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.89rem; font-weight: 600; cursor: pointer; }
-        .check-label input { width: 17px; height: 17px; accent-color: var(--cyan-bright); cursor: pointer; }
-        .img-preview { margin-top: 10px; max-width: 100%; max-height: 150px; border-radius: 10px; border: 1px solid var(--border-bright); }
-
-        /* Buttons */
-        .btn {
-            border: 1px solid var(--border); background: rgba(12, 26, 58, 0.78); color: var(--text);
-            padding: 9px 14px; border-radius: 10px; font-family: inherit; font-size: 0.85rem; font-weight: 600;
-            cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-            transition: transform 0.16s ease, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        .check-row {
+            display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0 15px;
+            padding: 10px 13px; background: var(--glass-soft); border-radius: 13px;
         }
-        .btn:hover { transform: translateY(-2px); border-color: var(--cyan-bright); box-shadow: 0 8px 20px rgba(6, 182, 212, 0.22); background: rgba(18, 38, 84, 0.95); }
-        .btn-primary { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); border-color: rgba(56, 189, 248, 0.65); color: #fff; }
-        .btn-gold { background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(255, 215, 0, 0.14)); border-color: rgba(255, 215, 0, 0.65); color: var(--gold-bright); }
-        .btn-green { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
-        .btn-danger { background: rgba(244, 63, 94, 0.16); border-color: rgba(251, 113, 133, 0.5); color: #fda4af; }
-        .btn-danger:hover { border-color: #f43f5e; background: rgba(244, 63, 94, 0.28); }
-        .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
-        .btn-block { width: 100%; padding: 11px 16px; font-size: 0.94rem; }
+        .check-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+        .check-label input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+        .img-preview { margin-top: 10px; max-width: 100%; max-height: 145px; border-radius: 12px; }
 
-        /* Stats & Toolbars */
+        /* ==========================================
+           BORDERLESS BUTTONS
+           ========================================== */
+        .btn {
+            border: none; background: var(--glass-soft); color: var(--text);
+            padding: 8px 13px; border-radius: 11px; font-family: inherit; font-size: 0.83rem; font-weight: 700;
+            cursor: pointer; text-decoration: none;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            transition: transform 0.16s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .btn:hover { transform: translateY(-2px); background: var(--glass-hover); }
+        .btn-primary { background: var(--primary-grad); color: #ffffff; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.34); }
+        .btn-gold { background: var(--gold-soft); color: var(--gold-text); }
+        .btn-green { background: var(--emerald-soft); color: var(--emerald); }
+        .btn-danger { background: var(--rose-soft); color: var(--rose); }
+        .btn-sm { padding: 6px 10px; font-size: 0.77rem; border-radius: 9px; }
+        .btn-block { width: 100%; padding: 11px 16px; font-size: 0.92rem; }
+
+        /* ==========================================
+           STATS, BULK BAR & ITEM CARDS
+           ========================================== */
         .stats-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
         @media (max-width: 580px) { .stats-mini { grid-template-columns: repeat(2, 1fr); } }
-        .stat-box { background: rgba(3, 8, 22, 0.78); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
-        .stat-box small { color: var(--muted); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; display: block; }
-        .stat-box strong { font-size: 1.45rem; font-family: 'JetBrains Mono', monospace; }
+        .stat-box { background: var(--glass-soft); border-radius: 14px; padding: 11px 13px; }
+        .stat-box small { color: var(--muted); font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; display: block; }
+        .stat-box strong { font-size: 1.42rem; font-family: 'JetBrains Mono', monospace; }
 
-        .list-toolbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
-        .list-toolbar input[type="text"] { flex: 1; min-width: 180px; }
-        .list-toolbar select { width: auto; min-width: 155px; }
+        .list-toolbar { display: flex; gap: 9px; margin-bottom: 11px; flex-wrap: wrap; align-items: center; }
+        .list-toolbar input[type="text"] { flex: 1; min-width: 170px; }
+        .list-toolbar select { width: auto; min-width: 150px; }
 
-        /* Bulk Actions Strip */
         .bulk-controls-row {
             display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-            background: rgba(3, 8, 22, 0.72); border: 1px solid var(--border); border-radius: 12px;
-            padding: 9px 13px; margin-bottom: 12px;
+            background: var(--glass-soft); border-radius: 13px; padding: 9px 13px; margin-bottom: 12px;
         }
         .bulk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .bulk-bar select { width: auto; padding: 6px 10px; font-size: 0.82rem; }
+        .bulk-bar select { width: auto; padding: 6px 10px; font-size: 0.8rem; }
 
-        /* Admin Lists */
-        .admin-qa-list { display: flex; flex-direction: column; gap: 11px; max-height: 74vh; overflow-y: auto; padding-right: 4px; }
-        .admin-qa-item { position: relative; background: rgba(4, 10, 26, 0.86); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; transition: border-color 0.2s; }
-        .admin-qa-item:hover { border-color: var(--border-bright); }
-        .admin-qa-item.important-row { border-color: rgba(255, 215, 0, 0.45); background: linear-gradient(135deg, rgba(16, 26, 56, 0.9), rgba(14, 14, 28, 0.92)); }
-        .admin-qa-item.important-row::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 6px 6px 0; background: linear-gradient(180deg, var(--gold-bright), var(--gold), var(--rose)); }
+        .admin-qa-list { display: flex; flex-direction: column; gap: 10px; max-height: 74vh; overflow-y: auto; padding-right: 4px; }
+        .admin-qa-item {
+            position: relative; background: var(--glass-soft); border-radius: 15px; padding: 14px 16px;
+            transition: background-color 0.18s;
+        }
+        .admin-qa-item:hover { background: var(--glass-hover); }
+        .admin-qa-item.important-row::before {
+            content: ''; position: absolute; left: 0; top: 12px; bottom: 12px;
+            width: 4px; border-radius: 0 6px 6px 0;
+            background: linear-gradient(180deg, #facc15, #f97316);
+        }
 
-        .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; font-size: 0.72rem; font-weight: 700; }
-        .tag { padding: 2px 8px; border-radius: 999px; background: rgba(15, 28, 60, 0.9); border: 1px solid var(--border); color: var(--text-soft); }
-        .tag-sub { background: rgba(37, 99, 235, 0.25); border-color: rgba(96, 165, 250, 0.42); color: #93c5fd; }
-        .tag-chap { background: rgba(6, 182, 212, 0.16); border-color: rgba(34, 211, 238, 0.35); color: #67e8f9; }
-        .tag-sureshot { background: rgba(244, 63, 94, 0.22); border-color: rgba(251, 113, 133, 0.55); color: #fda4af; }
-        .tag-high { background: rgba(245, 158, 11, 0.2); border-color: rgba(255, 215, 0, 0.45); color: var(--gold-bright); }
-        .tag-draft { background: rgba(244, 63, 94, 0.2); border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
-        .tag-green { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+        .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; font-size: 0.71rem; font-weight: 700; }
+        .tag { padding: 3px 9px; border-radius: 999px; background: var(--glass-soft); color: var(--text-soft); }
+        .tag-sub { background: var(--primary-soft); color: var(--primary); }
+        .tag-chap { background: var(--cyan-soft); color: var(--cyan); }
+        .tag-sureshot { background: var(--rose-soft); color: var(--rose); }
+        .tag-high { background: var(--gold-soft); color: var(--gold-text); }
+        .tag-draft { background: var(--rose-soft); color: var(--rose); }
+        .tag-green { background: var(--emerald-soft); color: var(--emerald); }
 
-        .q-preview { font-weight: 700; font-size: 0.96rem; color: #fff; margin-bottom: 4px; }
-        .a-preview { font-size: 0.84rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 11px; }
-        .item-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+        .q-preview { font-weight: 700; font-size: 0.94rem; color: var(--text); margin-bottom: 4px; }
+        .a-preview { font-size: 0.83rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px; }
+        .item-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
-        .error-msg { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(251, 113, 133, 0.5); color: #fda4af; padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; font-weight: 600; }
+        .error-msg {
+            background: var(--rose-soft); color: var(--rose);
+            padding: 10px 13px; border-radius: 12px; font-size: 0.84rem; margin-bottom: 14px; font-weight: 700;
+        }
 
         .toast {
             position: fixed; bottom: 24px; right: 24px;
-            background: linear-gradient(135deg, #0b1c44, #030712); color: #fff;
-            border: 1px solid var(--cyan-bright);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 22px rgba(34, 211, 238, 0.28);
-            padding: 12px 18px; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
-            opacity: 0; pointer-events: none; transform: translateY(14px);
-            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1); z-index: 95;
+            background: rgba(7, 15, 36, 0.92); backdrop-filter: blur(18px); color: #ffffff;
+            padding: 12px 18px; border-radius: 14px; font-size: 0.88rem; font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            opacity: 0; pointer-events: none; transform: translateY(12px);
+            transition: all 0.24s ease; z-index: 98;
         }
         .toast.show { opacity: 1; transform: translateY(0); }
+        /* ==========================================
+           COMPLETE TYPOGRAPHY PAIRING (ADMIN STUDIO)
+           ========================================== */
+        :root {
+            --font-brand: 'Cinzel', serif;
+            --font-tagline: 'Space Grotesk', sans-serif;
+            --font-heading: 'Outfit', 'Anek Bangla', sans-serif;
+            --font-body: 'Plus Jakarta Sans', 'Anek Bangla', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+        }
+
+        .brand-logo {
+            font-family: var(--font-brand);
+            font-weight: 900;
+            letter-spacing: 0.04em;
+        }
+        .brand-title {
+            font-family: var(--font-brand);
+            font-size: clamp(1.05rem, 3vw, 1.28rem);
+            font-weight: 900;
+            letter-spacing: 0.07em;
+            line-height: 1.1;
+        }
+        .brand-sub {
+            font-family: var(--font-tagline);
+            font-size: 0.67rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+        .panel-title,
+        .login-card h2,
+        .q-preview {
+            font-family: var(--font-heading);
+        }
     </style>
 </head>
 <body>
+    <!-- Flowing Luxury Waves + Aurora Background -->
     <div class="bg-scene">
-        <div class="bg-grid"></div>
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
         <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+        <div class="bg-beams"></div>
+        <div class="bg-pattern"></div>
+        <div class="bg-rings"></div>
     </div>
 
-    <!-- LOGIN SCREEN -->
+    <!-- ==========================================================
+         LOGIN VIEW
+         ========================================================== -->
     <section id="loginView" class="login-wrap">
+        <div class="login-top-theme">
+            <button type="button" class="icon-btn" id="loginThemeToggleBtn" aria-label="Toggle Theme" title="Switch Dark / Light Mode">
+                <svg class="ico theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg class="ico theme-moon hidden" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </div>
+
         <div class="login-card">
             <div class="login-brand">
                 <div class="brand-logo">CX</div>
                 <div>
-                    <span class="brand-title">CU X SPECIAL</span>
+                    <span class="brand-title">PorashonaX</span>
                     <span class="brand-sub">Not Official, Just Essential • Admin Studio</span>
                 </div>
             </div>
-            <p>Sign in to manage all-department Q&As, direct PDF suggestion packs, countdowns, student requests, and co-admins.</p>
+            <p>Sign in to manage Q&amp;As, direct PDF suggestion packs, MCQs, visual cheat-sheets, student inbox, and co-admins.</p>
             <div id="loginError" class="error-msg hidden"></div>
             <form id="loginForm">
                 <div class="field">
@@ -271,59 +486,99 @@
                     <label for="loginPassword">Password</label>
                     <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••" />
                 </div>
-                <button type="submit" class="btn btn-primary btn-block" id="loginBtn">🔐 Enter Studio</button>
+                <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Enter Studio</button>
             </form>
             <div style="margin-top: 18px; text-align: center;">
-                <a href="index.html" style="font-size: 0.88rem; color: var(--cyan-bright); text-decoration: none; font-weight: 600;">← Return to CU X SPECIAL Public Portal</a>
+                <a href="index.html" style="font-size: 0.86rem; color: var(--cyan); text-decoration: none; font-weight: 700;">← Return to Public Portal</a>
             </div>
         </div>
     </section>
 
-    <!-- ADMIN DASHBOARD -->
+    <!-- ==========================================================
+         ADMIN STUDIO DASHBOARD
+         ========================================================== -->
     <div id="dashboardView" class="hidden">
-        <header>
-            <div class="header-inner">
+        <div class="navbar-shell">
+            <header class="navbar">
                 <div class="header-brand">
                     <div class="brand-logo">CX</div>
                     <div>
-                        <span class="brand-title">CU X SPECIAL</span>
+                        <span class="brand-title">PorashonaX</span>
                         <span class="brand-sub">Not Official, Just Essential</span>
                     </div>
                     <span id="adminBadge" class="admin-pill"></span>
                 </div>
                 <div class="header-actions">
-                    <button class="btn" id="exportJsonBtn">⬇️ Backup Q&As</button>
-                    <label class="btn" style="cursor:pointer;">
-                        ⬆️ Bulk Import
+                    <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle Theme" title="Switch Dark / Light Mode">
+                        <svg class="ico theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                        <svg class="ico theme-moon hidden" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                    <button class="btn btn-sm" id="exportJsonBtn" title="Download JSON Backup">
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Backup
+                    </button>
+                    <label class="btn btn-sm" style="cursor:pointer;" title="Bulk Import JSON">
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Import
                         <input type="file" id="importJsonInput" accept=".json" class="hidden" />
                     </label>
-                    <a href="index.html" class="btn btn-primary" target="_blank">🌐 Live Portal</a>
-                    <button class="btn btn-danger" id="logoutBtn">Logout</button>
+                    <a href="index.html" class="btn btn-sm btn-primary" target="_blank">
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        Portal
+                    </a>
+                    <button class="btn btn-sm btn-danger" id="logoutBtn" title="Sign Out">
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        Logout
+                    </button>
                 </div>
-            </div>
-        </header>
+            </header>
+        </div>
 
-        <!-- 6-Tab Studio Navigation -->
+        <!-- 8-Tab Studio Navigation -->
         <div class="admin-nav-wrap">
             <div class="admin-tabs">
-                <button class="admin-tab active" data-tab="qaTab">📖 Q&A Manager</button>
-                <button class="admin-tab" data-tab="suggTab">📥 Suggestion PDFs</button>
+                <button class="admin-tab active" data-tab="qaTab">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    Q&amp;A Manager
+                </button>
+                <button class="admin-tab" data-tab="suggTab">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Suggestion PDFs
+                </button>
+                <button class="admin-tab" data-tab="mcqTab">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+                    MCQ Arena
+                </button>
+                <button class="admin-tab" data-tab="visualsTab">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+                    Sheets, Syllabus &amp; Polls
+                </button>
                 <button class="admin-tab" data-tab="inboxTab">
-                    🙋 Student Inbox
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Student Inbox
                     <span id="pendingReqBadge" class="tab-badge hidden">0</span>
                 </button>
-                <button class="admin-tab" data-tab="metaTab">🏛️ Depts, Countdowns & Patterns</button>
-                <button class="admin-tab" data-tab="analyticsTab">📈 Analytics</button>
-                <button class="admin-tab" data-tab="securityTab">🔑 Password & Co-Admins</button>
+                <button class="admin-tab" data-tab="metaTab">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Depts &amp; Settings
+                </button>
+                <button class="admin-tab" data-tab="analyticsTab">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Analytics
+                </button>
+                <button class="admin-tab" data-tab="securityTab">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Security &amp; Logs
+                </button>
             </div>
         </div>
 
         <!-- ==========================================
-             TAB 1: Q&A MANAGER + BULK ACTIONS
+             TAB 1: Q&A MANAGER + BULK ACTIONS + VIDEO URL
              ========================================== -->
         <main id="qaTab" class="dashboard-container">
             <section class="panel">
-                <h2 class="panel-title" id="formHeading">✨ Upload New Q&A</h2>
+                <h2 class="panel-title" id="formHeading">Upload New Q&amp;A</h2>
                 <form id="qaForm">
                     <input type="hidden" id="editId" />
 
@@ -355,7 +610,7 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label for="paperType">Paper Type (CCF/CBCS) *</label>
+                            <label for="paperType">Paper Type *</label>
                             <select id="paperType" required>
                                 <option value="Major (DSCC)">Major (DSCC)</option>
                                 <option value="Minor (MN)">Minor (MN)</option>
@@ -397,34 +652,38 @@
                             <input type="text" id="marks" placeholder="e.g., 10 Marks" />
                         </div>
                         <div class="field">
-                            <label for="pyqYear">PYQ Tag (Optional)</label>
-                            <input type="text" id="pyqYear" placeholder="e.g., CU 2025" />
+                            <label for="pyqYear">PYQ Years (Auto Repeat-Meter)</label>
+                            <input type="text" id="pyqYear" placeholder="e.g., 2021, 2023, 2025" />
                         </div>
                     </div>
 
                     <div class="field">
                         <label for="priority">Priority Level</label>
                         <select id="priority">
-                            <option value="normal">📘 Standard Question</option>
-                            <option value="high">⚡ High Priority</option>
-                            <option value="sure_shot">🔥 Sure-Shot (Exam Must-Know)</option>
+                            <option value="normal">Standard Question</option>
+                            <option value="high">High Priority</option>
+                            <option value="sure_shot">Sure-Shot (Exam Must-Know)</option>
                         </select>
                     </div>
 
                     <div class="field">
                         <label for="question">Question (Bangla / English / LaTeX) *</label>
-                        <textarea id="question" required placeholder="প্রশ্ন লিখুন... (Math formula হলে $E=mc^2$ এভাবে লিখুন)"></textarea>
+                        <textarea id="question" required placeholder="প্রশ্ন লিখুন... (Math formula হলে $E=mc^2$ লিখুন)"></textarea>
                     </div>
 
                     <div class="field">
                         <label for="answer">Answer *</label>
-                        <textarea id="answer" required style="min-height: 125px;" placeholder="উত্তর লিখুন..."></textarea>
-                        <div class="field-hint">Tip: Wrap equations in <code>$...$</code> (inline) or <code>$$...$$</code> (block) for crisp KaTeX math rendering.</div>
+                        <textarea id="answer" required style="min-height: 120px;" placeholder="উত্তর লিখুন..."></textarea>
                     </div>
 
                     <div class="field">
-                        <label for="imageUrl">Diagram / Image (Optional)</label>
-                        <input type="text" id="imageUrl" placeholder="Paste image link or upload below" />
+                        <label for="videoUrl">YouTube Explanation URL (Optional)</label>
+                        <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." />
+                    </div>
+
+                    <div class="field">
+                        <label for="imageUrl">Diagram / Reference Image (Optional)</label>
+                        <input type="text" id="imageUrl" placeholder="Paste image URL or upload below" />
                         <div class="file-box">
                             <input type="file" id="imageFileInput" accept="image/*" />
                             <button type="button" class="btn btn-sm" id="clearImageBtn">Clear</button>
@@ -434,67 +693,64 @@
 
                     <div class="check-row">
                         <label class="check-label"><input type="checkbox" id="isImportant" /> ★ Mark Important</label>
-                        <label class="check-label"><input type="checkbox" id="isPublished" checked /> 🌐 Publish Now</label>
+                        <label class="check-label"><input type="checkbox" id="isPublished" checked /> Publish Now</label>
                     </div>
 
                     <div style="display: flex; gap: 10px;">
-                        <button type="submit" class="btn btn-primary" style="flex: 1;" id="saveBtn">💾 Save Q&A</button>
+                        <button type="submit" class="btn btn-primary" style="flex: 1;" id="saveBtn">Save Q&amp;A</button>
                         <button type="button" class="btn hidden" id="cancelEditBtn">Cancel</button>
                     </div>
                 </form>
             </section>
 
             <section class="panel">
-                <h2 class="panel-title">📂 All-Department Q&A Bank</h2>
+                <h2 class="panel-title">All-Department Q&amp;A Bank</h2>
                 <div class="stats-mini">
-                    <div class="stat-box"><small>Total</small><strong id="admTotal" style="color:#60a5fa;">0</strong></div>
-                    <div class="stat-box"><small>Important ★</small><strong id="admImp" style="color:var(--gold-bright);">0</strong></div>
-                    <div class="stat-box"><small>Published</small><strong id="admPub" style="color:#34d399;">0</strong></div>
-                    <div class="stat-box"><small>Drafts</small><strong id="admDraft" style="color:#fda4af;">0</strong></div>
+                    <div class="stat-box"><small>Total</small><strong id="admTotal" style="color:var(--cyan);">0</strong></div>
+                    <div class="stat-box"><small>Important ★</small><strong id="admImp" style="color:var(--gold-text);">0</strong></div>
+                    <div class="stat-box"><small>Published</small><strong id="admPub" style="color:var(--emerald);">0</strong></div>
+                    <div class="stat-box"><small>Drafts</small><strong id="admDraft" style="color:var(--rose);">0</strong></div>
                 </div>
 
                 <div class="list-toolbar">
-                    <input type="text" id="adminSearch" placeholder="🔍 Search by stream, subject, question..." />
+                    <input type="text" id="adminSearch" placeholder="Search stream, subject, question..." />
                     <select id="adminFilter">
                         <option value="all">All Questions</option>
                         <option value="important">★ Important Only</option>
-                        <option value="sure_shot">🔥 Sure-Shot Only</option>
-                        <option value="draft">📝 Drafts Only</option>
+                        <option value="sure_shot">Sure-Shot Only</option>
+                        <option value="draft">Drafts Only</option>
                     </select>
                 </div>
 
-                <!-- Bulk Actions Bar -->
                 <div class="bulk-controls-row">
-                    <label class="check-label" style="font-size:0.82rem;">
+                    <label class="check-label" style="font-size:0.81rem;">
                         <input type="checkbox" id="bulkSelectAll" /> Select All Visible
                     </label>
                     <div id="bulkBar" class="bulk-bar hidden">
                         <span id="bulkSelectedCount" class="tag tag-high">0 selected</span>
                         <select id="bulkActionSelect">
-                            <option value="">Choose Bulk Action...</option>
+                            <option value="">Choose Action...</option>
                             <option value="mark_important">★ Mark Important</option>
-                            <option value="unmark_important">☆ Unmark Important</option>
-                            <option value="mark_sureshot">🔥 Mark Sure-Shot</option>
-                            <option value="publish">🌐 Publish Selected</option>
-                            <option value="draft">📝 Move to Drafts</option>
-                            <option value="delete">🗑️ Delete Selected</option>
+                            <option value="unmark_important">Unmark Important</option>
+                            <option value="mark_sureshot">Mark Sure-Shot</option>
+                            <option value="publish">Publish Selected</option>
+                            <option value="draft">Move to Drafts</option>
+                            <option value="delete">Delete Selected</option>
                         </select>
                         <button type="button" class="btn btn-sm btn-gold" id="bulkApplyBtn">Apply</button>
                     </div>
                 </div>
 
-                <div id="adminQaList" class="admin-qa-list">
-                    <p style="color:var(--muted); text-align:center; padding:30px;">Loading questions...</p>
-                </div>
+                <div id="adminQaList" class="admin-qa-list"></div>
             </section>
         </main>
 
         <!-- ==========================================
-             TAB 2: SUGGESTION PDFS + DIRECT STORAGE UPLOAD
+             TAB 2: SUGGESTION PDFS + DIRECT STORAGE + UNLOCK CODE
              ========================================== -->
         <main id="suggTab" class="dashboard-container hidden">
             <section class="panel">
-                <h2 class="panel-title" id="suggFormHeading">📥 Add Subject Suggestion PDF</h2>
+                <h2 class="panel-title" id="suggFormHeading">Add Suggestion PDF</h2>
                 <form id="suggForm">
                     <input type="hidden" id="suggEditId" />
 
@@ -514,7 +770,7 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label for="suggSubject">Subject / Department *</label>
+                            <label for="suggSubject">Subject *</label>
                             <input type="text" id="suggSubject" list="subjectSuggestions" required placeholder="e.g., History / ENVS" />
                         </div>
                     </div>
@@ -547,12 +803,12 @@
 
                     <div class="field-grid">
                         <div class="field">
-                            <label for="suggCategory">Resource Category *</label>
+                            <label for="suggCategory">Category *</label>
                             <select id="suggCategory" required>
-                                <option value="Last-Minute Suggestion">🔥 Last-Minute Suggestion</option>
-                                <option value="Complete Notes">📘 Complete Notes</option>
-                                <option value="PYQ Paper">📜 Previous Year Paper (PYQ)</option>
-                                <option value="Syllabus & Pattern">📋 Syllabus & Pattern</option>
+                                <option value="Last-Minute Suggestion">Last-Minute Suggestion</option>
+                                <option value="Complete Notes">Complete Notes</option>
+                                <option value="PYQ Paper">Previous Year Paper (PYQ)</option>
+                                <option value="Syllabus & Pattern">Syllabus &amp; Pattern</option>
                             </select>
                         </div>
                         <div class="field">
@@ -565,69 +821,335 @@
                         </div>
                     </div>
 
-                    <div class="field">
-                        <label for="suggYear">Exam Year</label>
-                        <input type="text" id="suggYear" value="2026" placeholder="e.g., 2026" />
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="suggYear">Exam Year</label>
+                            <input type="text" id="suggYear" value="2026" />
+                        </div>
+                        <div class="field">
+                            <label for="suggUnlockCode">Channel Unlock Code (Optional)</label>
+                            <input type="text" id="suggUnlockCode" placeholder="Leave blank for free or e.g. CU26" style="text-transform:uppercase; font-family:'JetBrains Mono',monospace;" />
+                        </div>
                     </div>
 
-                    <!-- Direct PDF Upload to Supabase Storage -->
                     <div class="field">
-                        <label for="suggPdfFileInput">☁️ Upload PDF Directly (Max 15 MB)</label>
+                        <label for="suggPdfFileInput">Upload PDF Directly (Max 15 MB)</label>
                         <div class="file-box">
                             <input type="file" id="suggPdfFileInput" accept="application/pdf,.pdf" />
                         </div>
-                        <div id="suggUploadStatus" class="field-hint" style="color:var(--cyan-bright); font-weight:600;"></div>
+                        <div id="suggUploadStatus" class="field-hint" style="color:var(--cyan); font-weight:700;"></div>
                     </div>
 
                     <div class="field">
-                        <label for="suggFileUrl">PDF Link (Auto-filled on Upload or Paste Drive URL) *</label>
-                        <input type="url" id="suggFileUrl" required placeholder="https://... (auto-fills after PDF upload or paste Drive link)" />
+                        <label for="suggFileUrl">PDF URL (Auto-fills on Upload or Paste Drive URL) *</label>
+                        <input type="url" id="suggFileUrl" required placeholder="https://..." />
                     </div>
 
                     <div class="field">
                         <label for="suggDesc">Short Description (Optional)</label>
-                        <textarea id="suggDesc" style="min-height: 75px;" placeholder="Covers 10-mark, 5-mark & short questions with answers..."></textarea>
+                        <textarea id="suggDesc" style="min-height: 70px;" placeholder="Covers 10-mark, 5-mark & short questions..."></textarea>
                     </div>
 
                     <div class="check-row">
-                        <label class="check-label"><input type="checkbox" id="suggFeatured" /> ⭐ Pin as Featured</label>
-                        <label class="check-label"><input type="checkbox" id="suggPublished" checked /> 🌐 Publish Now</label>
+                        <label class="check-label"><input type="checkbox" id="suggFeatured" /> ★ Pin Featured</label>
+                        <label class="check-label"><input type="checkbox" id="suggPublished" checked /> Publish Now</label>
                     </div>
 
                     <div style="display: flex; gap: 10px;">
-                        <button type="submit" class="btn btn-primary" style="flex: 1;" id="suggSaveBtn">💾 Save Suggestion Pack</button>
+                        <button type="submit" class="btn btn-primary" style="flex: 1;" id="suggSaveBtn">Save Suggestion Pack</button>
                         <button type="button" class="btn hidden" id="suggCancelBtn">Cancel</button>
                     </div>
                 </form>
             </section>
 
             <section class="panel">
-                <h2 class="panel-title">📥 Uploaded Suggestion Packs</h2>
+                <h2 class="panel-title">Uploaded Suggestion Packs</h2>
                 <div class="stats-mini">
-                    <div class="stat-box"><small>Total Packs</small><strong id="admSuggTotal" style="color:#60a5fa;">0</strong></div>
-                    <div class="stat-box"><small>Featured ⭐</small><strong id="admSuggFeat" style="color:var(--gold-bright);">0</strong></div>
-                    <div class="stat-box"><small>Downloads</small><strong id="admSuggDls" style="color:#34d399;">0</strong></div>
-                    <div class="stat-box"><small>Drafts</small><strong id="admSuggDraft" style="color:#fda4af;">0</strong></div>
+                    <div class="stat-box"><small>Total Packs</small><strong id="admSuggTotal" style="color:var(--cyan);">0</strong></div>
+                    <div class="stat-box"><small>Featured ★</small><strong id="admSuggFeat" style="color:var(--gold-text);">0</strong></div>
+                    <div class="stat-box"><small>Downloads</small><strong id="admSuggDls" style="color:var(--emerald);">0</strong></div>
+                    <div class="stat-box"><small>Drafts</small><strong id="admSuggDraft" style="color:var(--rose);">0</strong></div>
                 </div>
                 <div class="list-toolbar">
-                    <input type="text" id="suggAdminSearch" placeholder="🔍 Search suggestions by title or subject..." />
+                    <input type="text" id="suggAdminSearch" placeholder="Search suggestions..." />
                 </div>
                 <div id="adminSuggList" class="admin-qa-list"></div>
             </section>
         </main>
 
         <!-- ==========================================
-             TAB 3: STUDENT REQUESTS & ERROR REPORTS INBOX
+             TAB 3: MCQ PRACTICE ARENA MANAGER
+             ========================================== -->
+        <main id="mcqTab" class="dashboard-container hidden">
+            <section class="panel">
+                <h2 class="panel-title">Add / Edit MCQ (CVAC, AEC &amp; Subjects)</h2>
+                <form id="mcqForm">
+                    <input type="hidden" id="mcqEditId" />
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="mcqAdmStream">Stream *</label>
+                            <select id="mcqAdmStream" required>
+                                <option value="Common Papers">Common Papers (CVAC/AEC)</option>
+                                <option value="B.A.">B.A.</option>
+                                <option value="B.Sc.">B.Sc.</option>
+                                <option value="B.Com.">B.Com.</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="mcqAdmSubject">Subject *</label>
+                            <input type="text" id="mcqAdmSubject" list="subjectSuggestions" required placeholder="e.g., ENVS (CVAC)" />
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="mcqAdmSemester">Semester *</label>
+                            <select id="mcqAdmSemester" required>
+                                <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
+                                <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
+                                <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="mcqAdmPaperType">Paper Type *</label>
+                            <select id="mcqAdmPaperType" required>
+                                <option value="CVAC">CVAC</option>
+                                <option value="AEC">AEC</option>
+                                <option value="IDC">IDC</option>
+                                <option value="Major (DSCC)">Major (DSCC)</option>
+                                <option value="Minor (MN)">Minor (MN)</option>
+                                <option value="Honours (CC/DSE)">Honours (CC/DSE)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="mcqAdmMedium">Medium</label>
+                            <select id="mcqAdmMedium">
+                                <option value="Bengali">Bengali (বাংলা)</option>
+                                <option value="English">English</option>
+                                <option value="Bilingual">Bilingual</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="mcqAdmChapter">Chapter / Unit</label>
+                            <input type="text" id="mcqAdmChapter" value="General" />
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="mcqAdmQuestion">MCQ Question *</label>
+                        <textarea id="mcqAdmQuestion" required placeholder="Enter MCQ question..."></textarea>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field"><label for="mcqOptA">Option A *</label><input type="text" id="mcqOptA" required /></div>
+                        <div class="field"><label for="mcqOptB">Option B *</label><input type="text" id="mcqOptB" required /></div>
+                    </div>
+                    <div class="field-grid">
+                        <div class="field"><label for="mcqOptC">Option C *</label><input type="text" id="mcqOptC" required /></div>
+                        <div class="field"><label for="mcqOptD">Option D *</label><input type="text" id="mcqOptD" required /></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="mcqCorrect">Correct Option *</label>
+                        <select id="mcqCorrect" required>
+                            <option value="A">Option A</option>
+                            <option value="B">Option B</option>
+                            <option value="C">Option C</option>
+                            <option value="D">Option D</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="mcqExplanation">Short Explanation (Shown After Answering)</label>
+                        <textarea id="mcqExplanation" style="min-height:65px;" placeholder="Explain why this option is correct..."></textarea>
+                    </div>
+
+                    <div class="check-row">
+                        <label class="check-label"><input type="checkbox" id="mcqPublished" checked /> Publish MCQ</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Save MCQ</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-title">MCQ Question Bank</h2>
+                <div class="list-toolbar">
+                    <input type="text" id="mcqAdminSearch" placeholder="Search MCQs by subject or question..." />
+                </div>
+                <div id="adminMcqList" class="admin-qa-list"></div>
+            </section>
+        </main>
+
+        <!-- ==========================================
+             TAB 4: VISUAL CHEAT-SHEETS, SYLLABUS, POLLS & GUIDES
+             ========================================== -->
+        <main id="visualsTab" class="dashboard-container equal-cols hidden">
+            <div class="panel-stack">
+                <!-- Visual Cheat-Sheets -->
+                <section class="panel">
+                    <h2 class="panel-title">Visual Cheat-Sheets &amp; Mind Maps</h2>
+                    <form id="cheatForm">
+                        <div class="field">
+                            <label for="cheatTitle">Sheet Title *</label>
+                            <input type="text" id="cheatTitle" required placeholder="e.g., Organic Chemistry Reaction Map" />
+                        </div>
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="cheatStream">Stream</label>
+                                <select id="cheatStream">
+                                    <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
+                                    <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="cheatSubject">Subject *</label>
+                                <input type="text" id="cheatSubject" list="subjectSuggestions" required />
+                            </div>
+                        </div>
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="cheatSemester">Semester</label>
+                                <select id="cheatSemester">
+                                    <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
+                                    <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
+                                    <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="cheatPaperType">Paper Type</label>
+                                <input type="text" id="cheatPaperType" value="Major (DSCC)" />
+                            </div>
+                        </div>
+                        <input type="hidden" id="cheatMedium" value="Bengali" />
+                        <div class="field">
+                            <label for="cheatImgFileInput">Upload Image (PNG / JPG / WEBP, Max 5 MB)</label>
+                            <div class="file-box">
+                                <input type="file" id="cheatImgFileInput" accept="image/png,image/jpeg,image/webp" />
+                            </div>
+                            <div id="cheatUploadStatus" class="field-hint" style="color:var(--cyan); font-weight:700;"></div>
+                        </div>
+                        <div class="field">
+                            <label for="cheatImgUrl">Image URL *</label>
+                            <input type="url" id="cheatImgUrl" required placeholder="https://..." />
+                        </div>
+                        <div class="field">
+                            <label for="cheatDesc">Short Note (Optional)</label>
+                            <input type="text" id="cheatDesc" placeholder="One-page summary before exam" />
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Publish Cheat-Sheet</button>
+                    </form>
+                    <div id="adminCheatList" class="admin-qa-list" style="max-height:220px; margin-top:12px;"></div>
+                </section>
+
+                <!-- Live 1-Click Student Poll -->
+                <section class="panel">
+                    <h2 class="panel-title">Live 1-Click Homepage Poll</h2>
+                    <form id="pollForm">
+                        <div class="field">
+                            <label for="pollQuestionInput">Poll Question *</label>
+                            <input type="text" id="pollQuestionInput" required placeholder="e.g., Which subject suggestion do you need next?" />
+                        </div>
+                        <div class="field-grid">
+                            <div class="field"><label for="pollOptA">Option A *</label><input type="text" id="pollOptA" required /></div>
+                            <div class="field"><label for="pollOptB">Option B *</label><input type="text" id="pollOptB" required /></div>
+                        </div>
+                        <div class="field-grid">
+                            <div class="field"><label for="pollOptC">Option C (Optional)</label><input type="text" id="pollOptC" /></div>
+                            <div class="field"><label for="pollOptD">Option D (Optional)</label><input type="text" id="pollOptD" /></div>
+                        </div>
+                        <button type="submit" class="btn btn-gold btn-block">Launch New Poll</button>
+                    </form>
+                    <div id="adminPollList" class="admin-qa-list" style="max-height:200px; margin-top:12px;"></div>
+                </section>
+            </div>
+
+            <div class="panel-stack">
+                <!-- Unit-Wise Syllabus Tracker -->
+                <section class="panel">
+                    <h2 class="panel-title">Unit-Wise Syllabus Units</h2>
+                    <form id="syllabusForm">
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="sylAdmStream">Stream</label>
+                                <select id="sylAdmStream">
+                                    <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
+                                    <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="sylAdmSubject">Subject *</label>
+                                <input type="text" id="sylAdmSubject" list="subjectSuggestions" required />
+                            </div>
+                        </div>
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="sylAdmSemester">Semester</label>
+                                <select id="sylAdmSemester">
+                                    <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
+                                    <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
+                                    <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="sylAdmPaperType">Paper Type</label>
+                                <input type="text" id="sylAdmPaperType" value="Major (DSCC)" />
+                            </div>
+                        </div>
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="sylAdmNum">Unit Number *</label>
+                                <input type="number" id="sylAdmNum" value="1" min="1" max="20" required />
+                            </div>
+                            <div class="field">
+                                <label for="sylAdmTitle">Unit Title *</label>
+                                <input type="text" id="sylAdmTitle" required placeholder="e.g., Indus Valley Civilization" />
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="sylAdmTopics">Syllabus Topics *</label>
+                            <textarea id="sylAdmTopics" required style="min-height:65px;" placeholder="List subtopics covered in this unit..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Add Syllabus Unit</button>
+                    </form>
+                    <div id="adminSyllabusList" class="admin-qa-list" style="max-height:220px; margin-top:12px;"></div>
+                </section>
+
+                <!-- Exam Writing Strategy Wall -->
+                <section class="panel">
+                    <h2 class="panel-title">Exam Writing Guides</h2>
+                    <form id="guideForm">
+                        <div class="field-grid">
+                            <div class="field"><label for="guideTitleInput">Guide Title *</label><input type="text" id="guideTitleInput" required placeholder="e.g., 10-Mark Answer Format" /></div>
+                            <div class="field"><label for="guideBadgeInput">Badge Tag</label><input type="text" id="guideBadgeInput" value="Strategy" placeholder="e.g., 10 Marks" /></div>
+                        </div>
+                        <div class="field">
+                            <label for="guideContentInput">Strategy Content *</label>
+                            <textarea id="guideContentInput" required style="min-height:70px;"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-gold btn-block">Save Writing Guide</button>
+                    </form>
+                    <div id="adminGuideList" class="admin-qa-list" style="max-height:200px; margin-top:12px;"></div>
+                </section>
+            </div>
+        </main>
+
+        <!-- ==========================================
+             TAB 5: STUDENT REQUESTS & BROKEN PDF INBOX
              ========================================== -->
         <main id="inboxTab" class="dashboard-container single-col hidden">
             <section class="panel">
                 <div class="panel-title">
-                    <span>🙋 Student Suggestion Requests & Error Reports</span>
+                    <span>Student Suggestion Requests &amp; Error Reports</span>
                     <select id="adminReqFilter" style="width:auto; min-width:165px;">
                         <option value="all">All Requests</option>
-                        <option value="pending">🟡 Pending Only</option>
-                        <option value="resolved">🟢 Resolved</option>
-                        <option value="dismissed">⚪ Dismissed</option>
+                        <option value="pending">Pending Only</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="dismissed">Dismissed</option>
                     </select>
                 </div>
                 <div id="adminReqList" class="admin-qa-list"></div>
@@ -635,45 +1157,55 @@
         </main>
 
         <!-- ==========================================
-             TAB 4: DEPARTMENTS, NOTICES, COUNTDOWNS, PATTERNS & WHATSAPP
+             TAB 6: SETTINGS, NOTICES, COUNTDOWNS, PATTERNS & DEPTS
              ========================================== -->
         <main id="metaTab" class="dashboard-container equal-cols hidden">
             <div class="panel-stack">
-                <!-- WhatsApp Channel Link Setting -->
+                <!-- Channel & UPI Support Settings -->
                 <section class="panel">
-                    <h2 class="panel-title">💬 Official WhatsApp Channel Setting</h2>
+                    <h2 class="panel-title">WhatsApp Channel &amp; UPI Support Settings</h2>
                     <form id="waSettingForm">
                         <div class="field">
-                            <label for="waChannelInput">WhatsApp Channel URL</label>
+                            <label for="waChannelInput">Official WhatsApp Channel URL</label>
                             <input type="url" id="waChannelInput" required placeholder="https://whatsapp.com/channel/0029VbE4UNf6RGJAqv48qm12" />
                         </div>
-                        <button type="submit" class="btn btn-green btn-block">💾 Update WhatsApp Channel Link</button>
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="upiIdInput">UPI ID (Optional)</label>
+                                <input type="text" id="upiIdInput" placeholder="e.g., cuxspecial@upi" />
+                            </div>
+                            <div class="field">
+                                <label for="upiQrInput">UPI QR Image URL (Optional)</label>
+                                <input type="url" id="upiQrInput" placeholder="https://..." />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-green btn-block">Save Channel &amp; UPI Settings</button>
                     </form>
                 </section>
 
                 <!-- Breaking Notice Ticker -->
                 <section class="panel">
-                    <h2 class="panel-title">📢 Breaking Notice Ticker</h2>
+                    <h2 class="panel-title">Scrolling Live Notice Ticker</h2>
                     <form id="noticeForm">
                         <div class="field">
                             <label for="noticeMsg">Announcement Message *</label>
-                            <textarea id="noticeMsg" required style="min-height: 70px;" placeholder="e.g., 🔥 Sem 3 B.A. & B.Com. 2026 Suggestions Uploaded!"></textarea>
+                            <textarea id="noticeMsg" required style="min-height: 68px;" placeholder="e.g., Sem 3 B.A. & B.Com. 2026 Suggestions Live Now!"></textarea>
                         </div>
                         <div class="field">
                             <label for="noticeLink">Optional Link URL</label>
-                            <input type="url" id="noticeLink" placeholder="https://whatsapp.com/channel/..." />
+                            <input type="url" id="noticeLink" placeholder="https://..." />
                         </div>
                         <div class="check-row">
-                            <label class="check-label"><input type="checkbox" id="noticeActive" checked /> 🟢 Show Live on Homepage</label>
+                            <label class="check-label"><input type="checkbox" id="noticeActive" checked /> Show Live on Homepage</label>
                         </div>
-                        <button type="submit" class="btn btn-gold btn-block">📢 Publish Notice</button>
+                        <button type="submit" class="btn btn-gold btn-block">Publish Notice</button>
                     </form>
-                    <div id="adminNoticeList" class="admin-qa-list" style="max-height: 220px; margin-top: 14px;"></div>
+                    <div id="adminNoticeList" class="admin-qa-list" style="max-height: 200px; margin-top: 12px;"></div>
                 </section>
 
                 <!-- Live Exam Countdown -->
                 <section class="panel">
-                    <h2 class="panel-title">⏳ Live CU Exam Countdown</h2>
+                    <h2 class="panel-title">Live CU Exam Countdown</h2>
                     <form id="countdownForm">
                         <div class="field">
                             <label for="cdTitle">Countdown Title *</label>
@@ -684,47 +1216,40 @@
                                 <label for="cdStream">Stream</label>
                                 <select id="cdStream">
                                     <option value="All Streams">All Streams</option>
-                                    <option value="B.A.">B.A.</option>
-                                    <option value="B.Sc.">B.Sc.</option>
-                                    <option value="B.Com.">B.Com.</option>
+                                    <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option><option value="B.Com.">B.Com.</option>
                                 </select>
                             </div>
                             <div class="field">
                                 <label for="cdSemester">Semester</label>
-                                <input type="text" id="cdSemester" value="All Semesters" placeholder="e.g., Sem 1 & 3" />
+                                <input type="text" id="cdSemester" value="All Semesters" />
                             </div>
                         </div>
                         <div class="field">
-                            <label for="cdDate">Exam Start Date & Time *</label>
+                            <label for="cdDate">Exam Start Date &amp; Time *</label>
                             <input type="datetime-local" id="cdDate" required />
                         </div>
-                        <div class="check-row">
-                            <label class="check-label"><input type="checkbox" id="cdActive" checked /> 🟢 Active</label>
-                        </div>
-                        <button type="submit" class="btn btn-primary btn-block">⏳ Add Countdown Timer</button>
+                        <button type="submit" class="btn btn-primary btn-block">Add Countdown</button>
                     </form>
-                    <div id="adminCountdownList" class="admin-qa-list" style="max-height: 220px; margin-top: 14px;"></div>
+                    <div id="adminCountdownList" class="admin-qa-list" style="max-height: 200px; margin-top: 12px;"></div>
                 </section>
             </div>
 
             <div class="panel-stack">
                 <!-- Subject Marks Pattern -->
                 <section class="panel">
-                    <h2 class="panel-title">📊 Subject Exam Marks Pattern</h2>
+                    <h2 class="panel-title">Subject Exam Marks Pattern</h2>
                     <form id="patternForm">
                         <div class="field-grid">
                             <div class="field">
                                 <label for="patStream">Stream</label>
                                 <select id="patStream">
-                                    <option value="B.A.">B.A.</option>
-                                    <option value="B.Sc.">B.Sc.</option>
-                                    <option value="B.Com.">B.Com.</option>
-                                    <option value="Common Papers">Common Papers</option>
+                                    <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
+                                    <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                                 </select>
                             </div>
                             <div class="field">
                                 <label for="patSubject">Subject *</label>
-                                <input type="text" id="patSubject" list="subjectSuggestions" required placeholder="e.g., History" />
+                                <input type="text" id="patSubject" list="subjectSuggestions" required />
                             </div>
                         </div>
                         <div class="field-grid">
@@ -734,157 +1259,185 @@
                                     <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                                     <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                                     <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
-                                    <option value="Sem 7">Sem 7</option><option value="Sem 8">Sem 8</option>
                                 </select>
                             </div>
                             <div class="field">
                                 <label for="patPaperType">Paper Type</label>
                                 <select id="patPaperType">
-                                    <option value="Major (DSCC)">Major (DSCC)</option>
-                                    <option value="Minor (MN)">Minor (MN)</option>
-                                    <option value="IDC">IDC</option>
-                                    <option value="AEC">AEC</option>
-                                    <option value="SEC">SEC</option>
-                                    <option value="CVAC">CVAC</option>
-                                    <option value="Honours (CC/DSE)">Honours (CC/DSE)</option>
-                                    <option value="General (GE)">General (GE)</option>
-                                    <option value="AECC">AECC</option>
+                                    <option value="Major (DSCC)">Major (DSCC)</option><option value="Minor (MN)">Minor (MN)</option>
+                                    <option value="IDC">IDC</option><option value="AEC">AEC</option>
+                                    <option value="SEC">SEC</option><option value="CVAC">CVAC</option>
                                 </select>
                             </div>
                         </div>
                         <div class="field">
-                            <label for="patTotalMarks">Total Marks Badge *</label>
-                            <input type="text" id="patTotalMarks" value="75 Marks" required placeholder="e.g., 75 Marks (Theory)" />
+                            <label for="patTotalMarks">Total Marks *</label>
+                            <input type="text" id="patTotalMarks" value="75 Marks" required />
                         </div>
                         <div class="field">
-                            <label for="patDetails">Paper Weightage Breakdown *</label>
-                            <textarea id="patDetails" required placeholder="e.g., Group A: 2 Marks x 10 = 20&#10;Group B: 5 Marks x 5 = 25&#10;Group C: 10 Marks x 3 = 30"></textarea>
+                            <label for="patDetails">Paper Structure *</label>
+                            <textarea id="patDetails" required style="min-height:68px;" placeholder="Group A: 2 Marks x 10&#10;Group B: 5 Marks x 5&#10;Group C: 10 Marks x 3"></textarea>
                         </div>
-                        <button type="submit" class="btn btn-gold btn-block">💾 Save Marks Pattern</button>
+                        <button type="submit" class="btn btn-gold btn-block">Save Marks Pattern</button>
                     </form>
-                    <div id="adminPatternList" class="admin-qa-list" style="max-height: 240px; margin-top: 14px;"></div>
+                    <div id="adminPatternList" class="admin-qa-list" style="max-height: 200px; margin-top: 12px;"></div>
                 </section>
 
-                <!-- Departments Manager -->
+                <!-- Departments -->
                 <section class="panel">
-                    <h2 class="panel-title">🏛️ Departments (<span id="deptCountBadge">0</span>)</h2>
-                    <form id="deptForm" style="margin-bottom: 14px;">
+                    <h2 class="panel-title">Departments (<span id="deptCountBadge">0</span>)</h2>
+                    <form id="deptForm" style="margin-bottom: 12px;">
                         <div class="field-grid">
                             <div class="field">
                                 <label for="deptStream">Stream *</label>
                                 <select id="deptStream" required>
-                                    <option value="B.A.">B.A.</option>
-                                    <option value="B.Sc.">B.Sc.</option>
-                                    <option value="B.Com.">B.Com.</option>
-                                    <option value="Common Papers">Common Papers</option>
+                                    <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
+                                    <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                                 </select>
                             </div>
                             <div class="field">
-                                <label for="deptIcon">Emoji Icon</label>
-                                <input type="text" id="deptIcon" value="📚" placeholder="📚" />
+                                <label for="deptIcon">Icon</label>
+                                <input type="text" id="deptIcon" value="📚" />
                             </div>
                         </div>
                         <div class="field">
-                            <label for="deptName">Department / Subject Name *</label>
+                            <label for="deptName">Department Name *</label>
                             <input type="text" id="deptName" required placeholder="e.g., Journalism & Mass Comm." />
                         </div>
-                        <button type="submit" class="btn btn-primary btn-block">➕ Add Department Card</button>
+                        <button type="submit" class="btn btn-primary btn-block">Add Department</button>
                     </form>
-                    <div id="adminDeptList" class="admin-qa-list" style="max-height: 300px;"></div>
+                    <div id="adminDeptList" class="admin-qa-list" style="max-height: 220px;"></div>
+                </section>
+
+                <!-- Official CU Quick Links -->
+                <section class="panel">
+                    <h2 class="panel-title">Official CU Quick-Links</h2>
+                    <form id="quickLinkForm" style="margin-bottom: 12px;">
+                        <div class="field-grid">
+                            <div class="field"><label for="qlTitleInput">Link Title *</label><input type="text" id="qlTitleInput" required placeholder="e.g., CU Admit Portal" /></div>
+                            <div class="field"><label for="qlCatInput">Category</label><input type="text" id="qlCatInput" value="CU Official" /></div>
+                        </div>
+                        <div class="field-grid">
+                            <div class="field"><label for="qlUrlInput">URL *</label><input type="url" id="qlUrlInput" required placeholder="https://..." /></div>
+                            <div class="field"><label for="qlIconInput">Icon</label><input type="text" id="qlIconInput" value="🔗" /></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Add Quick-Link</button>
+                    </form>
+                    <div id="adminQuickLinkList" class="admin-qa-list" style="max-height: 200px;"></div>
                 </section>
             </div>
         </main>
 
         <!-- ==========================================
-             TAB 5: LIVE ANALYTICS DASHBOARD
+             TAB 7: LIVE ANALYTICS
              ========================================== -->
         <main id="analyticsTab" class="dashboard-container single-col hidden">
             <section class="panel">
                 <div class="panel-title">
-                    <span>📈 CU X SPECIAL Live Analytics</span>
-                    <button class="btn btn-sm btn-primary" id="refreshAnalyticsBtn">🔄 Refresh Stats</button>
+                    <span>PorashonaX Live Analytics</span>
+                    <button class="btn btn-sm btn-primary" id="refreshAnalyticsBtn">Refresh</button>
                 </div>
 
                 <div id="analyticsSummary" class="stats-mini"></div>
 
                 <div class="dashboard-container equal-cols" style="margin: 16px 0 0; padding: 0;">
                     <div>
-                        <h3 style="font-size:0.98rem; margin-bottom:10px; color:var(--cyan-bright);">📊 Downloads by Stream</h3>
-                        <div id="analyticsStreamList" class="admin-qa-list" style="max-height:300px;"></div>
+                        <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--cyan);">Downloads by Stream</h3>
+                        <div id="analyticsStreamList" class="admin-qa-list" style="max-height:280px;"></div>
                     </div>
                     <div>
-                        <h3 style="font-size:0.98rem; margin-bottom:10px; color:var(--gold-bright);">🏆 Top 5 Downloaded Suggestion Packs</h3>
-                        <div id="analyticsTopPacks" class="admin-qa-list" style="max-height:300px;"></div>
+                        <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--gold-text);">Top 5 Downloaded Packs</h3>
+                        <div id="analyticsTopPacks" class="admin-qa-list" style="max-height:280px;"></div>
                     </div>
                 </div>
 
-                <div style="margin-top: 22px;">
-                    <h3 style="font-size:0.98rem; margin-bottom:10px; color:#fda4af;">⚠️ Departments With Zero Uploads Yet</h3>
+                <div style="margin-top: 20px;">
+                    <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--rose);">Departments With Zero Uploads</h3>
                     <div id="analyticsEmptyDepts"></div>
                 </div>
             </section>
         </main>
 
         <!-- ==========================================
-             TAB 6: PASSWORD & CO-ADMIN MANAGER
+             TAB 8: PASSWORD, CO-ADMINS & ACTIVITY LOG
              ========================================== -->
         <main id="securityTab" class="dashboard-container equal-cols hidden">
-            <section class="panel">
-                <h2 class="panel-title">🔑 Change Your Password</h2>
-                <form id="changePassForm">
-                    <div class="field">
-                        <label for="oldPassword">Current Password *</label>
-                        <input type="password" id="oldPassword" required autocomplete="current-password" />
+            <div class="panel-stack">
+                <section class="panel">
+                    <h2 class="panel-title">Change Your Password</h2>
+                    <form id="changePassForm">
+                        <div class="field">
+                            <label for="oldPassword">Current Password *</label>
+                            <input type="password" id="oldPassword" required autocomplete="current-password" />
+                        </div>
+                        <div class="field">
+                            <label for="newPassword">New Password (Min 6 Chars) *</label>
+                            <input type="password" id="newPassword" required minlength="6" autocomplete="new-password" />
+                        </div>
+                        <div class="field">
+                            <label for="confirmPassword">Confirm New Password *</label>
+                            <input type="password" id="confirmPassword" required minlength="6" autocomplete="new-password" />
+                        </div>
+                        <button type="submit" class="btn btn-gold btn-block">Update Password</button>
+                    </form>
+                </section>
+
+                <section class="panel">
+                    <h2 class="panel-title">Admin &amp; Co-Admin Team</h2>
+                    <div id="coAdminPanel" class="hidden" style="margin-bottom: 16px; padding-bottom: 16px;">
+                        <form id="createAdminForm">
+                            <div class="field-grid">
+                                <div class="field"><label for="newAdminUser">Username *</label><input type="text" id="newAdminUser" required minlength="3" placeholder="co_admin1" /></div>
+                                <div class="field"><label for="newAdminPass">Password *</label><input type="password" id="newAdminPass" required minlength="6" /></div>
+                            </div>
+                            <div class="field-grid">
+                                <div class="field"><label for="newAdminName">Full Name</label><input type="text" id="newAdminName" placeholder="Dept Lead" /></div>
+                                <div class="field">
+                                    <label for="newAdminRole">Role</label>
+                                    <select id="newAdminRole">
+                                        <option value="co_admin">Co-Admin</option>
+                                        <option value="super_admin">Super Admin</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Create Admin Account</button>
+                        </form>
                     </div>
-                    <div class="field">
-                        <label for="newPassword">New Password (Min 6 Characters) *</label>
-                        <input type="password" id="newPassword" required minlength="6" autocomplete="new-password" />
-                    </div>
-                    <div class="field">
-                        <label for="confirmPassword">Confirm New Password *</label>
-                        <input type="password" id="confirmPassword" required minlength="6" autocomplete="new-password" />
-                    </div>
-                    <button type="submit" class="btn btn-gold btn-block">🔐 Update Password</button>
-                </form>
-            </section>
+                    <div id="adminUsersList" class="admin-qa-list" style="max-height: 280px;"></div>
+                </section>
+            </div>
 
             <section class="panel">
-                <h2 class="panel-title">👥 Admin & Co-Admin Team</h2>
-                <div id="coAdminPanel" class="hidden" style="margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border);">
-                    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">Super Admin privilege: Create department co-admins to help upload Q&As and Suggestion PDFs.</p>
-                    <form id="createAdminForm">
-                        <div class="field-grid">
-                            <div class="field">
-                                <label for="newAdminUser">Username *</label>
-                                <input type="text" id="newAdminUser" required minlength="3" placeholder="e.g., history_admin" />
-                            </div>
-                            <div class="field">
-                                <label for="newAdminPass">Password *</label>
-                                <input type="password" id="newAdminPass" required minlength="6" placeholder="Min 6 chars" />
-                            </div>
-                        </div>
-                        <div class="field-grid">
-                            <div class="field">
-                                <label for="newAdminName">Full Name</label>
-                                <input type="text" id="newAdminName" placeholder="e.g., History Dept Lead" />
-                            </div>
-                            <div class="field">
-                                <label for="newAdminRole">Role</label>
-                                <select id="newAdminRole">
-                                    <option value="co_admin">Co-Admin</option>
-                                    <option value="super_admin">Super Admin</option>
-                                </select>
-                            </div>
-                        </div>
-                        <button type="submit" class="btn btn-primary btn-block">➕ Create Admin Account</button>
-                    </form>
-                </div>
-                <div id="adminUsersList" class="admin-qa-list" style="max-height: 360px;"></div>
+                <h2 class="panel-title">Multi-Admin Activity Log</h2>
+                <div id="adminActivityList" class="admin-qa-list" style="max-height: 620px;"></div>
             </section>
         </main>
     </div>
 
     <div id="toast" class="toast"></div>
+
+    <!-- Dark / Light Mode Controller -->
+    <script>
+        (function () {
+            function applyTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                localStorage.setItem('cux_theme', theme);
+                const isDark = theme === 'dark';
+                document.querySelectorAll('.theme-sun').forEach(el => el.classList.toggle('hidden', !isDark));
+                document.querySelectorAll('.theme-moon').forEach(el => el.classList.toggle('hidden', isDark));
+            }
+            applyTheme(localStorage.getItem('cux_theme') || 'dark');
+            ['themeToggleBtn', 'loginThemeToggleBtn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                        applyTheme(next);
+                    });
+                }
+            });
+        })();
+    </script>
 
     <!-- Primary Supabase CDN + Automatic Backup -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
