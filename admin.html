@@ -3,25 +3,21 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CU X SPECIAL — Admin Control Studio</title>
+    <title>CU X SPECIAL — Admin Studio | Not Official, Just Essential</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-black: #02040a;
             --bg-navy: #071026;
-            --glass: rgba(9, 19, 44, 0.76);
-            --glass-strong: rgba(6, 14, 34, 0.9);
+            --glass: rgba(9, 19, 44, 0.78);
+            --glass-strong: rgba(6, 14, 34, 0.92);
             --border: rgba(96, 165, 250, 0.18);
             --border-bright: rgba(56, 189, 248, 0.48);
             --text: #f8fafc;
             --text-soft: #cbd5e1;
             --muted: #8aa0c6;
-
             --electric: #3b82f6;
             --cyan: #06b6d4;
             --cyan-bright: #22d3ee;
@@ -35,7 +31,7 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Outfit', 'Tiro Bangla', serif;
+            font-family: 'Outfit', 'Anek Bangla', -apple-system, BlinkMacSystemFont, sans-serif;
             background: radial-gradient(circle at top right, #0e204d 0%, #050a19 48%, #020308 100%);
             color: var(--text);
             min-height: 100vh;
@@ -44,519 +40,204 @@
         }
         .hidden { display: none !important; }
 
-        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #02040a; }
-        ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, var(--electric), var(--cyan), var(--gold));
-            border-radius: 99px;
-        }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--electric), var(--cyan), var(--gold)); border-radius: 99px; }
 
         /* Animated Background Scene */
-        .bg-scene {
-            position: fixed;
-            inset: 0;
-            z-index: -2;
-            overflow: hidden;
-            pointer-events: none;
-        }
+        .bg-scene { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
         .bg-grid {
-            position: absolute;
-            inset: 0;
+            position: absolute; inset: 0;
             background-image:
                 linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
             background-size: 46px 46px;
             mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 85%);
         }
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(100px);
-            opacity: 0.4;
-            animation: floatOrb 19s ease-in-out infinite alternate;
-        }
+        .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4; animation: floatOrb 19s ease-in-out infinite alternate; }
         .orb-1 { width: 440px; height: 440px; top: -110px; left: -90px; background: radial-gradient(circle, #1d4ed8, transparent 70%); }
         .orb-2 { width: 400px; height: 400px; bottom: -100px; right: -80px; background: radial-gradient(circle, #06b6d4, transparent 70%); animation-delay: -6s; }
         .orb-3 { width: 320px; height: 320px; top: 45%; left: 45%; background: radial-gradient(circle, #7c3aed, transparent 72%); opacity: 0.24; animation-delay: -11s; }
 
-        @keyframes floatOrb {
-            0% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(40px, -30px) scale(1.1); }
-            100% { transform: translate(-35px, 45px) scale(0.95); }
-        }
-
+        @keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(40px, -30px) scale(1.1); } 100% { transform: translate(-35px, 45px) scale(0.95); } }
         @keyframes textShine { to { background-position: 220% center; } }
         @keyframes rainbowFlow { to { background-position: 250% 0; } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 
         /* Login View */
-        .login-wrap {
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            padding: 24px;
-        }
+        .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
         .login-card {
-            position: relative;
-            width: 100%;
-            max-width: 430px;
-            background: var(--glass-strong);
-            backdrop-filter: blur(22px);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            border-radius: 22px;
-            padding: 34px 30px;
-            box-shadow: var(--shadow-lg), 0 0 40px rgba(37, 99, 235, 0.2);
-            overflow: hidden;
-            animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative; width: 100%; max-width: 440px;
+            background: var(--glass-strong); backdrop-filter: blur(22px);
+            border: 1px solid rgba(56, 189, 248, 0.32); border-radius: 22px; padding: 34px 30px;
+            box-shadow: var(--shadow-lg), 0 0 42px rgba(37, 99, 235, 0.2); overflow: hidden;
+            animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .login-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
             background: linear-gradient(90deg, var(--electric), var(--cyan-bright), var(--gold-bright), var(--rose), var(--electric));
-            background-size: 250% 100%;
-            animation: rainbowFlow 5s linear infinite;
+            background-size: 250% 100%; animation: rainbowFlow 5s linear infinite;
         }
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .login-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 18px;
-        }
+        .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
         .brand-logo {
-            width: 44px;
-            height: 44px;
-            border-radius: 13px;
+            width: 44px; height: 44px; border-radius: 13px;
             background: linear-gradient(135deg, #0c1f4a, #030612);
             border: 1px solid rgba(255, 215, 0, 0.55);
-            display: grid;
-            place-items: center;
-            font-weight: 900;
-            color: var(--gold-bright);
+            display: grid; place-items: center; font-weight: 900; color: var(--gold-bright);
             box-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
+            flex-shrink: 0;
         }
         .brand-title {
-            font-size: 1.35rem;
-            font-weight: 900;
-            letter-spacing: 0.06em;
+            font-size: 1.35rem; font-weight: 900; letter-spacing: 0.06em;
             background: linear-gradient(90deg, #ffffff 0%, #38bdf8 30%, #ffd700 60%, #a78bfa 85%, #ffffff 100%);
             background-size: 220% auto;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+            -webkit-background-clip: text; background-clip: text; color: transparent;
             animation: textShine 5s linear infinite;
         }
-        .brand-sub {
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: 0.16em;
-            color: var(--cyan-bright);
-            font-weight: 700;
-            display: block;
-        }
-        .login-card p {
-            color: var(--text-soft);
-            font-size: 0.92rem;
-            margin-bottom: 22px;
-        }
+        .brand-sub { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--cyan-bright); font-weight: 700; display: block; }
+        .login-card p { color: var(--text-soft); font-size: 0.91rem; margin-bottom: 20px; }
 
         /* Header */
-        header {
-            position: sticky;
-            top: 0;
-            z-index: 40;
-            background: rgba(3, 7, 18, 0.82);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border);
+        header { position: sticky; top: 0; z-index: 40; background: rgba(3, 7, 18, 0.86); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+        .header-inner { max-width: 1320px; margin: 0 auto; padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .header-brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .admin-pill { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; padding: 4px 10px; border-radius: 999px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        /* Navigation Tabs */
+        .admin-nav-wrap { max-width: 1320px; margin: 20px auto 0; padding: 0 20px; }
+        .admin-tabs { display: flex; gap: 9px; flex-wrap: wrap; }
+        .admin-tab {
+            padding: 10px 16px; border-radius: 13px; border: 1px solid var(--border);
+            background: var(--glass); color: var(--text-soft); font-family: inherit;
+            font-size: 0.89rem; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;
         }
-        .header-inner {
-            max-width: 1260px;
-            margin: 0 auto;
-            padding: 14px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
+        .admin-tab:hover { border-color: var(--cyan-bright); color: #fff; transform: translateY(-1px); }
+        .admin-tab.active {
+            background: linear-gradient(135deg, rgba(29, 78, 216, 0.44), rgba(6, 182, 212, 0.25));
+            border-color: var(--cyan-bright); color: #fff;
+            box-shadow: 0 8px 24px rgba(6, 182, 212, 0.22);
         }
-        .header-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .admin-pill {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.74rem;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: rgba(16, 185, 129, 0.16);
-            border: 1px solid rgba(52, 211, 153, 0.45);
-            color: #6ee7b7;
-        }
-        .header-actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
+        .tab-badge {
+            background: var(--rose); color: #fff; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
         }
 
-        /* Dashboard Grid */
+        /* Dashboard Containers */
         .dashboard-container {
-            max-width: 1260px;
-            margin: 26px auto 70px;
-            padding: 0 20px;
-            display: grid;
-            grid-template-columns: 440px 1fr;
-            gap: 24px;
-            align-items: start;
+            max-width: 1320px; margin: 18px auto 70px; padding: 0 20px;
+            display: grid; grid-template-columns: 460px 1fr; gap: 22px; align-items: start;
         }
+        .dashboard-container.equal-cols { grid-template-columns: 1fr 1fr; }
+        .dashboard-container.single-col { grid-template-columns: 1fr; }
         @media (max-width: 980px) {
-            .dashboard-container { grid-template-columns: 1fr; }
+            .dashboard-container, .dashboard-container.equal-cols { grid-template-columns: 1fr; }
         }
 
         .panel {
-            position: relative;
-            background: var(--glass);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 22px;
-            box-shadow: var(--shadow-lg);
-            overflow: hidden;
+            position: relative; background: var(--glass); backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: 20px; padding: 22px;
+            box-shadow: var(--shadow-lg); overflow: hidden;
         }
         .panel::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--cyan-bright), var(--gold-bright), transparent);
-            opacity: 0.75;
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan-bright), var(--gold-bright), transparent); opacity: 0.75;
         }
-        .panel-title {
-            font-size: 1.18rem;
-            font-weight: 800;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .panel-title { font-size: 1.12rem; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .panel-stack { display: flex; flex-direction: column; gap: 20px; }
 
-        /* Form Elements */
-        .field { margin-bottom: 13px; }
-        .field label {
-            display: block;
-            font-size: 0.79rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--muted);
-            margin-bottom: 6px;
-        }
-        .field-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        input[type="text"], input[type="password"], input[type="url"], select, textarea {
-            width: 100%;
-            padding: 10px 13px;
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            background: rgba(3, 8, 22, 0.85);
-            color: var(--text);
-            font-family: inherit;
-            font-size: 0.93rem;
-            outline: none;
+        /* Forms */
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 5px; }
+        .field-hint { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+        .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 500px) { .field-grid { grid-template-columns: 1fr; } }
+
+        input[type="text"], input[type="password"], input[type="url"], input[type="datetime-local"], select, textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+            background: rgba(3, 8, 22, 0.88); color: var(--text); font-family: inherit; font-size: 0.91rem; outline: none;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
-        textarea { resize: vertical; min-height: 92px; line-height: 1.55; }
+        textarea { resize: vertical; min-height: 86px; line-height: 1.55; }
         input::placeholder, textarea::placeholder { color: #64748b; }
-        input:focus, select:focus, textarea:focus {
-            border-color: var(--cyan-bright);
-            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
-        }
+        input:focus, select:focus, textarea:focus { border-color: var(--cyan-bright); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16); }
         select option { background: #060e24; color: #f8fafc; }
 
-        .file-box {
-            margin-top: 8px;
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            background: rgba(3, 8, 22, 0.65);
-            border: 1px dashed var(--border);
-            border-radius: 10px;
-            padding: 8px 10px;
-        }
-        .file-box input[type="file"] {
-            font-size: 0.8rem;
-            color: var(--text-soft);
-            width: 100%;
-        }
+        .file-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; background: rgba(3, 8, 22, 0.65); border: 1px dashed var(--border-bright); border-radius: 10px; padding: 9px 11px; }
+        .file-box input[type="file"] { font-size: 0.8rem; color: var(--text-soft); width: 100%; }
 
-        .check-row {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-            margin: 14px 0 18px;
-            padding: 12px 14px;
-            background: rgba(3, 8, 22, 0.65);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-        }
-        .check-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            color: var(--text);
-        }
-        .check-label input {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--cyan-bright);
-            cursor: pointer;
-        }
-
-        .img-preview {
-            margin-top: 10px;
-            max-width: 100%;
-            max-height: 160px;
-            border-radius: 10px;
-            border: 1px solid var(--border-bright);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-        }
+        .check-row { display: flex; gap: 16px; flex-wrap: wrap; margin: 13px 0 16px; padding: 11px 14px; background: rgba(3, 8, 22, 0.65); border: 1px solid var(--border); border-radius: 12px; }
+        .check-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.89rem; font-weight: 600; cursor: pointer; }
+        .check-label input { width: 17px; height: 17px; accent-color: var(--cyan-bright); cursor: pointer; }
+        .img-preview { margin-top: 10px; max-width: 100%; max-height: 150px; border-radius: 10px; border: 1px solid var(--border-bright); }
 
         /* Buttons */
         .btn {
-            border: 1px solid var(--border);
-            background: rgba(12, 26, 58, 0.78);
-            color: var(--text);
-            padding: 9px 14px;
-            border-radius: 11px;
-            font-family: inherit;
-            font-size: 0.86rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
+            border: 1px solid var(--border); background: rgba(12, 26, 58, 0.78); color: var(--text);
+            padding: 9px 14px; border-radius: 10px; font-family: inherit; font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
             transition: transform 0.16s ease, border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
-        .btn:hover {
-            transform: translateY(-2px);
-            border-color: var(--cyan-bright);
-            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.22);
-            background: rgba(18, 38, 84, 0.95);
-        }
-        .btn:active { transform: translateY(0); }
+        .btn:hover { transform: translateY(-2px); border-color: var(--cyan-bright); box-shadow: 0 8px 20px rgba(6, 182, 212, 0.22); background: rgba(18, 38, 84, 0.95); }
+        .btn-primary { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); border-color: rgba(56, 189, 248, 0.65); color: #fff; }
+        .btn-gold { background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(255, 215, 0, 0.14)); border-color: rgba(255, 215, 0, 0.65); color: var(--gold-bright); }
+        .btn-green { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+        .btn-danger { background: rgba(244, 63, 94, 0.16); border-color: rgba(251, 113, 133, 0.5); color: #fda4af; }
+        .btn-danger:hover { border-color: #f43f5e; background: rgba(244, 63, 94, 0.28); }
+        .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+        .btn-block { width: 100%; padding: 11px 16px; font-size: 0.94rem; }
 
-        .btn-primary {
-            background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
-            border-color: rgba(56, 189, 248, 0.65);
-            color: #fff;
-            box-shadow: 0 6px 22px rgba(37, 99, 235, 0.35);
-        }
-        .btn-primary:hover {
-            box-shadow: 0 10px 26px rgba(34, 211, 238, 0.45);
-        }
+        /* Stats & Toolbars */
+        .stats-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+        @media (max-width: 580px) { .stats-mini { grid-template-columns: repeat(2, 1fr); } }
+        .stat-box { background: rgba(3, 8, 22, 0.78); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
+        .stat-box small { color: var(--muted); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; display: block; }
+        .stat-box strong { font-size: 1.45rem; font-family: 'JetBrains Mono', monospace; }
 
-        .btn-gold {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(255, 215, 0, 0.14));
-            border-color: rgba(255, 215, 0, 0.65);
-            color: var(--gold-bright);
-            box-shadow: 0 0 14px rgba(245, 158, 11, 0.24);
-        }
-        .btn-green {
-            background: rgba(16, 185, 129, 0.2);
-            border-color: rgba(52, 211, 153, 0.55);
-            color: #6ee7b7;
-        }
-        .btn-danger {
-            background: rgba(244, 63, 94, 0.16);
-            border-color: rgba(251, 113, 133, 0.5);
-            color: #fda4af;
-        }
-        .btn-danger:hover {
-            border-color: #f43f5e;
-            box-shadow: 0 8px 20px rgba(244, 63, 94, 0.28);
-            background: rgba(244, 63, 94, 0.26);
-        }
-
-        .btn-sm { padding: 6px 10px; font-size: 0.79rem; border-radius: 8px; }
-        .btn-block { width: 100%; padding: 11px 16px; font-size: 0.95rem; }
-
-        /* Stats Strip */
-        .stats-mini {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-        @media (max-width: 560px) { .stats-mini { grid-template-columns: repeat(2, 1fr); } }
-        .stat-box {
-            background: rgba(3, 8, 22, 0.76);
-            border: 1px solid var(--border);
-            border-radius: 13px;
-            padding: 12px 14px;
-            transition: border-color 0.2s;
-        }
-        .stat-box:hover { border-color: var(--border-bright); }
-        .stat-box small {
-            color: var(--muted);
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            display: block;
-        }
-        .stat-box strong {
-            font-size: 1.45rem;
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .list-toolbar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-        }
-        .list-toolbar input { flex: 1; min-width: 190px; }
+        .list-toolbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+        .list-toolbar input[type="text"] { flex: 1; min-width: 180px; }
         .list-toolbar select { width: auto; min-width: 155px; }
 
-        /* Question List */
-        .admin-qa-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            max-height: 75vh;
-            overflow-y: auto;
-            padding-right: 4px;
+        /* Bulk Actions Strip */
+        .bulk-controls-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            background: rgba(3, 8, 22, 0.72); border: 1px solid var(--border); border-radius: 12px;
+            padding: 9px 13px; margin-bottom: 12px;
         }
-        .admin-qa-item {
-            position: relative;
-            background: rgba(4, 10, 26, 0.84);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 15px 17px;
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-        .admin-qa-item:hover {
-            transform: translateY(-2px);
-            border-color: var(--border-bright);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-        }
-        .admin-qa-item.important-row {
-            border-color: rgba(255, 215, 0, 0.42);
-            background: linear-gradient(135deg, rgba(16, 26, 56, 0.88), rgba(14, 14, 28, 0.9));
-        }
-        .admin-qa-item.important-row::before {
-            content: '';
-            position: absolute;
-            left: 0; top: 12px; bottom: 12px;
-            width: 4px;
-            border-radius: 0 6px 6px 0;
-            background: linear-gradient(180deg, var(--gold-bright), var(--gold), var(--rose));
-            box-shadow: 0 0 12px rgba(255, 215, 0, 0.65);
-        }
+        .bulk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .bulk-bar select { width: auto; padding: 6px 10px; font-size: 0.82rem; }
 
-        .tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 8px;
-            font-size: 0.73rem;
-            font-weight: 700;
-        }
-        .tag {
-            padding: 3px 9px;
-            border-radius: 999px;
-            background: rgba(15, 28, 60, 0.9);
-            border: 1px solid var(--border);
-            color: var(--text-soft);
-        }
-        .tag-sub {
-            background: rgba(37, 99, 235, 0.24);
-            border-color: rgba(96, 165, 250, 0.42);
-            color: #93c5fd;
-        }
-        .tag-chap {
-            background: rgba(6, 182, 212, 0.16);
-            border-color: rgba(34, 211, 238, 0.35);
-            color: #67e8f9;
-        }
-        .tag-sureshot {
-            background: rgba(244, 63, 94, 0.22);
-            border-color: rgba(251, 113, 133, 0.55);
-            color: #fda4af;
-        }
-        .tag-high {
-            background: rgba(245, 158, 11, 0.2);
-            border-color: rgba(255, 215, 0, 0.45);
-            color: var(--gold-bright);
-        }
-        .tag-draft {
-            background: rgba(244, 63, 94, 0.2);
-            border-color: rgba(244, 63, 94, 0.5);
-            color: #fda4af;
-        }
+        /* Admin Lists */
+        .admin-qa-list { display: flex; flex-direction: column; gap: 11px; max-height: 74vh; overflow-y: auto; padding-right: 4px; }
+        .admin-qa-item { position: relative; background: rgba(4, 10, 26, 0.86); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; transition: border-color 0.2s; }
+        .admin-qa-item:hover { border-color: var(--border-bright); }
+        .admin-qa-item.important-row { border-color: rgba(255, 215, 0, 0.45); background: linear-gradient(135deg, rgba(16, 26, 56, 0.9), rgba(14, 14, 28, 0.92)); }
+        .admin-qa-item.important-row::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 6px 6px 0; background: linear-gradient(180deg, var(--gold-bright), var(--gold), var(--rose)); }
 
-        .q-preview {
-            font-weight: 700;
-            font-size: 0.98rem;
-            color: #ffffff;
-            margin-bottom: 5px;
-        }
-        .a-preview {
-            font-size: 0.86rem;
-            color: var(--muted);
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            margin-bottom: 12px;
-        }
-        .item-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 7px;
-        }
+        .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; font-size: 0.72rem; font-weight: 700; }
+        .tag { padding: 2px 8px; border-radius: 999px; background: rgba(15, 28, 60, 0.9); border: 1px solid var(--border); color: var(--text-soft); }
+        .tag-sub { background: rgba(37, 99, 235, 0.25); border-color: rgba(96, 165, 250, 0.42); color: #93c5fd; }
+        .tag-chap { background: rgba(6, 182, 212, 0.16); border-color: rgba(34, 211, 238, 0.35); color: #67e8f9; }
+        .tag-sureshot { background: rgba(244, 63, 94, 0.22); border-color: rgba(251, 113, 133, 0.55); color: #fda4af; }
+        .tag-high { background: rgba(245, 158, 11, 0.2); border-color: rgba(255, 215, 0, 0.45); color: var(--gold-bright); }
+        .tag-draft { background: rgba(244, 63, 94, 0.2); border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
+        .tag-green { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
 
-        .error-msg {
-            background: rgba(244, 63, 94, 0.16);
-            border: 1px solid rgba(251, 113, 133, 0.5);
-            color: #fda4af;
-            padding: 10px 12px;
-            border-radius: 10px;
-            font-size: 0.85rem;
-            margin-bottom: 14px;
-            font-weight: 600;
-        }
+        .q-preview { font-weight: 700; font-size: 0.96rem; color: #fff; margin-bottom: 4px; }
+        .a-preview { font-size: 0.84rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 11px; }
+        .item-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+        .error-msg { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(251, 113, 133, 0.5); color: #fda4af; padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; font-weight: 600; }
 
         .toast {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            background: linear-gradient(135deg, #0b1c44, #030712);
-            color: #fff;
+            position: fixed; bottom: 24px; right: 24px;
+            background: linear-gradient(135deg, #0b1c44, #030712); color: #fff;
             border: 1px solid var(--cyan-bright);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 22px rgba(34, 211, 238, 0.28);
-            padding: 12px 18px;
-            border-radius: 12px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(14px);
-            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-            z-index: 60;
+            padding: 12px 18px; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+            opacity: 0; pointer-events: none; transform: translateY(14px);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1); z-index: 95;
         }
         .toast.show { opacity: 1; transform: translateY(0); }
     </style>
@@ -576,10 +257,10 @@
                 <div class="brand-logo">CX</div>
                 <div>
                     <span class="brand-title">CU X SPECIAL</span>
-                    <span class="brand-sub">Admin Control Studio</span>
+                    <span class="brand-sub">Not Official, Just Essential • Admin Studio</span>
                 </div>
             </div>
-            <p>Authenticate to upload Q&As, attach diagrams, and mark exam-important questions.</p>
+            <p>Sign in to manage all-department Q&As, direct PDF suggestion packs, countdowns, student requests, and co-admins.</p>
             <div id="loginError" class="error-msg hidden"></div>
             <form id="loginForm">
                 <div class="field">
@@ -593,7 +274,7 @@
                 <button type="submit" class="btn btn-primary btn-block" id="loginBtn">🔐 Enter Studio</button>
             </form>
             <div style="margin-top: 18px; text-align: center;">
-                <a href="index.html" style="font-size: 0.88rem; color: var(--cyan-bright); text-decoration: none; font-weight: 600;">← Return to CU X SPECIAL Public Site</a>
+                <a href="index.html" style="font-size: 0.88rem; color: var(--cyan-bright); text-decoration: none; font-weight: 600;">← Return to CU X SPECIAL Public Portal</a>
             </div>
         </div>
     </section>
@@ -606,24 +287,41 @@
                     <div class="brand-logo">CX</div>
                     <div>
                         <span class="brand-title">CU X SPECIAL</span>
-                        <span class="brand-sub">Admin Control Studio</span>
+                        <span class="brand-sub">Not Official, Just Essential</span>
                     </div>
                     <span id="adminBadge" class="admin-pill"></span>
                 </div>
                 <div class="header-actions">
-                    <button class="btn" id="exportJsonBtn">⬇️ Backup JSON</button>
+                    <button class="btn" id="exportJsonBtn">⬇️ Backup Q&As</button>
                     <label class="btn" style="cursor:pointer;">
                         ⬆️ Bulk Import
                         <input type="file" id="importJsonInput" accept=".json" class="hidden" />
                     </label>
-                    <a href="index.html" class="btn btn-primary" target="_blank">🌐 Live Site</a>
+                    <a href="index.html" class="btn btn-primary" target="_blank">🌐 Live Portal</a>
                     <button class="btn btn-danger" id="logoutBtn">Logout</button>
                 </div>
             </div>
         </header>
 
-        <main class="dashboard-container">
-            <!-- Left: Q&A Composer -->
+        <!-- 6-Tab Studio Navigation -->
+        <div class="admin-nav-wrap">
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="qaTab">📖 Q&A Manager</button>
+                <button class="admin-tab" data-tab="suggTab">📥 Suggestion PDFs</button>
+                <button class="admin-tab" data-tab="inboxTab">
+                    🙋 Student Inbox
+                    <span id="pendingReqBadge" class="tab-badge hidden">0</span>
+                </button>
+                <button class="admin-tab" data-tab="metaTab">🏛️ Depts, Countdowns & Patterns</button>
+                <button class="admin-tab" data-tab="analyticsTab">📈 Analytics</button>
+                <button class="admin-tab" data-tab="securityTab">🔑 Password & Co-Admins</button>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             TAB 1: Q&A MANAGER + BULK ACTIONS
+             ========================================== -->
+        <main id="qaTab" class="dashboard-container">
             <section class="panel">
                 <h2 class="panel-title" id="formHeading">✨ Upload New Q&A</h2>
                 <form id="qaForm">
@@ -631,30 +329,81 @@
 
                     <div class="field-grid">
                         <div class="field">
-                            <label for="subject">Subject *</label>
-                            <input type="text" id="subject" list="subjectSuggestions" required placeholder="e.g., Digital Comm." />
-                            <datalist id="subjectSuggestions"></datalist>
+                            <label for="stream">Stream *</label>
+                            <select id="stream" required>
+                                <option value="B.A.">B.A.</option>
+                                <option value="B.Sc.">B.Sc.</option>
+                                <option value="B.Com.">B.Com.</option>
+                                <option value="Common Papers">Common Papers</option>
+                            </select>
                         </div>
                         <div class="field">
-                            <label for="chapter">Chapter / Module *</label>
-                            <input type="text" id="chapter" list="chapterSuggestions" required placeholder="e.g., Unit 2: PCM" />
-                            <datalist id="chapterSuggestions"></datalist>
+                            <label for="subject">Department / Subject *</label>
+                            <input type="text" id="subject" list="subjectSuggestions" required placeholder="e.g., History / Physics" />
+                            <datalist id="subjectSuggestions"></datalist>
                         </div>
                     </div>
 
                     <div class="field-grid">
                         <div class="field">
-                            <label for="marks">Marks (Optional)</label>
-                            <input type="text" id="marks" placeholder="e.g., 5 Marks" />
+                            <label for="semester">Semester *</label>
+                            <select id="semester" required>
+                                <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
+                                <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
+                                <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                                <option value="Sem 7">Sem 7</option><option value="Sem 8">Sem 8</option>
+                            </select>
                         </div>
                         <div class="field">
-                            <label for="pyqYear">PYQ Tag (Optional)</label>
-                            <input type="text" id="pyqYear" placeholder="e.g., PYQ 2025" />
+                            <label for="paperType">Paper Type (CCF/CBCS) *</label>
+                            <select id="paperType" required>
+                                <option value="Major (DSCC)">Major (DSCC)</option>
+                                <option value="Minor (MN)">Minor (MN)</option>
+                                <option value="IDC">IDC</option>
+                                <option value="AEC">AEC</option>
+                                <option value="SEC">SEC</option>
+                                <option value="CVAC">CVAC</option>
+                                <option value="Honours (CC/DSE)">Honours (CC/DSE)</option>
+                                <option value="General (GE)">General (GE)</option>
+                                <option value="AECC">AECC</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="medium">Medium *</label>
+                            <select id="medium" required>
+                                <option value="Bengali">Bengali (বাংলা)</option>
+                                <option value="English">English</option>
+                                <option value="Bilingual">Bilingual</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="paperCode">Paper Code (Optional)</label>
+                            <input type="text" id="paperCode" placeholder="e.g., DSCC-1 / CC-3" />
                         </div>
                     </div>
 
                     <div class="field">
-                        <label for="priority">Priority Tier</label>
+                        <label for="chapter">Chapter / Unit *</label>
+                        <input type="text" id="chapter" list="chapterSuggestions" required placeholder="e.g., Unit 1: Mauryan Empire" />
+                        <datalist id="chapterSuggestions"></datalist>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="marks">Marks (Optional)</label>
+                            <input type="text" id="marks" placeholder="e.g., 10 Marks" />
+                        </div>
+                        <div class="field">
+                            <label for="pyqYear">PYQ Tag (Optional)</label>
+                            <input type="text" id="pyqYear" placeholder="e.g., CU 2025" />
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="priority">Priority Level</label>
                         <select id="priority">
                             <option value="normal">📘 Standard Question</option>
                             <option value="high">⚡ High Priority</option>
@@ -663,47 +412,40 @@
                     </div>
 
                     <div class="field">
-                        <label for="question">Question *</label>
-                        <textarea id="question" required placeholder="Enter the complete exam question..."></textarea>
+                        <label for="question">Question (Bangla / English / LaTeX) *</label>
+                        <textarea id="question" required placeholder="প্রশ্ন লিখুন... (Math formula হলে $E=mc^2$ এভাবে লিখুন)"></textarea>
                     </div>
 
                     <div class="field">
                         <label for="answer">Answer *</label>
-                        <textarea id="answer" required style="min-height: 135px;" placeholder="Write a structured, exam-ready solution..."></textarea>
+                        <textarea id="answer" required style="min-height: 125px;" placeholder="উত্তর লিখুন..."></textarea>
+                        <div class="field-hint">Tip: Wrap equations in <code>$...$</code> (inline) or <code>$$...$$</code> (block) for crisp KaTeX math rendering.</div>
                     </div>
 
                     <div class="field">
                         <label for="imageUrl">Diagram / Image (Optional)</label>
-                        <input type="text" id="imageUrl" placeholder="Paste image URL or pick a file below" />
+                        <input type="text" id="imageUrl" placeholder="Paste image link or upload below" />
                         <div class="file-box">
                             <input type="file" id="imageFileInput" accept="image/*" />
                             <button type="button" class="btn btn-sm" id="clearImageBtn">Clear</button>
                         </div>
-                        <img id="imagePreview" class="img-preview hidden" alt="Diagram Preview" />
+                        <img id="imagePreview" class="img-preview hidden" alt="Preview" />
                     </div>
 
                     <div class="check-row">
-                        <label class="check-label">
-                            <input type="checkbox" id="isImportant" />
-                            ★ Mark Important
-                        </label>
-                        <label class="check-label">
-                            <input type="checkbox" id="isPublished" checked />
-                            🌐 Publish Now
-                        </label>
+                        <label class="check-label"><input type="checkbox" id="isImportant" /> ★ Mark Important</label>
+                        <label class="check-label"><input type="checkbox" id="isPublished" checked /> 🌐 Publish Now</label>
                     </div>
 
                     <div style="display: flex; gap: 10px;">
-                        <button type="submit" class="btn btn-primary" style="flex: 1;" id="saveBtn">💾 Save to CU X SPECIAL</button>
+                        <button type="submit" class="btn btn-primary" style="flex: 1;" id="saveBtn">💾 Save Q&A</button>
                         <button type="button" class="btn hidden" id="cancelEditBtn">Cancel</button>
                     </div>
                 </form>
             </section>
 
-            <!-- Right: Question Vault Manager -->
             <section class="panel">
-                <h2 class="panel-title">📂 Question Bank Manager</h2>
-
+                <h2 class="panel-title">📂 All-Department Q&A Bank</h2>
                 <div class="stats-mini">
                     <div class="stat-box"><small>Total</small><strong id="admTotal" style="color:#60a5fa;">0</strong></div>
                     <div class="stat-box"><small>Important ★</small><strong id="admImp" style="color:var(--gold-bright);">0</strong></div>
@@ -712,7 +454,7 @@
                 </div>
 
                 <div class="list-toolbar">
-                    <input type="text" id="adminSearch" placeholder="🔍 Filter uploaded questions..." />
+                    <input type="text" id="adminSearch" placeholder="🔍 Search by stream, subject, question..." />
                     <select id="adminFilter">
                         <option value="all">All Questions</option>
                         <option value="important">★ Important Only</option>
@@ -721,15 +463,436 @@
                     </select>
                 </div>
 
+                <!-- Bulk Actions Bar -->
+                <div class="bulk-controls-row">
+                    <label class="check-label" style="font-size:0.82rem;">
+                        <input type="checkbox" id="bulkSelectAll" /> Select All Visible
+                    </label>
+                    <div id="bulkBar" class="bulk-bar hidden">
+                        <span id="bulkSelectedCount" class="tag tag-high">0 selected</span>
+                        <select id="bulkActionSelect">
+                            <option value="">Choose Bulk Action...</option>
+                            <option value="mark_important">★ Mark Important</option>
+                            <option value="unmark_important">☆ Unmark Important</option>
+                            <option value="mark_sureshot">🔥 Mark Sure-Shot</option>
+                            <option value="publish">🌐 Publish Selected</option>
+                            <option value="draft">📝 Move to Drafts</option>
+                            <option value="delete">🗑️ Delete Selected</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-gold" id="bulkApplyBtn">Apply</button>
+                    </div>
+                </div>
+
                 <div id="adminQaList" class="admin-qa-list">
                     <p style="color:var(--muted); text-align:center; padding:30px;">Loading questions...</p>
                 </div>
+            </section>
+        </main>
+
+        <!-- ==========================================
+             TAB 2: SUGGESTION PDFS + DIRECT STORAGE UPLOAD
+             ========================================== -->
+        <main id="suggTab" class="dashboard-container hidden">
+            <section class="panel">
+                <h2 class="panel-title" id="suggFormHeading">📥 Add Subject Suggestion PDF</h2>
+                <form id="suggForm">
+                    <input type="hidden" id="suggEditId" />
+
+                    <div class="field">
+                        <label for="suggTitle">Suggestion Pack Title *</label>
+                        <input type="text" id="suggTitle" required placeholder="e.g., Sem 1 History DSCC-1 Final Suggestion 2026" />
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="suggStream">Stream *</label>
+                            <select id="suggStream" required>
+                                <option value="B.A.">B.A.</option>
+                                <option value="B.Sc.">B.Sc.</option>
+                                <option value="B.Com.">B.Com.</option>
+                                <option value="Common Papers">Common Papers</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="suggSubject">Subject / Department *</label>
+                            <input type="text" id="suggSubject" list="subjectSuggestions" required placeholder="e.g., History / ENVS" />
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="suggSemester">Semester *</label>
+                            <select id="suggSemester" required>
+                                <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
+                                <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
+                                <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                                <option value="Sem 7">Sem 7</option><option value="Sem 8">Sem 8</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="suggPaperType">Paper Type *</label>
+                            <select id="suggPaperType" required>
+                                <option value="Major (DSCC)">Major (DSCC)</option>
+                                <option value="Minor (MN)">Minor (MN)</option>
+                                <option value="IDC">IDC</option>
+                                <option value="AEC">AEC</option>
+                                <option value="SEC">SEC</option>
+                                <option value="CVAC">CVAC</option>
+                                <option value="Honours (CC/DSE)">Honours (CC/DSE)</option>
+                                <option value="General (GE)">General (GE)</option>
+                                <option value="AECC">AECC</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="suggCategory">Resource Category *</label>
+                            <select id="suggCategory" required>
+                                <option value="Last-Minute Suggestion">🔥 Last-Minute Suggestion</option>
+                                <option value="Complete Notes">📘 Complete Notes</option>
+                                <option value="PYQ Paper">📜 Previous Year Paper (PYQ)</option>
+                                <option value="Syllabus & Pattern">📋 Syllabus & Pattern</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="suggMedium">Medium *</label>
+                            <select id="suggMedium" required>
+                                <option value="Bengali">Bengali (বাংলা)</option>
+                                <option value="English">English</option>
+                                <option value="Bilingual">Bilingual</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="suggYear">Exam Year</label>
+                        <input type="text" id="suggYear" value="2026" placeholder="e.g., 2026" />
+                    </div>
+
+                    <!-- Direct PDF Upload to Supabase Storage -->
+                    <div class="field">
+                        <label for="suggPdfFileInput">☁️ Upload PDF Directly (Max 15 MB)</label>
+                        <div class="file-box">
+                            <input type="file" id="suggPdfFileInput" accept="application/pdf,.pdf" />
+                        </div>
+                        <div id="suggUploadStatus" class="field-hint" style="color:var(--cyan-bright); font-weight:600;"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="suggFileUrl">PDF Link (Auto-filled on Upload or Paste Drive URL) *</label>
+                        <input type="url" id="suggFileUrl" required placeholder="https://... (auto-fills after PDF upload or paste Drive link)" />
+                    </div>
+
+                    <div class="field">
+                        <label for="suggDesc">Short Description (Optional)</label>
+                        <textarea id="suggDesc" style="min-height: 75px;" placeholder="Covers 10-mark, 5-mark & short questions with answers..."></textarea>
+                    </div>
+
+                    <div class="check-row">
+                        <label class="check-label"><input type="checkbox" id="suggFeatured" /> ⭐ Pin as Featured</label>
+                        <label class="check-label"><input type="checkbox" id="suggPublished" checked /> 🌐 Publish Now</label>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;" id="suggSaveBtn">💾 Save Suggestion Pack</button>
+                        <button type="button" class="btn hidden" id="suggCancelBtn">Cancel</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-title">📥 Uploaded Suggestion Packs</h2>
+                <div class="stats-mini">
+                    <div class="stat-box"><small>Total Packs</small><strong id="admSuggTotal" style="color:#60a5fa;">0</strong></div>
+                    <div class="stat-box"><small>Featured ⭐</small><strong id="admSuggFeat" style="color:var(--gold-bright);">0</strong></div>
+                    <div class="stat-box"><small>Downloads</small><strong id="admSuggDls" style="color:#34d399;">0</strong></div>
+                    <div class="stat-box"><small>Drafts</small><strong id="admSuggDraft" style="color:#fda4af;">0</strong></div>
+                </div>
+                <div class="list-toolbar">
+                    <input type="text" id="suggAdminSearch" placeholder="🔍 Search suggestions by title or subject..." />
+                </div>
+                <div id="adminSuggList" class="admin-qa-list"></div>
+            </section>
+        </main>
+
+        <!-- ==========================================
+             TAB 3: STUDENT REQUESTS & ERROR REPORTS INBOX
+             ========================================== -->
+        <main id="inboxTab" class="dashboard-container single-col hidden">
+            <section class="panel">
+                <div class="panel-title">
+                    <span>🙋 Student Suggestion Requests & Error Reports</span>
+                    <select id="adminReqFilter" style="width:auto; min-width:165px;">
+                        <option value="all">All Requests</option>
+                        <option value="pending">🟡 Pending Only</option>
+                        <option value="resolved">🟢 Resolved</option>
+                        <option value="dismissed">⚪ Dismissed</option>
+                    </select>
+                </div>
+                <div id="adminReqList" class="admin-qa-list"></div>
+            </section>
+        </main>
+
+        <!-- ==========================================
+             TAB 4: DEPARTMENTS, NOTICES, COUNTDOWNS, PATTERNS & WHATSAPP
+             ========================================== -->
+        <main id="metaTab" class="dashboard-container equal-cols hidden">
+            <div class="panel-stack">
+                <!-- WhatsApp Channel Link Setting -->
+                <section class="panel">
+                    <h2 class="panel-title">💬 Official WhatsApp Channel Setting</h2>
+                    <form id="waSettingForm">
+                        <div class="field">
+                            <label for="waChannelInput">WhatsApp Channel URL</label>
+                            <input type="url" id="waChannelInput" required placeholder="https://whatsapp.com/channel/0029VbE4UNf6RGJAqv48qm12" />
+                        </div>
+                        <button type="submit" class="btn btn-green btn-block">💾 Update WhatsApp Channel Link</button>
+                    </form>
+                </section>
+
+                <!-- Breaking Notice Ticker -->
+                <section class="panel">
+                    <h2 class="panel-title">📢 Breaking Notice Ticker</h2>
+                    <form id="noticeForm">
+                        <div class="field">
+                            <label for="noticeMsg">Announcement Message *</label>
+                            <textarea id="noticeMsg" required style="min-height: 70px;" placeholder="e.g., 🔥 Sem 3 B.A. & B.Com. 2026 Suggestions Uploaded!"></textarea>
+                        </div>
+                        <div class="field">
+                            <label for="noticeLink">Optional Link URL</label>
+                            <input type="url" id="noticeLink" placeholder="https://whatsapp.com/channel/..." />
+                        </div>
+                        <div class="check-row">
+                            <label class="check-label"><input type="checkbox" id="noticeActive" checked /> 🟢 Show Live on Homepage</label>
+                        </div>
+                        <button type="submit" class="btn btn-gold btn-block">📢 Publish Notice</button>
+                    </form>
+                    <div id="adminNoticeList" class="admin-qa-list" style="max-height: 220px; margin-top: 14px;"></div>
+                </section>
+
+                <!-- Live Exam Countdown -->
+                <section class="panel">
+                    <h2 class="panel-title">⏳ Live CU Exam Countdown</h2>
+                    <form id="countdownForm">
+                        <div class="field">
+                            <label for="cdTitle">Countdown Title *</label>
+                            <input type="text" id="cdTitle" required placeholder="e.g., CCF Sem 1 & 3 Final Exams" />
+                        </div>
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="cdStream">Stream</label>
+                                <select id="cdStream">
+                                    <option value="All Streams">All Streams</option>
+                                    <option value="B.A.">B.A.</option>
+                                    <option value="B.Sc.">B.Sc.</option>
+                                    <option value="B.Com.">B.Com.</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="cdSemester">Semester</label>
+                                <input type="text" id="cdSemester" value="All Semesters" placeholder="e.g., Sem 1 & 3" />
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="cdDate">Exam Start Date & Time *</label>
+                            <input type="datetime-local" id="cdDate" required />
+                        </div>
+                        <div class="check-row">
+                            <label class="check-label"><input type="checkbox" id="cdActive" checked /> 🟢 Active</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">⏳ Add Countdown Timer</button>
+                    </form>
+                    <div id="adminCountdownList" class="admin-qa-list" style="max-height: 220px; margin-top: 14px;"></div>
+                </section>
+            </div>
+
+            <div class="panel-stack">
+                <!-- Subject Marks Pattern -->
+                <section class="panel">
+                    <h2 class="panel-title">📊 Subject Exam Marks Pattern</h2>
+                    <form id="patternForm">
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="patStream">Stream</label>
+                                <select id="patStream">
+                                    <option value="B.A.">B.A.</option>
+                                    <option value="B.Sc.">B.Sc.</option>
+                                    <option value="B.Com.">B.Com.</option>
+                                    <option value="Common Papers">Common Papers</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="patSubject">Subject *</label>
+                                <input type="text" id="patSubject" list="subjectSuggestions" required placeholder="e.g., History" />
+                            </div>
+                        </div>
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="patSemester">Semester</label>
+                                <select id="patSemester">
+                                    <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
+                                    <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
+                                    <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                                    <option value="Sem 7">Sem 7</option><option value="Sem 8">Sem 8</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="patPaperType">Paper Type</label>
+                                <select id="patPaperType">
+                                    <option value="Major (DSCC)">Major (DSCC)</option>
+                                    <option value="Minor (MN)">Minor (MN)</option>
+                                    <option value="IDC">IDC</option>
+                                    <option value="AEC">AEC</option>
+                                    <option value="SEC">SEC</option>
+                                    <option value="CVAC">CVAC</option>
+                                    <option value="Honours (CC/DSE)">Honours (CC/DSE)</option>
+                                    <option value="General (GE)">General (GE)</option>
+                                    <option value="AECC">AECC</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="patTotalMarks">Total Marks Badge *</label>
+                            <input type="text" id="patTotalMarks" value="75 Marks" required placeholder="e.g., 75 Marks (Theory)" />
+                        </div>
+                        <div class="field">
+                            <label for="patDetails">Paper Weightage Breakdown *</label>
+                            <textarea id="patDetails" required placeholder="e.g., Group A: 2 Marks x 10 = 20&#10;Group B: 5 Marks x 5 = 25&#10;Group C: 10 Marks x 3 = 30"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-gold btn-block">💾 Save Marks Pattern</button>
+                    </form>
+                    <div id="adminPatternList" class="admin-qa-list" style="max-height: 240px; margin-top: 14px;"></div>
+                </section>
+
+                <!-- Departments Manager -->
+                <section class="panel">
+                    <h2 class="panel-title">🏛️ Departments (<span id="deptCountBadge">0</span>)</h2>
+                    <form id="deptForm" style="margin-bottom: 14px;">
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="deptStream">Stream *</label>
+                                <select id="deptStream" required>
+                                    <option value="B.A.">B.A.</option>
+                                    <option value="B.Sc.">B.Sc.</option>
+                                    <option value="B.Com.">B.Com.</option>
+                                    <option value="Common Papers">Common Papers</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="deptIcon">Emoji Icon</label>
+                                <input type="text" id="deptIcon" value="📚" placeholder="📚" />
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="deptName">Department / Subject Name *</label>
+                            <input type="text" id="deptName" required placeholder="e.g., Journalism & Mass Comm." />
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">➕ Add Department Card</button>
+                    </form>
+                    <div id="adminDeptList" class="admin-qa-list" style="max-height: 300px;"></div>
+                </section>
+            </div>
+        </main>
+
+        <!-- ==========================================
+             TAB 5: LIVE ANALYTICS DASHBOARD
+             ========================================== -->
+        <main id="analyticsTab" class="dashboard-container single-col hidden">
+            <section class="panel">
+                <div class="panel-title">
+                    <span>📈 CU X SPECIAL Live Analytics</span>
+                    <button class="btn btn-sm btn-primary" id="refreshAnalyticsBtn">🔄 Refresh Stats</button>
+                </div>
+
+                <div id="analyticsSummary" class="stats-mini"></div>
+
+                <div class="dashboard-container equal-cols" style="margin: 16px 0 0; padding: 0;">
+                    <div>
+                        <h3 style="font-size:0.98rem; margin-bottom:10px; color:var(--cyan-bright);">📊 Downloads by Stream</h3>
+                        <div id="analyticsStreamList" class="admin-qa-list" style="max-height:300px;"></div>
+                    </div>
+                    <div>
+                        <h3 style="font-size:0.98rem; margin-bottom:10px; color:var(--gold-bright);">🏆 Top 5 Downloaded Suggestion Packs</h3>
+                        <div id="analyticsTopPacks" class="admin-qa-list" style="max-height:300px;"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 22px;">
+                    <h3 style="font-size:0.98rem; margin-bottom:10px; color:#fda4af;">⚠️ Departments With Zero Uploads Yet</h3>
+                    <div id="analyticsEmptyDepts"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ==========================================
+             TAB 6: PASSWORD & CO-ADMIN MANAGER
+             ========================================== -->
+        <main id="securityTab" class="dashboard-container equal-cols hidden">
+            <section class="panel">
+                <h2 class="panel-title">🔑 Change Your Password</h2>
+                <form id="changePassForm">
+                    <div class="field">
+                        <label for="oldPassword">Current Password *</label>
+                        <input type="password" id="oldPassword" required autocomplete="current-password" />
+                    </div>
+                    <div class="field">
+                        <label for="newPassword">New Password (Min 6 Characters) *</label>
+                        <input type="password" id="newPassword" required minlength="6" autocomplete="new-password" />
+                    </div>
+                    <div class="field">
+                        <label for="confirmPassword">Confirm New Password *</label>
+                        <input type="password" id="confirmPassword" required minlength="6" autocomplete="new-password" />
+                    </div>
+                    <button type="submit" class="btn btn-gold btn-block">🔐 Update Password</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-title">👥 Admin & Co-Admin Team</h2>
+                <div id="coAdminPanel" class="hidden" style="margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border);">
+                    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">Super Admin privilege: Create department co-admins to help upload Q&As and Suggestion PDFs.</p>
+                    <form id="createAdminForm">
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="newAdminUser">Username *</label>
+                                <input type="text" id="newAdminUser" required minlength="3" placeholder="e.g., history_admin" />
+                            </div>
+                            <div class="field">
+                                <label for="newAdminPass">Password *</label>
+                                <input type="password" id="newAdminPass" required minlength="6" placeholder="Min 6 chars" />
+                            </div>
+                        </div>
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="newAdminName">Full Name</label>
+                                <input type="text" id="newAdminName" placeholder="e.g., History Dept Lead" />
+                            </div>
+                            <div class="field">
+                                <label for="newAdminRole">Role</label>
+                                <select id="newAdminRole">
+                                    <option value="co_admin">Co-Admin</option>
+                                    <option value="super_admin">Super Admin</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">➕ Create Admin Account</button>
+                    </form>
+                </div>
+                <div id="adminUsersList" class="admin-qa-list" style="max-height: 360px;"></div>
             </section>
         </main>
     </div>
 
     <div id="toast" class="toast"></div>
 
+    <!-- Primary Supabase CDN + Automatic Backup -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        if (!window.supabase) {
+            document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
+        }
+    </script>
     <script src="script.js"></script>
 </body>
 </html>
