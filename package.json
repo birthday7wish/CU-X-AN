@@ -1,1 +1,8 @@
-
+{
+  "name": "porashonax",
+  "version": "4.0.0",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  }
+}
