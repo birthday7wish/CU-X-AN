@@ -220,7 +220,7 @@ function initPublicPage() {
     let siteSettings = {
         whatsapp_channel_url: DEFAULT_WHATSAPP_CHANNEL,
         upi_id: '',
-        upi_name: 'CU X SPECIAL',
+        upi_name: 'PorashonaX',
         upi_qr_url: ''
     };
 
@@ -961,7 +961,7 @@ function initPublicPage() {
             const item = allQuestions.find(q => q.id === copyBtn.dataset.id);
             if (item) {
                 try {
-                    await navigator.clipboard.writeText(`CU X SPECIAL — Not Official, Just Essential\n${item.subject} (${item.semester || ''})\n\nQ: ${item.question}\n\nAns:\n${item.answer}`);
+                    await navigator.clipboard.writeText(`PorashonaX — Not Official, Just Essential\n${item.subject} (${item.semester || ''})\n\nQ: ${item.question}\n\nAns:\n${item.answer}`);
                     showToast('Q&A copied to clipboard!');
                 } catch { showToast('Clipboard blocked'); }
             }
@@ -993,15 +993,32 @@ function initPublicPage() {
         if ($('videoFrame')) $('videoFrame').src = '';
     });
 
-    // ---------- ONE-TAP WHATSAPP STATUS CARD GENERATOR ----------
-    function generateStatusCard(item) {
+// ---------- ONE-TAP WHATSAPP STATUS CARD GENERATOR ----------
+    async function generateStatusCard(item) {
         const canvas = $('statusCanvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const W = canvas.width;
         const H = canvas.height;
 
-        // Midnight Navy & Royal Blue Gradient Backdrop
+        // Ensure Google Fonts are loaded before drawing to Canvas
+        if (document.fonts && typeof document.fonts.load === 'function') {
+            await Promise.allSettled([
+                document.fonts.load('900 64px "Cinzel"'),
+                document.fonts.load('700 26px "Space Grotesk"'),
+                document.fonts.load('800 42px "Outfit"'),
+                document.fonts.load('500 34px "Plus Jakarta Sans"'),
+                document.fonts.load('500 34px "Anek Bangla"'),
+                document.fonts.load('700 25px "JetBrains Mono"')
+            ]);
+            await document.fonts.ready;
+        }
+
+        const setTracking = (val) => {
+            if ('letterSpacing' in ctx) ctx.letterSpacing = val;
+        };
+
+        // 1. Midnight Navy & Royal Blue Backdrop
         const grad = ctx.createLinearGradient(0, 0, W, H);
         grad.addColorStop(0, '#071026');
         grad.addColorStop(0.5, '#0b1e49');
@@ -1009,67 +1026,120 @@ function initPublicPage() {
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
 
-        // Soft Ambient Glows
-        const g1 = ctx.createRadialGradient(W * 0.2, H * 0.15, 20, W * 0.2, H * 0.15, 420);
-        g1.addColorStop(0, 'rgba(34, 211, 238, 0.26)');
+        // 2. Ambient Aurora Glows
+        const g1 = ctx.createRadialGradient(W * 0.2, H * 0.14, 20, W * 0.2, H * 0.14, 460);
+        g1.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
         g1.addColorStop(1, 'transparent');
         ctx.fillStyle = g1;
         ctx.fillRect(0, 0, W, H);
 
-        const g2 = ctx.createRadialGradient(W * 0.85, H * 0.82, 20, W * 0.85, H * 0.82, 420);
+        const g2 = ctx.createRadialGradient(W * 0.86, H * 0.82, 20, W * 0.86, H * 0.82, 460);
         g2.addColorStop(0, 'rgba(250, 204, 21, 0.22)');
         g2.addColorStop(1, 'transparent');
         ctx.fillStyle = g2;
         ctx.fillRect(0, 0, W, H);
 
-        // Brand Header
-        ctx.fillStyle = '#fde047';
-        ctx.font = 'bold 58px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('CU X SPECIAL', 86, 155);
-        ctx.fillStyle = '#38bdf8';
-        ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('NOT OFFICIAL, JUST ESSENTIAL', 86, 202);
+        // 3. Subtle Flowing Luxury Waves Pattern
+        ctx.save();
+        for (let y = 70; y < H; y += 96) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            for (let x = 0; x <= W; x += 240) {
+                ctx.quadraticCurveTo(x + 60, y - 26, x + 120, y);
+                ctx.quadraticCurveTo(x + 180, y + 26, x + 240, y);
+            }
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.11)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
 
-        // Subject Pill
-        const pillText = `${item.subject}  •  ${item.semester || 'CU'}  •  ${item.paper_type || ''}`;
+            ctx.beginPath();
+            ctx.moveTo(0, y + 24);
+            for (let x = 0; x <= W; x += 240) {
+                ctx.quadraticCurveTo(x + 60, y - 2, x + 120, y + 24);
+                ctx.quadraticCurveTo(x + 180, y + 50, x + 240, y + 24);
+            }
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.07)';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        // 4. Brand Header — Cinzel Wordmark
+        const brandGrad = ctx.createLinearGradient(86, 100, 660, 165);
+        brandGrad.addColorStop(0, '#ffffff');
+        brandGrad.addColorStop(0.45, '#38bdf8');
+        brandGrad.addColorStop(1, '#fde047');
+        ctx.fillStyle = brandGrad;
+        ctx.font = '900 64px "Cinzel", serif';
+        setTracking('5px');
+        ctx.fillText('PorashonaX', 86, 158);
+
+        // 5. Tagline — Space Grotesk
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 25px "Space Grotesk", sans-serif';
+        setTracking('6px');
+        ctx.fillText('NOT OFFICIAL, JUST ESSENTIAL', 88, 206);
+        setTracking('0px');
+
+        // 6. Subject Pill (measured after setting font)
+        const pillText = [item.subject, item.semester || 'CU', item.paper_type].filter(Boolean).join('  •  ');
+        ctx.font = '700 26px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+        const pillWidth = Math.min(W - 172, ctx.measureText(pillText).width + 68);
         ctx.fillStyle = 'rgba(59, 130, 246, 0.28)';
         ctx.beginPath();
-        ctx.roundRect(86, 260, Math.min(908, ctx.measureText(pillText).width + 64), 66, 33);
+        ctx.roundRect(86, 260, pillWidth, 66, 33);
         ctx.fill();
         ctx.fillStyle = '#e0f2fe';
-        ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(pillText, 118, 303);
+        ctx.fillText(pillText, 120, 302);
 
-        // Frosted Question & Answer Card
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        // 7. Borderless Liquid-Glass Question & Answer Card
+        ctx.fillStyle = 'rgba(11, 22, 49, 0.68)';
         ctx.beginPath();
-        ctx.roundRect(76, 375, W - 152, 1260, 42);
+        ctx.roundRect(76, 372, W - 152, 1264, 42);
         ctx.fill();
 
+        // Top-edge glass specular highlight
+        const sheen = ctx.createLinearGradient(76, 372, W - 76, 372);
+        sheen.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        sheen.addColorStop(0.5, 'rgba(125, 211, 252, 0.35)');
+        sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(118, 372, W - 236, 3);
+
+        // Priority Eyebrow — Space Grotesk
         ctx.fillStyle = '#fde047';
-        ctx.font = 'bold 30px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(item.priority === 'sure_shot' ? 'SURE-SHOT EXAM QUESTION' : 'IMPORTANT EXAM QUESTION', 124, 455);
+        ctx.font = '700 25px "Space Grotesk", sans-serif';
+        setTracking('3px');
+        ctx.fillText(item.priority === 'sure_shot' ? 'SURE-SHOT EXAM QUESTION' : 'IMPORTANT EXAM QUESTION', 124, 452);
+        setTracking('0px');
 
+        // Question — Outfit + Anek Bangla
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 42px "Plus Jakarta Sans", "Anek Bangla", sans-serif';
-        let nextY = drawWrappedText(ctx, item.question, 124, 535, W - 248, 58, 6);
+        ctx.font = '800 42px "Outfit", "Anek Bangla", sans-serif';
+        let nextY = drawWrappedText(ctx, item.question, 124, 534, W - 248, 58, 6);
 
-        nextY += 36;
+        // Answer Label — Space Grotesk
+        nextY += 38;
         ctx.fillStyle = '#38bdf8';
-        ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('KEY ANSWER:', 124, nextY);
+        ctx.font = '700 25px "Space Grotesk", sans-serif';
+        setTracking('3px');
+        ctx.fillText('KEY ANSWER', 124, nextY);
+        setTracking('0px');
 
+        // Answer Body — Plus Jakarta Sans + Anek Bangla
         ctx.fillStyle = '#dbeafe';
         ctx.font = '500 34px "Plus Jakarta Sans", "Anek Bangla", sans-serif';
-        drawWrappedText(ctx, item.answer, 124, nextY + 58, W - 248, 50, 14);
+        drawWrappedText(ctx, item.answer, 124, nextY + 56, W - 248, 50, 14);
 
-        // Footer CTA
+        // 8. Footer CTA & Dynamic WhatsApp Channel URL
+        const displayChannel = (siteSettings.whatsapp_channel_url || DEFAULT_WHATSAPP_CHANNEL)
+            .replace(/^https?:\/\//i, '');
         ctx.fillStyle = '#94a3b8';
-        ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('Get free all-department Q&As & PDFs on CU X SPECIAL', 86, 1745);
+        ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Free all-department Q&As & PDFs on PorashonaX', 86, 1742);
         ctx.fillStyle = '#4ade80';
-        ctx.font = 'bold 26px "JetBrains Mono", monospace';
-        ctx.fillText('whatsapp.com/channel/0029VbE4UNf6RGJAqv48qm12', 86, 1800);
+        ctx.font = '700 25px "JetBrains Mono", monospace';
+        ctx.fillText(displayChannel, 86, 1798);
 
         $('statusCardModal')?.classList.remove('hidden');
     }
@@ -1292,7 +1362,7 @@ function initPublicPage() {
             const item = allSuggestions.find(s => s.id === shareBtn.dataset.id);
             if (!item) return;
             const link = buildShareUrl('suggestions', { subject: item.subject, semester: item.semester });
-            const msg = `*CU X SPECIAL* — _Not Official, Just Essential_\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})\nDownload: ${link}\nChannel: ${siteSettings.whatsapp_channel_url}`;
+            const msg = `*PorashonaX* — _Not Official, Just Essential_\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})\nDownload: ${link}\nChannel: ${siteSettings.whatsapp_channel_url}`;
             try { await navigator.clipboard.writeText(msg); showToast('Share message copied!'); }
             catch { showToast('Clipboard blocked'); }
             return;
@@ -1901,7 +1971,7 @@ function initPublicPage() {
         }
         const picked = shuffled.slice(0, Math.min(count, shuffled.length));
 
-        if ($('mockPaperTitle')) $('mockPaperTitle').textContent = `CU X SPECIAL Mock — ${sub || 'All Subjects'} (${sem || 'All Semesters'})`;
+        if ($('mockPaperTitle')) $('mockPaperTitle').textContent = `PorashonaX Mock — ${sub || 'All Subjects'} (${sem || 'All Semesters'})`;
         if ($('mockQuestionsList')) {
             $('mockQuestionsList').innerHTML = picked.map((q, idx) => `
                 <div class="mock-q-item">
@@ -1976,7 +2046,7 @@ function initPublicPage() {
             localStorage.setItem('cux_last_req_ts', String(Date.now()));
             $('requestForm')?.reset();
             $('requestModal')?.classList.add('hidden');
-            showToast('Sent to CU X SPECIAL Admin Inbox!');
+            showToast('Sent to PorashonaX Admin Inbox!');
         } finally {
             if (btn) { btn.disabled = false; btn.textContent = 'Send Request'; }
         }
@@ -2075,7 +2145,7 @@ function initAdminPage() {
     const TOKEN_KEY = 'cux_admin_session_token';
     let adminToken = localStorage.getItem(TOKEN_KEY) || '';
     let currentAdmin = null;
-    let siteSettings = { whatsapp_channel_url: DEFAULT_WHATSAPP_CHANNEL, upi_id: '', upi_name: 'CU X SPECIAL', upi_qr_url: '' };
+    let siteSettings = { whatsapp_channel_url: DEFAULT_WHATSAPP_CHANNEL, upi_id: '', upi_name: 'PorashonaX', upi_qr_url: '' };
 
     let allItems = [];
     let allSuggestions = [];
@@ -2124,7 +2194,7 @@ function initAdminPage() {
             adminToken = result.token;
             localStorage.setItem(TOKEN_KEY, adminToken);
             if ($('loginPassword')) $('loginPassword').value = '';
-            showToast('Welcome to CU X SPECIAL Admin!');
+            showToast('Welcome to PorashonaX Admin!');
             await checkSession();
         } catch (err) {
             showLoginError(`Connection Error: ${err.message}`);
@@ -2297,8 +2367,8 @@ function initAdminPage() {
         const wa = siteSettings.whatsapp_channel_url || DEFAULT_WHATSAPP_CHANNEL;
 
         const text = type === 'suggestion'
-            ? `*NEW SUGGESTION PDF — CU X SPECIAL*\n_Not Official, Just Essential_\n\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})${item.unlock_code ? `\nUnlock Code: *${item.unlock_code}*` : ''}\nDownload: ${link}\nChannel: ${wa}`
-            : `*NEW Q&A — CU X SPECIAL*\n_Not Official, Just Essential_\n\n*${item.subject}* (${item.semester} • ${item.paper_type})\nUnit: ${item.chapter}\nQ: ${item.question.slice(0, 140)}...\nRead Answer: ${link}\nChannel: ${wa}`;
+            ? `*NEW SUGGESTION PDF — PorashonaX*\n_Not Official, Just Essential_\n\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})${item.unlock_code ? `\nUnlock Code: *${item.unlock_code}*` : ''}\nDownload: ${link}\nChannel: ${wa}`
+            : `*NEW Q&A — PorashonaX*\n_Not Official, Just Essential_\n\n*${item.subject}* (${item.semester} • ${item.paper_type})\nUnit: ${item.chapter}\nQ: ${item.question.slice(0, 140)}...\nRead Answer: ${link}\nChannel: ${wa}`;
 
         try { await navigator.clipboard.writeText(text); showToast('Announcement copied for channel!'); }
         catch { showToast('Clipboard blocked'); }
