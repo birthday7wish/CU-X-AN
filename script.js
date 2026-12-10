@@ -1,30 +1,63 @@
 // ==========================================
-// 1. SUPABASE CONFIGURATION
+// 1. SECURE SERVERLESS API CLIENT (ZERO DB CREDENTIALS IN BROWSER)
 // ==========================================
-const SUPABASE_URL = 'https://dijurxccwpdoedzsbkhg.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_IfbczL82TmIdNHk89lmwbA_lRV708sT';
 const DEFAULT_WHATSAPP_CHANNEL = 'https://whatsapp.com/channel/0029VbE4UNf6RGJAqv48qm12';
 
-function isSupabaseConfigured() {
-    return (
-        Boolean(SUPABASE_URL) &&
-        Boolean(SUPABASE_ANON_KEY) &&
-        !SUPABASE_URL.includes('YOUR_SUPABASE_URL') &&
-        !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')
-    );
+async function portalGet() {
+    const res = await fetch('/api/portal', { method: 'GET' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Failed to load portal data');
+    return data;
 }
 
-let db = null;
-let supabaseInitError = '';
+async function portalPost(action, payload = {}) {
+    const res = await fetch('/api/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, payload })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok && !data.error) throw new Error('Request failed');
+    return data;
+}
 
-try {
-    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        supabaseInitError = 'Supabase library load hoyni. Internet connection check korun.';
-    } else if (isSupabaseConfigured()) {
-        db = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
+async function adminCall(action, payload = {}, token = '') {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['x-admin-token'] = token;
+
+    const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ action, payload })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+        const err = new Error('Unauthorized');
+        err.status = 401;
+        throw err;
     }
-} catch (err) {
-    supabaseInitError = err.message || 'Failed to initialize Supabase client.';
+    if (!res.ok && data.success === undefined) {
+        throw new Error(data.error || 'Server request failed');
+    }
+    return data;
+}
+
+async function adminUploadFile(file, kind, token) {
+    const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: {
+            'x-admin-token': token,
+            'x-upload-kind': kind,
+            'x-file-name': encodeURIComponent(file.name),
+            'Content-Type': file.type || (kind === 'pdf' ? 'application/pdf' : 'application/octet-stream')
+        },
+        body: file
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Upload failed');
+    }
+    return data.url;
 }
 
 // ==========================================
@@ -173,7 +206,6 @@ function speakText(text, id, buttonEl) {
     window.speechSynthesis.speak(utter);
 }
 
-// Canvas Text Wrapper for WhatsApp Status Card
 function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
     const words = String(text || '').replace(/\s+/g, ' ').split(' ');
     let line = '';
@@ -220,7 +252,7 @@ function initPublicPage() {
     let siteSettings = {
         whatsapp_channel_url: DEFAULT_WHATSAPP_CHANNEL,
         upi_id: '',
-        upi_name: 'PorashonaX',
+        upi_name: 'CU X SPECIAL',
         upi_qr_url: ''
     };
 
@@ -233,7 +265,6 @@ function initPublicPage() {
     let allAnswersRevealed = false;
     const openAnswerIds = new Set();
 
-    // Unlocked suggestion URLs cached in sessionStorage
     function getUnlockedMap() {
         try { return JSON.parse(sessionStorage.getItem('cux_unlocked_packs') || '{}'); }
         catch { return {}; }
@@ -261,14 +292,12 @@ function initPublicPage() {
     let rapidIndex = 0;
     let mockTimerId = null;
 
-    // MCQ Arena State
     let mcqSession = [];
     let mcqIdx = 0;
     let mcqScore = 0;
     let mcqAnswered = false;
     let mcqTimerId = null;
 
-    // DOM Refs
     const qaListEl = $('qaList');
     const suggestionsListEl = $('suggestionsList');
     const deptStripEl = $('deptStrip');
@@ -287,7 +316,7 @@ function initPublicPage() {
     const toggleAllAnswersBtn = $('toggleAllAnswersBtn');
     const clearSetupBtn = $('clearSetupBtn');
 
-    // ---------- SPA PAGE NAVIGATION + MOBILE THREE-DOT MENU ----------
+    // ---------- SPA NAVIGATION + MOBILE THREE-DOT MENU ----------
     function closeMobileMenu() {
         if (mobileDropdown) mobileDropdown.classList.add('hidden');
         if (mobileMenuBtn) {
@@ -350,7 +379,7 @@ function initPublicPage() {
         if (target) navigateTo(target);
     });
 
-    // ---------- READER CONTROLS (FONT SIZE & CALM MODE) ----------
+    // ---------- READER CONTROLS ----------
     let readerScale = parseFloat(localStorage.getItem('cux_reader_scale') || '1');
     if (Number.isNaN(readerScale) || readerScale < 0.85 || readerScale > 1.35) readerScale = 1;
 
@@ -382,7 +411,7 @@ function initPublicPage() {
     applyCalmMode(localStorage.getItem('cux_calm_mode') === '1');
     on($('calmModeBtn'), 'click', () => applyCalmMode(!document.body.classList.contains('calm-mode')));
 
-    // ---------- WHATSAPP CHANNEL & SUPPORT MODAL ----------
+    // ---------- SETTINGS & SUPPORT MODAL ----------
     function applySiteSettings() {
         const waUrl = sanitizeUrl(siteSettings.whatsapp_channel_url) || DEFAULT_WHATSAPP_CHANNEL;
         ['waHeaderBtn', 'waMobileQuickBtn', 'waHeroBtn', 'waFloatBtn', 'waFooterBtn', 'unlockWaLink'].forEach(id => {
@@ -404,7 +433,7 @@ function initPublicPage() {
 
     function openSupportModal() {
         closeMobileMenu();
-        if ($('supportModal')) $('supportModal').classList.remove('hidden');
+        $('supportModal')?.classList.remove('hidden');
     }
     on($('footerSupportBtn'), 'click', openSupportModal);
     on($('mobSupportBtn'), 'click', openSupportModal);
@@ -462,7 +491,7 @@ function initPublicPage() {
         return `${window.location.origin}${window.location.pathname}${qs ? '?' + qs : ''}`;
     }
 
-    // ---------- HOME PAGE: METRICS, COUNTDOWNS, DEPARTMENTS, POLL, TRENDING ----------
+    // ---------- HOME DASHBOARD ----------
     function renderHomeDashboard() {
         const uniqueSubjects = getAllSubjectObjects('').length;
         if ($('homeStatQa')) $('homeStatQa').textContent = allQuestions.length;
@@ -579,7 +608,7 @@ function initPublicPage() {
         navigateTo('qa');
     });
 
-    // Live 1-Click Student Poll
+    // Live Poll
     function renderPoll() {
         const container = $('pollContainer');
         const totalEl = $('pollTotalVotes');
@@ -587,10 +616,10 @@ function initPublicPage() {
 
         const poll = allPolls[0];
         if (!poll) {
-            if ($('homePollCard')) $('homePollCard').classList.add('hidden');
+            $('homePollCard')?.classList.add('hidden');
             return;
         }
-        if ($('homePollCard')) $('homePollCard').classList.remove('hidden');
+        $('homePollCard')?.classList.remove('hidden');
 
         const opts = [
             { key: 'A', label: poll.option_a, votes: poll.votes_a || 0 },
@@ -619,24 +648,25 @@ function initPublicPage() {
 
     on($('pollContainer'), 'click', async (e) => {
         const btn = e.target.closest('.poll-opt');
-        if (!btn || !db) return;
+        if (!btn) return;
         const pollId = btn.dataset.pollId;
         const opt = btn.dataset.opt;
         if (localStorage.getItem(`cux_poll_vote_${pollId}`)) {
             return showToast('You already voted in this poll');
         }
 
-        const { data, error } = await db.rpc('vote_poll', { p_poll_id: pollId, p_option: opt });
-        const res = Array.isArray(data) ? data[0] : data;
-        if (error || !res || !res.success) return showToast('Could not submit vote');
-
-        localStorage.setItem(`cux_poll_vote_${pollId}`, opt);
-        if (res.poll) allPolls[0] = res.poll;
-        renderPoll();
-        showToast('Vote counted!');
+        try {
+            const res = await portalPost('vote_poll', { pollId, option: opt });
+            if (!res || !res.success) return showToast('Could not submit vote');
+            localStorage.setItem(`cux_poll_vote_${pollId}`, opt);
+            if (res.poll) allPolls[0] = res.poll;
+            renderPoll();
+            showToast('Vote counted!');
+        } catch {
+            showToast('Could not submit vote');
+        }
     });
 
-    // Trending & Recently Added on Front Page
     function renderTrending() {
         const grid = $('trendingGrid');
         if (!grid) return;
@@ -684,7 +714,7 @@ function initPublicPage() {
         }
     });
 
-    // ---------- POPULATE SUBJECT DROPDOWNS ACROSS ALL PAGES ----------
+    // ---------- SUBJECT & CHAPTER FILTERS ----------
     function populateAllSubjectDropdowns(selectedQaSubject = '') {
         const qaList = getAllSubjectObjects(activeStream);
         const allList = getAllSubjectObjects('');
@@ -917,7 +947,6 @@ function initPublicPage() {
         renderMathSafely(qaListEl);
     }
 
-    // Q&A Card Interactions
     on(qaListEl, 'click', async (e) => {
         const ansBtn = e.target.closest('.toggle-ans-btn');
         if (ansBtn) {
@@ -952,7 +981,7 @@ function initPublicPage() {
         const cardBtn = e.target.closest('.status-card-btn');
         if (cardBtn) {
             const item = allQuestions.find(q => q.id === cardBtn.dataset.id);
-            if (item) generateStatusCard(item);
+            if (item) await generateStatusCard(item);
             return;
         }
 
@@ -961,7 +990,7 @@ function initPublicPage() {
             const item = allQuestions.find(q => q.id === copyBtn.dataset.id);
             if (item) {
                 try {
-                    await navigator.clipboard.writeText(`PorashonaX — Not Official, Just Essential\n${item.subject} (${item.semester || ''})\n\nQ: ${item.question}\n\nAns:\n${item.answer}`);
+                    await navigator.clipboard.writeText(`CU X SPECIAL — Not Official, Just Essential\n${item.subject} (${item.semester || ''})\n\nQ: ${item.question}\n\nAns:\n${item.answer}`);
                     showToast('Q&A copied to clipboard!');
                 } catch { showToast('Clipboard blocked'); }
             }
@@ -993,7 +1022,7 @@ function initPublicPage() {
         if ($('videoFrame')) $('videoFrame').src = '';
     });
 
-// ---------- ONE-TAP WHATSAPP STATUS CARD GENERATOR ----------
+    // ---------- WHATSAPP STATUS CARD (CINZEL + SPACE GROTESK + FLOWING WAVES) ----------
     async function generateStatusCard(item) {
         const canvas = $('statusCanvas');
         if (!canvas) return;
@@ -1001,7 +1030,6 @@ function initPublicPage() {
         const W = canvas.width;
         const H = canvas.height;
 
-        // Ensure Google Fonts are loaded before drawing to Canvas
         if (document.fonts && typeof document.fonts.load === 'function') {
             await Promise.allSettled([
                 document.fonts.load('900 64px "Cinzel"'),
@@ -1018,7 +1046,6 @@ function initPublicPage() {
             if ('letterSpacing' in ctx) ctx.letterSpacing = val;
         };
 
-        // 1. Midnight Navy & Royal Blue Backdrop
         const grad = ctx.createLinearGradient(0, 0, W, H);
         grad.addColorStop(0, '#071026');
         grad.addColorStop(0.5, '#0b1e49');
@@ -1026,7 +1053,6 @@ function initPublicPage() {
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
 
-        // 2. Ambient Aurora Glows
         const g1 = ctx.createRadialGradient(W * 0.2, H * 0.14, 20, W * 0.2, H * 0.14, 460);
         g1.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
         g1.addColorStop(1, 'transparent');
@@ -1039,7 +1065,6 @@ function initPublicPage() {
         ctx.fillStyle = g2;
         ctx.fillRect(0, 0, W, H);
 
-        // 3. Subtle Flowing Luxury Waves Pattern
         ctx.save();
         for (let y = 70; y < H; y += 96) {
             ctx.beginPath();
@@ -1064,7 +1089,6 @@ function initPublicPage() {
         }
         ctx.restore();
 
-        // 4. Brand Header — Cinzel Wordmark
         const brandGrad = ctx.createLinearGradient(86, 100, 660, 165);
         brandGrad.addColorStop(0, '#ffffff');
         brandGrad.addColorStop(0.45, '#38bdf8');
@@ -1072,16 +1096,14 @@ function initPublicPage() {
         ctx.fillStyle = brandGrad;
         ctx.font = '900 64px "Cinzel", serif';
         setTracking('5px');
-        ctx.fillText('PorashonaX', 86, 158);
+        ctx.fillText('CU X SPECIAL', 86, 158);
 
-        // 5. Tagline — Space Grotesk
         ctx.fillStyle = '#38bdf8';
         ctx.font = '700 25px "Space Grotesk", sans-serif';
         setTracking('6px');
         ctx.fillText('NOT OFFICIAL, JUST ESSENTIAL', 88, 206);
         setTracking('0px');
 
-        // 6. Subject Pill (measured after setting font)
         const pillText = [item.subject, item.semester || 'CU', item.paper_type].filter(Boolean).join('  •  ');
         ctx.font = '700 26px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
         const pillWidth = Math.min(W - 172, ctx.measureText(pillText).width + 68);
@@ -1092,13 +1114,11 @@ function initPublicPage() {
         ctx.fillStyle = '#e0f2fe';
         ctx.fillText(pillText, 120, 302);
 
-        // 7. Borderless Liquid-Glass Question & Answer Card
         ctx.fillStyle = 'rgba(11, 22, 49, 0.68)';
         ctx.beginPath();
         ctx.roundRect(76, 372, W - 152, 1264, 42);
         ctx.fill();
 
-        // Top-edge glass specular highlight
         const sheen = ctx.createLinearGradient(76, 372, W - 76, 372);
         sheen.addColorStop(0, 'rgba(255, 255, 255, 0)');
         sheen.addColorStop(0.5, 'rgba(125, 211, 252, 0.35)');
@@ -1106,19 +1126,16 @@ function initPublicPage() {
         ctx.fillStyle = sheen;
         ctx.fillRect(118, 372, W - 236, 3);
 
-        // Priority Eyebrow — Space Grotesk
         ctx.fillStyle = '#fde047';
         ctx.font = '700 25px "Space Grotesk", sans-serif';
         setTracking('3px');
         ctx.fillText(item.priority === 'sure_shot' ? 'SURE-SHOT EXAM QUESTION' : 'IMPORTANT EXAM QUESTION', 124, 452);
         setTracking('0px');
 
-        // Question — Outfit + Anek Bangla
         ctx.fillStyle = '#ffffff';
         ctx.font = '800 42px "Outfit", "Anek Bangla", sans-serif';
         let nextY = drawWrappedText(ctx, item.question, 124, 534, W - 248, 58, 6);
 
-        // Answer Label — Space Grotesk
         nextY += 38;
         ctx.fillStyle = '#38bdf8';
         ctx.font = '700 25px "Space Grotesk", sans-serif';
@@ -1126,17 +1143,14 @@ function initPublicPage() {
         ctx.fillText('KEY ANSWER', 124, nextY);
         setTracking('0px');
 
-        // Answer Body — Plus Jakarta Sans + Anek Bangla
         ctx.fillStyle = '#dbeafe';
         ctx.font = '500 34px "Plus Jakarta Sans", "Anek Bangla", sans-serif';
         drawWrappedText(ctx, item.answer, 124, nextY + 56, W - 248, 50, 14);
 
-        // 8. Footer CTA & Dynamic WhatsApp Channel URL
-        const displayChannel = (siteSettings.whatsapp_channel_url || DEFAULT_WHATSAPP_CHANNEL)
-            .replace(/^https?:\/\//i, '');
+        const displayChannel = (siteSettings.whatsapp_channel_url || DEFAULT_WHATSAPP_CHANNEL).replace(/^https?:\/\//i, '');
         ctx.fillStyle = '#94a3b8';
         ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('Free all-department Q&As & PDFs on PorashonaX', 86, 1742);
+        ctx.fillText('Free all-department Q&As & PDFs on CU X SPECIAL', 86, 1742);
         ctx.fillStyle = '#4ade80';
         ctx.font = '700 25px "JetBrains Mono", monospace';
         ctx.fillText(displayChannel, 86, 1798);
@@ -1155,7 +1169,7 @@ function initPublicPage() {
         showToast('Story Card PNG downloaded!');
     });
 
-    // Q&A Filter Controls
+    // Filter Controls
     on(searchInput, 'input', renderQaSection);
     on(subjectFilter, 'change', () => { populateChapters(); renderDeptStrip(); renderQaSection(); });
     on(semesterFilter, 'change', renderQaSection);
@@ -1201,7 +1215,7 @@ function initPublicPage() {
     });
     on($('printPdfBtn'), 'click', () => window.print());
 
-    // ---------- PAGE 3: SUGGESTION DOWNLOADS HUB + WHATSAPP UNLOCK + BROKEN FLAG ----------
+    // ---------- PAGE 3: SUGGESTION DOWNLOADS ----------
     function getFilteredSuggestions() {
         const qText = ($('suggSearchInput')?.value || '').trim().toLowerCase();
         const st = $('suggStreamFilter')?.value || '';
@@ -1272,7 +1286,7 @@ function initPublicPage() {
                             : `<button class="btn btn-sm preview-sugg-btn" data-id="${item.id}">Preview</button>
                                <button class="btn btn-sm btn-primary download-sugg-btn" data-id="${item.id}">Download</button>`
                         }
-                        <button class="btn btn-sm share-sugg-btn" data-id="${item.id}" style="flex:0 0 auto;" title="Share">Share</button>
+                        <button class="btn btn-sm share-sugg-btn" data-id="${item.id}" style="flex:0 0 auto;">Share</button>
                         <button class="btn btn-sm btn-rose flag-sugg-btn" data-id="${item.id}" style="flex:0 0 auto;" title="Report Broken PDF">!</button>
                     </div>
                 </div>
@@ -1298,20 +1312,17 @@ function initPublicPage() {
         onlyImportant = true;
         onlyImportantBtn?.classList.add('btn-gold');
         navigateTo('qa');
-        if (getFilteredQuestions().length === 0) {
-            return showToast('No Important Q&As found for this selection');
-        }
+        if (getFilteredQuestions().length === 0) return showToast('No Important Q&As found for this selection');
         setTimeout(() => window.print(), 250);
     });
 
     async function bumpDownloadCount(item) {
-        if (!db) return;
         try {
-            const { data } = await db.rpc('increment_suggestion_download', { p_id: item.id });
-            if (typeof data === 'number') {
-                item.download_count = data;
+            const res = await portalPost('increment_download', { id: item.id });
+            if (typeof res.count === 'number') {
+                item.download_count = res.count;
                 const badge = $(`dl-count-${item.id}`);
-                if (badge) badge.textContent = `${data} DLs`;
+                if (badge) badge.textContent = `${res.count} DLs`;
             }
         } catch (err) { console.error(err); }
     }
@@ -1362,7 +1373,7 @@ function initPublicPage() {
             const item = allSuggestions.find(s => s.id === shareBtn.dataset.id);
             if (!item) return;
             const link = buildShareUrl('suggestions', { subject: item.subject, semester: item.semester });
-            const msg = `*PorashonaX* — _Not Official, Just Essential_\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})\nDownload: ${link}\nChannel: ${siteSettings.whatsapp_channel_url}`;
+            const msg = `*CU X SPECIAL* — _Not Official, Just Essential_\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})\nDownload: ${link}\nChannel: ${siteSettings.whatsapp_channel_url}`;
             try { await navigator.clipboard.writeText(msg); showToast('Share message copied!'); }
             catch { showToast('Clipboard blocked'); }
             return;
@@ -1398,9 +1409,8 @@ function initPublicPage() {
         if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
 
         try {
-            const { data, error } = await db.rpc('unlock_suggestion', { p_id: id, p_code: code });
-            const res = Array.isArray(data) ? data[0] : data;
-            if (error || !res || !res.success || !res.file_url) {
+            const res = await portalPost('unlock_suggestion', { id, code });
+            if (!res || !res.success || !res.file_url) {
                 if (errEl) {
                     errEl.textContent = (res && res.error) || 'Incorrect passcode';
                     errEl.classList.remove('hidden');
@@ -1466,7 +1476,7 @@ function initPublicPage() {
                 <span class="badge badge-chapter">${escapeHtml(q.chapter)}</span>`;
         }
         if ($('mcqQuestionText')) $('mcqQuestionText').textContent = q.question;
-        if ($('mcqExplanationBox')) $('mcqExplanationBox').classList.add('hidden');
+        $('mcqExplanationBox')?.classList.add('hidden');
         if ($('nextMcqBtn')) {
             $('nextMcqBtn').classList.add('hidden');
             $('nextMcqBtn').textContent = mcqIdx === mcqSession.length - 1 ? 'Finish Quiz' : 'Next Question →';
@@ -1581,7 +1591,7 @@ function initPublicPage() {
     on($('quitMcqBtn'), 'click', resetMcqView);
     on($('retryMcqBtn'), 'click', resetMcqView);
 
-    // ---------- PAGE 5: VISUAL CHEAT-SHEETS & LIGHTBOX ----------
+    // ---------- PAGE 5: VISUAL CHEAT-SHEETS ----------
     function renderCheatsheets() {
         const el = $('cheatsList');
         if (!el) return;
@@ -1641,7 +1651,7 @@ function initPublicPage() {
     });
     on($('closeLightboxBtn'), 'click', () => $('lightboxModal')?.classList.add('hidden'));
 
-    // ---------- PAGE 6: STUDENT UTILITIES (SGPA, ROUTINE, SYLLABUS TRACKER) ----------
+    // ---------- PAGE 6: STUDENT UTILITIES (SGPA, ROUTINE, SYLLABUS) ----------
     document.querySelectorAll('.tool-tab').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.tool-tab').forEach(b => b.classList.remove('active'));
@@ -1652,7 +1662,6 @@ function initPublicPage() {
         });
     });
 
-    // 6A: CU SGPA & CGPA Calculator
     const GRADE_SCALES = {
         ccf: [
             { label: 'A++ (90-100%) — 10', pts: 10 },
@@ -1743,7 +1752,6 @@ function initPublicPage() {
         }
     });
 
-    // 6B: Personal Exam Routine Builder (localStorage)
     function getRoutine() {
         try { return JSON.parse(localStorage.getItem('cux_personal_routine') || '[]'); }
         catch { return []; }
@@ -1807,7 +1815,6 @@ function initPublicPage() {
     });
     on($('printRoutineBtn'), 'click', () => window.print());
 
-    // 6C: Unit-Wise Syllabus Tracker
     function renderSyllabusTracker() {
         const el = $('syllabusList');
         if (!el) return;
@@ -1859,7 +1866,7 @@ function initPublicPage() {
         renderSyllabusTracker();
     });
 
-    // ---------- PAGE 7: WRITING GUIDES & QUICK LINKS ----------
+    // ---------- PAGE 7: GUIDES & QUICK LINKS ----------
     function renderGuidesAndLinks() {
         const guidesEl = $('guidesGrid');
         if (guidesEl) {
@@ -1893,7 +1900,7 @@ function initPublicPage() {
         if ($('guidesQuickLinks')) $('guidesQuickLinks').innerHTML = linksHtml;
     }
 
-    // ---------- RAPID-FIRE, MOCK EXAM & STUDENT REQUEST MODALS ----------
+    // ---------- RAPID-FIRE, MOCK EXAM & REQUEST MODALS ----------
     function renderRapidCard() {
         stopSpeech();
         const item = rapidList[rapidIndex];
@@ -1939,7 +1946,6 @@ function initPublicPage() {
         if (item) speakText(`${item.question}. ${item.answer}`, `rapid-${item.id}`, $('rapidSpeakBtn'));
     });
 
-    // Mock Exam Modal
     function stopMockTimer() { clearInterval(mockTimerId); mockTimerId = null; }
     on($('openMockExamBtn'), 'click', () => {
         if ($('mockSubject') && subjectFilter?.value) $('mockSubject').value = subjectFilter.value;
@@ -1971,7 +1977,7 @@ function initPublicPage() {
         }
         const picked = shuffled.slice(0, Math.min(count, shuffled.length));
 
-        if ($('mockPaperTitle')) $('mockPaperTitle').textContent = `PorashonaX Mock — ${sub || 'All Subjects'} (${sem || 'All Semesters'})`;
+        if ($('mockPaperTitle')) $('mockPaperTitle').textContent = `CU X SPECIAL Mock — ${sub || 'All Subjects'} (${sem || 'All Semesters'})`;
         if ($('mockQuestionsList')) {
             $('mockQuestionsList').innerHTML = picked.map((q, idx) => `
                 <div class="mock-q-item">
@@ -2012,7 +2018,6 @@ function initPublicPage() {
         btn.textContent = hidden ? 'Check Model Answer' : 'Hide Model Answer';
     });
 
-    // Student Request / Error Report Modal
     function openRequestModal() {
         closeMobileMenu();
         if ($('reqStream') && activeStream) $('reqStream').value = activeStream;
@@ -2025,75 +2030,54 @@ function initPublicPage() {
 
     on($('requestForm'), 'submit', async (e) => {
         e.preventDefault();
-        if (!db) return showToast('Database not connected');
         const lastSent = parseInt(localStorage.getItem('cux_last_req_ts') || '0', 10);
         if (Date.now() - lastSent < 60000) return showToast('Please wait 1 minute before submitting again');
 
         const btn = $('reqSubmitBtn');
         if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
         try {
-            const { data, error } = await db.rpc('submit_student_request', {
-                p_request_type: $('reqType')?.value || 'suggestion',
-                p_stream: $('reqStream')?.value || 'B.A.',
-                p_subject: $('reqSubject')?.value || '',
-                p_semester: $('reqSemester')?.value || 'Sem 1',
-                p_paper_type: $('reqPaperType')?.value || '',
-                p_medium: $('reqMedium')?.value || 'Bengali',
-                p_topic_details: $('reqDetails')?.value || ''
+            const res = await portalPost('submit_request', {
+                request_type: $('reqType')?.value || 'suggestion',
+                stream: $('reqStream')?.value || 'B.A.',
+                subject: $('reqSubject')?.value || '',
+                semester: $('reqSemester')?.value || 'Sem 1',
+                paper_type: $('reqPaperType')?.value || '',
+                medium: $('reqMedium')?.value || 'Bengali',
+                topic_details: $('reqDetails')?.value || ''
             });
-            const res = Array.isArray(data) ? data[0] : data;
-            if (error || !res || !res.success) return showToast((res && res.error) || 'Submission failed');
+            if (!res || !res.success) return showToast((res && res.error) || 'Submission failed');
             localStorage.setItem('cux_last_req_ts', String(Date.now()));
             $('requestForm')?.reset();
             $('requestModal')?.classList.add('hidden');
-            showToast('Sent to PorashonaX Admin Inbox!');
+            showToast('Sent to CU X SPECIAL Admin Inbox!');
+        } catch (err) {
+            showToast(err.message || 'Submission failed');
         } finally {
             if (btn) { btn.disabled = false; btn.textContent = 'Send Request'; }
         }
     });
 
-    // ---------- INITIAL DATA FETCH ----------
+    // ---------- INITIAL DATA FETCH (SINGLE /api/portal CALL) ----------
     async function loadPortalData() {
-        if (supabaseInitError || !db) {
-            if (qaListEl) qaListEl.innerHTML = `<div class="empty-state">${escapeHtml(supabaseInitError || 'Supabase not configured')}</div>`;
-            return;
-        }
-
         try {
-            const [qRes, sRes, dRes, nRes, setRes, cdRes, patRes, mcqRes, chRes, sylRes, pollRes, guideRes, qlRes] = await Promise.all([
-                db.from('questions').select('*').eq('is_published', true).order('is_important', { ascending: false }).order('created_at', { ascending: false }),
-                db.rpc('get_public_suggestions'),
-                db.from('departments').select('*').order('stream').order('name'),
-                db.from('notices').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(1),
-                db.from('site_settings').select('*'),
-                db.from('exam_countdowns').select('*').eq('is_active', true).order('exam_date', { ascending: true }),
-                db.from('exam_patterns').select('*'),
-                db.from('mcqs').select('*').eq('is_published', true).order('created_at', { ascending: false }),
-                db.from('cheatsheets').select('*').eq('is_published', true).order('created_at', { ascending: false }),
-                db.from('syllabus_units').select('*').order('unit_number', { ascending: true }),
-                db.from('polls').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(1),
-                db.from('writing_guides').select('*').eq('is_published', true).order('display_order', { ascending: true }),
-                db.from('quick_links').select('*').order('display_order', { ascending: true })
-            ]);
+            const data = await portalGet();
+            allQuestions = data.questions || [];
+            allSuggestions = data.suggestions || [];
+            allDepartments = data.departments || [];
+            allCountdowns = data.countdowns || [];
+            allPatterns = data.patterns || [];
+            allMcqs = data.mcqs || [];
+            allCheatsheets = data.cheatsheets || [];
+            allSyllabus = data.syllabus || [];
+            allPolls = data.polls || [];
+            allGuides = data.guides || [];
+            allQuickLinks = data.quickLinks || [];
 
-            allQuestions = qRes.data || [];
-            allSuggestions = sRes.data || [];
-            allDepartments = dRes.data || [];
-            allCountdowns = cdRes.data || [];
-            allPatterns = patRes.data || [];
-            allMcqs = mcqRes.data || [];
-            allCheatsheets = chRes.data || [];
-            allSyllabus = sylRes.data || [];
-            allPolls = pollRes.data || [];
-            allGuides = guideRes.data || [];
-            allQuickLinks = qlRes.data || [];
-
-            (setRes.data || []).forEach(r => { siteSettings[r.key] = r.value; });
+            (data.settings || []).forEach(r => { siteSettings[r.key] = r.value; });
             applySiteSettings();
 
-            // Scrolling Notice Ticker
-            if (nRes.data && nRes.data.length > 0 && $('noticeBar') && $('noticeText')) {
-                const n = nRes.data[0];
+            if (data.notices && data.notices.length > 0 && $('noticeBar') && $('noticeText')) {
+                const n = data.notices[0];
                 const safeLink = sanitizeUrl(n.link_url);
                 $('noticeText').innerHTML =
                     escapeHtml(n.message) +
@@ -2101,7 +2085,6 @@ function initPublicPage() {
                 $('noticeBar').classList.remove('hidden');
             }
 
-            // Apply Saved Setup silently without jumping away from Front Page
             const saved = loadSavedSetup() || {};
             const params = new URLSearchParams(window.location.search);
 
@@ -2119,7 +2102,6 @@ function initPublicPage() {
             renderHomeDashboard();
             startCountdownLoop();
 
-            // Open specific page ONLY if explicitly requested via URL param; otherwise stay on Front Page
             const requestedPage = params.get('page') || (params.get('view') === 'suggestions' ? 'suggestions' : '');
             if (requestedPage && PAGE_IDS.includes(requestedPage)) {
                 if (requestedPage === 'suggestions') {
@@ -2132,6 +2114,7 @@ function initPublicPage() {
             }
         } catch (err) {
             if (qaListEl) qaListEl.innerHTML = `<div class="empty-state">Network error: ${escapeHtml(err.message)}</div>`;
+            showToast(err.message || 'Could not load portal data');
         }
     }
 
@@ -2145,7 +2128,7 @@ function initAdminPage() {
     const TOKEN_KEY = 'cux_admin_session_token';
     let adminToken = localStorage.getItem(TOKEN_KEY) || '';
     let currentAdmin = null;
-    let siteSettings = { whatsapp_channel_url: DEFAULT_WHATSAPP_CHANNEL, upi_id: '', upi_name: 'PorashonaX', upi_qr_url: '' };
+    let siteSettings = { whatsapp_channel_url: DEFAULT_WHATSAPP_CHANNEL, upi_id: '', upi_name: 'CU X SPECIAL', upi_qr_url: '' };
 
     let allItems = [];
     let allSuggestions = [];
@@ -2174,27 +2157,38 @@ function initAdminPage() {
     function hideLoginError() { loginError?.classList.add('hidden'); }
     function showLogin() { dashboardView?.classList.add('hidden'); loginView?.classList.remove('hidden'); }
 
+    async function safeAdminCall(action, payload = {}) {
+        try {
+            return await adminCall(action, payload, adminToken);
+        } catch (err) {
+            if (err.status === 401) {
+                localStorage.removeItem(TOKEN_KEY);
+                adminToken = '';
+                showLogin();
+                showToast('Session expired. Please sign in again.');
+            }
+            throw err;
+        }
+    }
+
     // ---------- LOGIN & SESSION ----------
     on($('loginForm'), 'submit', async (e) => {
         e.preventDefault();
         hideLoginError();
-        if (supabaseInitError || !db) return showLoginError(supabaseInitError || 'Supabase not configured.');
-
         const username = ($('loginUsername')?.value || '').trim();
         const password = $('loginPassword')?.value || '';
         const btn = $('loginBtn');
         if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
 
         try {
-            const { data, error } = await db.rpc('admin_login', { p_username: username, p_password: password });
-            if (error) return showLoginError(`Login Error: ${error.message}`);
-            const result = Array.isArray(data) ? data[0] : data;
-            if (!result || !result.success || !result.token) return showLoginError((result && result.error) || 'Invalid credentials');
-
+            const result = await adminCall('login', { username, password });
+            if (!result || !result.success || !result.token) {
+                return showLoginError((result && result.error) || 'Invalid credentials');
+            }
             adminToken = result.token;
             localStorage.setItem(TOKEN_KEY, adminToken);
             if ($('loginPassword')) $('loginPassword').value = '';
-            showToast('Welcome to PorashonaX Admin!');
+            showToast('Welcome to CU X SPECIAL Admin!');
             await checkSession();
         } catch (err) {
             showLoginError(`Connection Error: ${err.message}`);
@@ -2204,7 +2198,7 @@ function initAdminPage() {
     });
 
     on($('logoutBtn'), 'click', async () => {
-        try { if (adminToken && db) await db.rpc('admin_logout', { p_token: adminToken }); } catch {}
+        try { if (adminToken) await adminCall('logout', {}, adminToken); } catch {}
         localStorage.removeItem(TOKEN_KEY);
         adminToken = '';
         currentAdmin = null;
@@ -2213,14 +2207,14 @@ function initAdminPage() {
     });
 
     async function checkSession() {
-        if (supabaseInitError || !db) { showLoginError(supabaseInitError || 'Configure Supabase in script.js.'); return showLogin(); }
         if (!adminToken) return showLogin();
-
         try {
-            const { data, error } = await db.rpc('admin_verify_session', { p_token: adminToken });
-            const result = Array.isArray(data) ? data[0] : data;
-            if (error || !result || !result.valid) { localStorage.removeItem(TOKEN_KEY); adminToken = ''; return showLogin(); }
-
+            const result = await adminCall('verify', {}, adminToken);
+            if (!result || !result.valid) {
+                localStorage.removeItem(TOKEN_KEY);
+                adminToken = '';
+                return showLogin();
+            }
             currentAdmin = result;
             if ($('adminBadge')) $('adminBadge').textContent = `@${result.username}${result.role === 'super_admin' ? ' ★' : ''}`;
             $('coAdminPanel')?.classList.toggle('hidden', result.role !== 'super_admin');
@@ -2248,7 +2242,6 @@ function initAdminPage() {
         if ((e.target.value === 'sure_shot' || e.target.value === 'high') && $('isImportant')) $('isImportant').checked = true;
     });
 
-    // Diagram Compression
     function updateImagePreview(src) {
         if (!imagePreview) return;
         const safe = sanitizeUrl(src, true);
@@ -2286,48 +2279,24 @@ function initAdminPage() {
     // ---------- FETCH ALL ADMIN DATA ----------
     async function fetchAllAdminData() {
         try {
-            const [qRes, sRes, mRes, chRes, sylRes, pRes, gRes, qlRes, dRes, nRes, cdRes, patRes, reqRes, setRes, usrRes, logRes] = await Promise.all([
-                db.rpc('admin_list_questions', { p_token: adminToken }),
-                db.rpc('admin_list_suggestions', { p_token: adminToken }),
-                db.rpc('admin_list_mcqs', { p_token: adminToken }),
-                db.rpc('admin_list_cheatsheets', { p_token: adminToken }),
-                db.from('syllabus_units').select('*').order('subject').order('unit_number'),
-                db.rpc('admin_list_polls', { p_token: adminToken }),
-                db.rpc('admin_list_writing_guides', { p_token: adminToken }),
-                db.from('quick_links').select('*').order('display_order'),
-                db.from('departments').select('*').order('stream').order('name'),
-                db.rpc('admin_list_notices', { p_token: adminToken }),
-                db.rpc('admin_list_countdowns', { p_token: adminToken }),
-                db.from('exam_patterns').select('*').order('subject'),
-                db.rpc('admin_list_requests', { p_token: adminToken }),
-                db.from('site_settings').select('*'),
-                db.rpc('admin_list_users', { p_token: adminToken }),
-                db.rpc('admin_list_activity_logs', { p_token: adminToken, p_limit: 50 })
-            ]);
+            const data = await safeAdminCall('load_all');
+            allItems = data.questions || [];
+            allSuggestions = data.suggestions || [];
+            allMcqs = data.mcqs || [];
+            allCheatsheets = data.cheatsheets || [];
+            allSyllabus = data.syllabus || [];
+            allPolls = data.polls || [];
+            allGuides = data.guides || [];
+            allQuickLinks = data.quickLinks || [];
+            allDepartments = data.departments || [];
+            allNotices = data.notices || [];
+            allCountdowns = data.countdowns || [];
+            allPatterns = data.patterns || [];
+            allRequests = data.requests || [];
+            allAdminUsers = data.users || [];
+            allActivityLogs = data.logs || [];
 
-            if (qRes.error && qRes.error.message.includes('Unauthorized')) {
-                localStorage.removeItem(TOKEN_KEY);
-                adminToken = '';
-                return showLogin();
-            }
-
-            allItems = qRes.data || [];
-            allSuggestions = sRes.data || [];
-            allMcqs = mRes.data || [];
-            allCheatsheets = chRes.data || [];
-            allSyllabus = sylRes.data || [];
-            allPolls = pRes.data || [];
-            allGuides = gRes.data || [];
-            allQuickLinks = qlRes.data || [];
-            allDepartments = dRes.data || [];
-            allNotices = nRes.data || [];
-            allCountdowns = cdRes.data || [];
-            allPatterns = patRes.data || [];
-            allRequests = reqRes.data || [];
-            allAdminUsers = usrRes.data || [];
-            allActivityLogs = logRes.data || [];
-
-            (setRes.data || []).forEach(r => { siteSettings[r.key] = r.value; });
+            (data.settings || []).forEach(r => { siteSettings[r.key] = r.value; });
             if ($('waChannelInput')) $('waChannelInput').value = siteSettings.whatsapp_channel_url || DEFAULT_WHATSAPP_CHANNEL;
             if ($('upiIdInput')) $('upiIdInput').value = siteSettings.upi_id || '';
             if ($('upiQrInput')) $('upiQrInput').value = siteSettings.upi_qr_url || '';
@@ -2347,7 +2316,7 @@ function initAdminPage() {
             renderAdminMetaLists();
             renderAdminSecurity();
         } catch (err) {
-            showToast('Failed to load admin data: ' + err.message);
+            if (err.status !== 401) showToast('Failed to load admin data: ' + err.message);
         }
     }
 
@@ -2367,8 +2336,8 @@ function initAdminPage() {
         const wa = siteSettings.whatsapp_channel_url || DEFAULT_WHATSAPP_CHANNEL;
 
         const text = type === 'suggestion'
-            ? `*NEW SUGGESTION PDF — PorashonaX*\n_Not Official, Just Essential_\n\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})${item.unlock_code ? `\nUnlock Code: *${item.unlock_code}*` : ''}\nDownload: ${link}\nChannel: ${wa}`
-            : `*NEW Q&A — PorashonaX*\n_Not Official, Just Essential_\n\n*${item.subject}* (${item.semester} • ${item.paper_type})\nUnit: ${item.chapter}\nQ: ${item.question.slice(0, 140)}...\nRead Answer: ${link}\nChannel: ${wa}`;
+            ? `*NEW SUGGESTION PDF — CU X SPECIAL*\n_Not Official, Just Essential_\n\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})${item.unlock_code ? `\nUnlock Code: *${item.unlock_code}*` : ''}\nDownload: ${link}\nChannel: ${wa}`
+            : `*NEW Q&A — CU X SPECIAL*\n_Not Official, Just Essential_\n\n*${item.subject}* (${item.semester} • ${item.paper_type})\nUnit: ${item.chapter}\nQ: ${item.question.slice(0, 140)}...\nRead Answer: ${link}\nChannel: ${wa}`;
 
         try { await navigator.clipboard.writeText(text); showToast('Announcement copied for channel!'); }
         catch { showToast('Clipboard blocked'); }
@@ -2439,15 +2408,17 @@ function initAdminPage() {
     });
 
     on($('bulkApplyBtn'), 'click', async () => {
-        const action = $('bulkActionSelect')?.value;
-        if (!action || selectedQaIds.size === 0) return showToast('Select items and an action');
-        if (action === 'delete' && !confirm(`Delete ${selectedQaIds.size} selected Q&As?`)) return;
-        const { data, error } = await db.rpc('admin_bulk_action_questions', { p_token: adminToken, p_ids: [...selectedQaIds], p_action: action });
-        if (error) return showToast('Bulk failed: ' + error.message);
-        selectedQaIds.clear();
-        if ($('bulkSelectAll')) $('bulkSelectAll').checked = false;
-        showToast(`Updated ${data} Q&As`);
-        await fetchAllAdminData();
+        const bulkAction = $('bulkActionSelect')?.value;
+        if (!bulkAction || selectedQaIds.size === 0) return showToast('Select items and an action');
+        if (bulkAction === 'delete' && !confirm(`Delete ${selectedQaIds.size} selected Q&As?`)) return;
+        try {
+            const res = await safeAdminCall('bulk_action_questions', { ids: [...selectedQaIds], bulkAction });
+            if (!res.success) return showToast(res.error || 'Bulk failed');
+            selectedQaIds.clear();
+            if ($('bulkSelectAll')) $('bulkSelectAll').checked = false;
+            showToast(`Updated ${res.count} Q&As`);
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
 
     function resetQaForm() {
@@ -2466,29 +2437,31 @@ function initAdminPage() {
         if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
         try {
             const editId = $('editId')?.value || null;
-            const { error } = await db.rpc('admin_save_question', {
-                p_token: adminToken, p_id: editId,
-                p_stream: $('stream')?.value || 'B.A.',
-                p_subject: $('subject')?.value || '',
-                p_semester: $('semester')?.value || 'Sem 1',
-                p_paper_type: $('paperType')?.value || 'Major (DSCC)',
-                p_paper_code: $('paperCode')?.value || '',
-                p_medium: $('medium')?.value || 'Bengali',
-                p_chapter: $('chapter')?.value || '',
-                p_question: $('question')?.value || '',
-                p_answer: $('answer')?.value || '',
-                p_marks: $('marks')?.value || '',
-                p_pyq_year: $('pyqYear')?.value || '',
-                p_priority: $('priority')?.value || 'normal',
-                p_is_important: Boolean($('isImportant')?.checked),
-                p_is_published: $('isPublished') ? $('isPublished').checked : true,
-                p_image_url: imageUrlInput?.value || '',
-                p_video_url: $('videoUrl')?.value || ''
+            const res = await safeAdminCall('save_question', {
+                id: editId,
+                stream: $('stream')?.value || 'B.A.',
+                subject: $('subject')?.value || '',
+                semester: $('semester')?.value || 'Sem 1',
+                paper_type: $('paperType')?.value || 'Major (DSCC)',
+                paper_code: $('paperCode')?.value || '',
+                medium: $('medium')?.value || 'Bengali',
+                chapter: $('chapter')?.value || '',
+                question: $('question')?.value || '',
+                answer: $('answer')?.value || '',
+                marks: $('marks')?.value || '',
+                pyq_year: $('pyqYear')?.value || '',
+                priority: $('priority')?.value || 'normal',
+                is_important: Boolean($('isImportant')?.checked),
+                is_published: $('isPublished') ? $('isPublished').checked : true,
+                image_url: imageUrlInput?.value || '',
+                video_url: $('videoUrl')?.value || ''
             });
-            if (error) return showToast('Save failed: ' + error.message);
+            if (!res.success) return showToast(res.error || 'Save failed');
             showToast(editId ? 'Q&A updated!' : 'Q&A uploaded!');
             resetQaForm();
             await fetchAllAdminData();
+        } catch (err) {
+            showToast('Save failed: ' + err.message);
         } finally {
             if (btn) { btn.disabled = false; btn.textContent = 'Save Q&A'; }
         }
@@ -2507,15 +2480,17 @@ function initAdminPage() {
 
         const impBtn = e.target.closest('.toggle-imp-btn');
         if (impBtn) {
-            const { error } = await db.rpc('admin_toggle_question', { p_token: adminToken, p_id: impBtn.dataset.id, p_field: 'is_important', p_value: impBtn.dataset.val !== 'true' });
-            if (error) return showToast(error.message);
-            return fetchAllAdminData();
+            try {
+                await safeAdminCall('toggle_question', { id: impBtn.dataset.id, field: 'is_important', value: impBtn.dataset.val !== 'true' });
+                return fetchAllAdminData();
+            } catch (err) { return showToast(err.message); }
         }
         const pubBtn = e.target.closest('.toggle-pub-btn');
         if (pubBtn) {
-            const { error } = await db.rpc('admin_toggle_question', { p_token: adminToken, p_id: pubBtn.dataset.id, p_field: 'is_published', p_value: pubBtn.dataset.val !== 'true' });
-            if (error) return showToast(error.message);
-            return fetchAllAdminData();
+            try {
+                await safeAdminCall('toggle_question', { id: pubBtn.dataset.id, field: 'is_published', value: pubBtn.dataset.val !== 'true' });
+                return fetchAllAdminData();
+            } catch (err) { return showToast(err.message); }
         }
         const editBtn = e.target.closest('.edit-btn');
         if (editBtn) {
@@ -2546,35 +2521,33 @@ function initAdminPage() {
         }
         const delBtn = e.target.closest('.delete-btn');
         if (delBtn && confirm('Delete this Q&A?')) {
-            const { error } = await db.rpc('admin_delete_question', { p_token: adminToken, p_id: delBtn.dataset.id });
-            if (error) return showToast(error.message);
-            selectedQaIds.delete(delBtn.dataset.id);
-            showToast('Deleted');
-            return fetchAllAdminData();
+            try {
+                await safeAdminCall('delete_question', { id: delBtn.dataset.id });
+                selectedQaIds.delete(delBtn.dataset.id);
+                showToast('Deleted');
+                return fetchAllAdminData();
+            } catch (err) { return showToast(err.message); }
         }
     });
     on($('adminSearch'), 'input', renderAdminQaList);
     on($('adminFilter'), 'change', renderAdminQaList);
 
-    // ---------- TAB 2: SUGGESTION DOWNLOADS + DIRECT PDF UPLOAD + UNLOCK CODE ----------
+    // ---------- TAB 2: SUGGESTION DOWNLOADS + SECURE UPLOAD ----------
     on($('suggPdfFileInput'), 'change', async (e) => {
         const file = e.target.files[0];
         if (!file) return;
         const st = $('suggUploadStatus');
         if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) return showToast('Only PDF files allowed');
-        if (file.size > 15 * 1024 * 1024) return showToast('PDF exceeds 15 MB limit');
-        if (st) st.textContent = 'Uploading PDF...';
+        if (file.size > 4.2 * 1024 * 1024) return showToast('Direct upload max 4 MB. Use Google Drive link for larger PDFs.');
+        if (st) st.textContent = 'Uploading PDF securely...';
         try {
-            const path = `packs/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-            const { error } = await db.storage.from('suggestions-pdfs').upload(path, file, { contentType: 'application/pdf' });
-            if (error) throw error;
-            const { data } = db.storage.from('suggestions-pdfs').getPublicUrl(path);
-            if ($('suggFileUrl') && data?.publicUrl) $('suggFileUrl').value = data.publicUrl;
+            const url = await adminUploadFile(file, 'pdf', adminToken);
+            if ($('suggFileUrl')) $('suggFileUrl').value = url;
             if (st) st.textContent = `Uploaded: ${file.name}`;
             showToast('PDF uploaded & link filled!');
         } catch (err) {
             if (st) st.textContent = `Failed: ${err.message}`;
-            showToast('Upload failed: ' + err.message);
+            showToast(err.message);
         }
     });
 
@@ -2629,26 +2602,28 @@ function initAdminPage() {
         if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
         try {
             const editId = $('suggEditId')?.value || null;
-            const { error } = await db.rpc('admin_save_suggestion', {
-                p_token: adminToken, p_id: editId,
-                p_title: $('suggTitle')?.value || '',
-                p_stream: $('suggStream')?.value || 'B.A.',
-                p_subject: $('suggSubject')?.value || '',
-                p_semester: $('suggSemester')?.value || 'Sem 1',
-                p_paper_type: $('suggPaperType')?.value || 'Major (DSCC)',
-                p_category: $('suggCategory')?.value || 'Last-Minute Suggestion',
-                p_medium: $('suggMedium')?.value || 'Bengali',
-                p_exam_year: $('suggYear')?.value || '2026',
-                p_file_url: $('suggFileUrl')?.value || '',
-                p_description: $('suggDesc')?.value || '',
-                p_is_featured: Boolean($('suggFeatured')?.checked),
-                p_is_published: $('suggPublished') ? $('suggPublished').checked : true,
-                p_unlock_code: ($('suggUnlockCode')?.value || '').trim().toUpperCase()
+            const res = await safeAdminCall('save_suggestion', {
+                id: editId,
+                title: $('suggTitle')?.value || '',
+                stream: $('suggStream')?.value || 'B.A.',
+                subject: $('suggSubject')?.value || '',
+                semester: $('suggSemester')?.value || 'Sem 1',
+                paper_type: $('suggPaperType')?.value || 'Major (DSCC)',
+                category: $('suggCategory')?.value || 'Last-Minute Suggestion',
+                medium: $('suggMedium')?.value || 'Bengali',
+                exam_year: $('suggYear')?.value || '2026',
+                file_url: $('suggFileUrl')?.value || '',
+                description: $('suggDesc')?.value || '',
+                is_featured: Boolean($('suggFeatured')?.checked),
+                is_published: $('suggPublished') ? $('suggPublished').checked : true,
+                unlock_code: ($('suggUnlockCode')?.value || '').trim().toUpperCase()
             });
-            if (error) return showToast('Save failed: ' + error.message);
+            if (!res.success) return showToast(res.error || 'Save failed');
             showToast(editId ? 'Updated!' : 'Suggestion PDF published!');
             resetSuggForm();
             await fetchAllAdminData();
+        } catch (err) {
+            showToast('Save failed: ' + err.message);
         } finally {
             if (btn) { btn.disabled = false; btn.textContent = 'Save Suggestion Pack'; }
         }
@@ -2660,15 +2635,13 @@ function initAdminPage() {
 
         const featBtn = e.target.closest('.sugg-feat-btn');
         if (featBtn) {
-            const { error } = await db.rpc('admin_toggle_suggestion', { p_token: adminToken, p_id: featBtn.dataset.id, p_field: 'is_featured', p_value: featBtn.dataset.val !== 'true' });
-            if (error) return showToast(error.message);
-            return fetchAllAdminData();
+            try { await safeAdminCall('toggle_suggestion', { id: featBtn.dataset.id, field: 'is_featured', value: featBtn.dataset.val !== 'true' }); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
         }
         const pubBtn = e.target.closest('.sugg-pub-btn');
         if (pubBtn) {
-            const { error } = await db.rpc('admin_toggle_suggestion', { p_token: adminToken, p_id: pubBtn.dataset.id, p_field: 'is_published', p_value: pubBtn.dataset.val !== 'true' });
-            if (error) return showToast(error.message);
-            return fetchAllAdminData();
+            try { await safeAdminCall('toggle_suggestion', { id: pubBtn.dataset.id, field: 'is_published', value: pubBtn.dataset.val !== 'true' }); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
         }
         const editBtn = e.target.closest('.sugg-edit-btn');
         if (editBtn) {
@@ -2695,10 +2668,8 @@ function initAdminPage() {
         }
         const delBtn = e.target.closest('.sugg-del-btn');
         if (delBtn && confirm('Delete this Suggestion Pack?')) {
-            const { error } = await db.rpc('admin_delete_suggestion', { p_token: adminToken, p_id: delBtn.dataset.id });
-            if (error) return showToast(error.message);
-            showToast('Deleted');
-            return fetchAllAdminData();
+            try { await safeAdminCall('delete_suggestion', { id: delBtn.dataset.id }); showToast('Deleted'); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
         }
     });
     on($('suggAdminSearch'), 'input', renderAdminSuggList);
@@ -2730,30 +2701,31 @@ function initAdminPage() {
 
     on($('mcqForm'), 'submit', async (e) => {
         e.preventDefault();
-        const editId = $('mcqEditId')?.value || null;
-        const { error } = await db.rpc('admin_save_mcq', {
-            p_token: adminToken, p_id: editId,
-            p_stream: $('mcqAdmStream')?.value || 'Common Papers',
-            p_subject: $('mcqAdmSubject')?.value || '',
-            p_semester: $('mcqAdmSemester')?.value || 'Sem 1',
-            p_paper_type: $('mcqAdmPaperType')?.value || 'CVAC',
-            p_medium: $('mcqAdmMedium')?.value || 'Bengali',
-            p_chapter: $('mcqAdmChapter')?.value || 'General',
-            p_question: $('mcqAdmQuestion')?.value || '',
-            p_option_a: $('mcqOptA')?.value || '',
-            p_option_b: $('mcqOptB')?.value || '',
-            p_option_c: $('mcqOptC')?.value || '',
-            p_option_d: $('mcqOptD')?.value || '',
-            p_correct_option: $('mcqCorrect')?.value || 'A',
-            p_explanation: $('mcqExplanation')?.value || '',
-            p_is_published: $('mcqPublished') ? $('mcqPublished').checked : true
-        });
-        if (error) return showToast('MCQ save failed: ' + error.message);
-        $('mcqForm')?.reset();
-        if ($('mcqEditId')) $('mcqEditId').value = '';
-        if ($('mcqPublished')) $('mcqPublished').checked = true;
-        showToast('MCQ saved!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('save_mcq', {
+                id: $('mcqEditId')?.value || null,
+                stream: $('mcqAdmStream')?.value || 'Common Papers',
+                subject: $('mcqAdmSubject')?.value || '',
+                semester: $('mcqAdmSemester')?.value || 'Sem 1',
+                paper_type: $('mcqAdmPaperType')?.value || 'CVAC',
+                medium: $('mcqAdmMedium')?.value || 'Bengali',
+                chapter: $('mcqAdmChapter')?.value || 'General',
+                question: $('mcqAdmQuestion')?.value || '',
+                option_a: $('mcqOptA')?.value || '',
+                option_b: $('mcqOptB')?.value || '',
+                option_c: $('mcqOptC')?.value || '',
+                option_d: $('mcqOptD')?.value || '',
+                correct_option: $('mcqCorrect')?.value || 'A',
+                explanation: $('mcqExplanation')?.value || '',
+                is_published: $('mcqPublished') ? $('mcqPublished').checked : true
+            });
+            if (!res.success) return showToast(res.error || 'MCQ save failed');
+            $('mcqForm')?.reset();
+            if ($('mcqEditId')) $('mcqEditId').value = '';
+            if ($('mcqPublished')) $('mcqPublished').checked = true;
+            showToast('MCQ saved!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
 
     on($('adminMcqList'), 'click', async (e) => {
@@ -2780,10 +2752,8 @@ function initAdminPage() {
         }
         const delBtn = e.target.closest('.mcq-del-btn');
         if (delBtn && confirm('Delete this MCQ?')) {
-            const { error } = await db.rpc('admin_delete_mcq', { p_token: adminToken, p_id: delBtn.dataset.id });
-            if (error) return showToast(error.message);
-            showToast('MCQ deleted');
-            return fetchAllAdminData();
+            try { await safeAdminCall('delete_mcq', { id: delBtn.dataset.id }); showToast('MCQ deleted'); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
         }
     });
     on($('mcqAdminSearch'), 'input', renderAdminMcqList);
@@ -2793,19 +2763,16 @@ function initAdminPage() {
         const file = e.target.files[0];
         if (!file) return;
         const st = $('cheatUploadStatus');
-        if (file.size > 5 * 1024 * 1024) return showToast('Image exceeds 5 MB limit');
-        if (st) st.textContent = 'Uploading image...';
+        if (file.size > 4.2 * 1024 * 1024) return showToast('Image exceeds 4 MB direct upload limit');
+        if (st) st.textContent = 'Uploading image securely...';
         try {
-            const path = `sheets/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-            const { error } = await db.storage.from('cheatsheets-images').upload(path, file, { contentType: file.type });
-            if (error) throw error;
-            const { data } = db.storage.from('cheatsheets-images').getPublicUrl(path);
-            if ($('cheatImgUrl') && data?.publicUrl) $('cheatImgUrl').value = data.publicUrl;
+            const url = await adminUploadFile(file, 'cheatsheet', adminToken);
+            if ($('cheatImgUrl')) $('cheatImgUrl').value = url;
             if (st) st.textContent = `Uploaded: ${file.name}`;
             showToast('Cheat-Sheet image uploaded!');
         } catch (err) {
             if (st) st.textContent = `Failed: ${err.message}`;
-            showToast('Upload failed: ' + err.message);
+            showToast(err.message);
         }
     });
 
@@ -2849,105 +2816,97 @@ function initAdminPage() {
 
     on($('cheatForm'), 'submit', async (e) => {
         e.preventDefault();
-        const { error } = await db.rpc('admin_save_cheatsheet', {
-            p_token: adminToken, p_id: null,
-            p_title: $('cheatTitle')?.value || '',
-            p_stream: $('cheatStream')?.value || 'B.A.',
-            p_subject: $('cheatSubject')?.value || '',
-            p_semester: $('cheatSemester')?.value || 'Sem 1',
-            p_paper_type: $('cheatPaperType')?.value || 'Major (DSCC)',
-            p_medium: $('cheatMedium')?.value || 'Bengali',
-            p_image_url: $('cheatImgUrl')?.value || '',
-            p_description: $('cheatDesc')?.value || '',
-            p_is_published: true
-        });
-        if (error) return showToast(error.message);
-        $('cheatForm')?.reset();
-        if ($('cheatUploadStatus')) $('cheatUploadStatus').textContent = '';
-        showToast('Cheat-Sheet added!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('save_cheatsheet', {
+                title: $('cheatTitle')?.value || '',
+                stream: $('cheatStream')?.value || 'B.A.',
+                subject: $('cheatSubject')?.value || '',
+                semester: $('cheatSemester')?.value || 'Sem 1',
+                paper_type: $('cheatPaperType')?.value || 'Major (DSCC)',
+                medium: $('cheatMedium')?.value || 'Bengali',
+                image_url: $('cheatImgUrl')?.value || '',
+                description: $('cheatDesc')?.value || ''
+            });
+            if (!res.success) return showToast(res.error);
+            $('cheatForm')?.reset();
+            if ($('cheatUploadStatus')) $('cheatUploadStatus').textContent = '';
+            showToast('Cheat-Sheet added!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
     on($('adminCheatList'), 'click', async (e) => {
         const btn = e.target.closest('.cheat-del-btn');
         if (!btn || !confirm('Delete cheat-sheet?')) return;
-        const { error } = await db.rpc('admin_delete_cheatsheet', { p_token: adminToken, p_id: btn.dataset.id });
-        if (error) return showToast(error.message);
-        await fetchAllAdminData();
+        try { await safeAdminCall('delete_cheatsheet', { id: btn.dataset.id }); await fetchAllAdminData(); } catch (err) { showToast(err.message); }
     });
 
     on($('syllabusForm'), 'submit', async (e) => {
         e.preventDefault();
-        const { error } = await db.rpc('admin_save_syllabus_unit', {
-            p_token: adminToken, p_id: null,
-            p_stream: $('sylAdmStream')?.value || 'B.A.',
-            p_subject: $('sylAdmSubject')?.value || '',
-            p_semester: $('sylAdmSemester')?.value || 'Sem 1',
-            p_paper_type: $('sylAdmPaperType')?.value || 'Major (DSCC)',
-            p_unit_number: parseInt($('sylAdmNum')?.value || '1', 10),
-            p_unit_title: $('sylAdmTitle')?.value || '',
-            p_topics: $('sylAdmTopics')?.value || ''
-        });
-        if (error) return showToast(error.message);
-        $('syllabusForm')?.reset();
-        showToast('Syllabus unit added!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('save_syllabus', {
+                stream: $('sylAdmStream')?.value || 'B.A.',
+                subject: $('sylAdmSubject')?.value || '',
+                semester: $('sylAdmSemester')?.value || 'Sem 1',
+                paper_type: $('sylAdmPaperType')?.value || 'Major (DSCC)',
+                unit_number: parseInt($('sylAdmNum')?.value || '1', 10),
+                unit_title: $('sylAdmTitle')?.value || '',
+                topics: $('sylAdmTopics')?.value || ''
+            });
+            if (!res.success) return showToast(res.error);
+            $('syllabusForm')?.reset();
+            showToast('Syllabus unit added!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
     on($('adminSyllabusList'), 'click', async (e) => {
         const btn = e.target.closest('.syl-del-btn');
         if (!btn || !confirm('Delete unit?')) return;
-        const { error } = await db.rpc('admin_delete_syllabus_unit', { p_token: adminToken, p_id: btn.dataset.id });
-        if (error) return showToast(error.message);
-        await fetchAllAdminData();
+        try { await safeAdminCall('delete_syllabus', { id: btn.dataset.id }); await fetchAllAdminData(); } catch (err) { showToast(err.message); }
     });
 
     on($('pollForm'), 'submit', async (e) => {
         e.preventDefault();
-        const { error } = await db.rpc('admin_save_poll', {
-            p_token: adminToken, p_id: null,
-            p_question: $('pollQuestionInput')?.value || '',
-            p_option_a: $('pollOptA')?.value || '',
-            p_option_b: $('pollOptB')?.value || '',
-            p_option_c: $('pollOptC')?.value || '',
-            p_option_d: $('pollOptD')?.value || '',
-            p_is_active: true
-        });
-        if (error) return showToast(error.message);
-        $('pollForm')?.reset();
-        showToast('Live poll published!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('save_poll', {
+                question: $('pollQuestionInput')?.value || '',
+                option_a: $('pollOptA')?.value || '',
+                option_b: $('pollOptB')?.value || '',
+                option_c: $('pollOptC')?.value || '',
+                option_d: $('pollOptD')?.value || ''
+            });
+            if (!res.success) return showToast(res.error);
+            $('pollForm')?.reset();
+            showToast('Live poll published!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
     on($('adminPollList'), 'click', async (e) => {
         const btn = e.target.closest('.poll-del-btn');
         if (!btn || !confirm('Delete poll?')) return;
-        const { error } = await db.rpc('admin_delete_poll', { p_token: adminToken, p_id: btn.dataset.id });
-        if (error) return showToast(error.message);
-        await fetchAllAdminData();
+        try { await safeAdminCall('delete_poll', { id: btn.dataset.id }); await fetchAllAdminData(); } catch (err) { showToast(err.message); }
     });
 
     on($('guideForm'), 'submit', async (e) => {
         e.preventDefault();
-        const { error } = await db.rpc('admin_save_writing_guide', {
-            p_token: adminToken, p_id: null,
-            p_title: $('guideTitleInput')?.value || '',
-            p_badge: $('guideBadgeInput')?.value || 'Strategy',
-            p_content: $('guideContentInput')?.value || '',
-            p_display_order: 1,
-            p_is_published: true
-        });
-        if (error) return showToast(error.message);
-        $('guideForm')?.reset();
-        showToast('Writing guide added!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('save_guide', {
+                title: $('guideTitleInput')?.value || '',
+                badge: $('guideBadgeInput')?.value || 'Strategy',
+                content: $('guideContentInput')?.value || ''
+            });
+            if (!res.success) return showToast(res.error);
+            $('guideForm')?.reset();
+            showToast('Writing guide added!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
     on($('adminGuideList'), 'click', async (e) => {
         const btn = e.target.closest('.guide-del-btn');
         if (!btn || !confirm('Delete guide?')) return;
-        const { error } = await db.rpc('admin_delete_writing_guide', { p_token: adminToken, p_id: btn.dataset.id });
-        if (error) return showToast(error.message);
-        await fetchAllAdminData();
+        try { await safeAdminCall('delete_guide', { id: btn.dataset.id }); await fetchAllAdminData(); } catch (err) { showToast(err.message); }
     });
 
-    // ---------- TAB 5: STUDENT REQUESTS INBOX ----------
+    // ---------- TAB 5: STUDENT INBOX ----------
     function renderAdminInbox() {
         const el = $('adminReqList');
         if (!el) return;
@@ -2975,19 +2934,17 @@ function initAdminPage() {
     on($('adminReqList'), 'click', async (e) => {
         const stBtn = e.target.closest('.req-status-btn');
         if (stBtn) {
-            const { error } = await db.rpc('admin_update_request_status', { p_token: adminToken, p_id: stBtn.dataset.id, p_status: stBtn.dataset.status });
-            if (error) return showToast(error.message);
-            return fetchAllAdminData();
+            try { await safeAdminCall('update_request_status', { id: stBtn.dataset.id, status: stBtn.dataset.status }); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
         }
         const delBtn = e.target.closest('.req-del-btn');
         if (delBtn && confirm('Delete request?')) {
-            const { error } = await db.rpc('admin_delete_request', { p_token: adminToken, p_id: delBtn.dataset.id });
-            if (error) return showToast(error.message);
-            return fetchAllAdminData();
+            try { await safeAdminCall('delete_request', { id: delBtn.dataset.id }); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
         }
     });
 
-    // ---------- TAB 6: META (SETTINGS, NOTICES, COUNTDOWNS, PATTERNS, DEPTS, QUICK LINKS) ----------
+    // ---------- TAB 6: SETTINGS, NOTICES, COUNTDOWNS, PATTERNS & DEPTS ----------
     function renderAdminMetaLists() {
         if ($('deptCountBadge')) $('deptCountBadge').textContent = allDepartments.length;
         if ($('adminNoticeList')) {
@@ -3031,119 +2988,172 @@ function initAdminPage() {
 
     on($('waSettingForm'), 'submit', async (e) => {
         e.preventDefault();
-        const updates = [
-            db.rpc('admin_update_setting', { p_token: adminToken, p_key: 'whatsapp_channel_url', p_value: $('waChannelInput')?.value || DEFAULT_WHATSAPP_CHANNEL }),
-            db.rpc('admin_update_setting', { p_token: adminToken, p_key: 'upi_id', p_value: $('upiIdInput')?.value || '' }),
-            db.rpc('admin_update_setting', { p_token: adminToken, p_key: 'upi_qr_url', p_value: $('upiQrInput')?.value || '' })
-        ];
-        const results = await Promise.all(updates);
-        const err = results.find(r => r.error)?.error;
-        if (err) return showToast(err.message);
-        showToast('Channel & UPI settings saved!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('update_settings', {
+                whatsapp_channel_url: $('waChannelInput')?.value || DEFAULT_WHATSAPP_CHANNEL,
+                upi_id: $('upiIdInput')?.value || '',
+                upi_qr_url: $('upiQrInput')?.value || ''
+            });
+            if (!res.success) return showToast(res.error);
+            showToast('Channel & UPI settings saved!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
 
     on($('noticeForm'), 'submit', async (e) => {
         e.preventDefault();
-        const { error } = await db.rpc('admin_save_notice', { p_token: adminToken, p_id: null, p_message: $('noticeMsg')?.value || '', p_link_url: $('noticeLink')?.value || '', p_is_active: $('noticeActive') ? $('noticeActive').checked : true });
-        if (error) return showToast(error.message);
-        $('noticeForm')?.reset();
-        showToast('Notice published!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('save_notice', {
+                message: $('noticeMsg')?.value || '',
+                link_url: $('noticeLink')?.value || '',
+                is_active: $('noticeActive') ? $('noticeActive').checked : true
+            });
+            if (!res.success) return showToast(res.error);
+            $('noticeForm')?.reset();
+            showToast('Notice published!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
     on($('adminNoticeList'), 'click', async (e) => {
         const t = e.target.closest('.notice-toggle-btn');
         if (t) {
             const n = allNotices.find(x => x.id === t.dataset.id);
-            if (n) await db.rpc('admin_save_notice', { p_token: adminToken, p_id: n.id, p_message: n.message, p_link_url: n.link_url || '', p_is_active: !n.is_active });
-            return fetchAllAdminData();
+            if (n) {
+                try { await safeAdminCall('save_notice', { id: n.id, message: n.message, link_url: n.link_url || '', is_active: !n.is_active }); return fetchAllAdminData(); }
+                catch (err) { return showToast(err.message); }
+            }
         }
         const d = e.target.closest('.notice-del-btn');
-        if (d && confirm('Delete notice?')) { await db.rpc('admin_delete_notice', { p_token: adminToken, p_id: d.dataset.id }); return fetchAllAdminData(); }
+        if (d && confirm('Delete notice?')) {
+            try { await safeAdminCall('delete_notice', { id: d.dataset.id }); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
+        }
     });
 
     on($('countdownForm'), 'submit', async (e) => {
         e.preventDefault();
         const raw = $('cdDate')?.value;
         if (!raw) return showToast('Select date & time');
-        const { error } = await db.rpc('admin_save_countdown', { p_token: adminToken, p_id: null, p_title: $('cdTitle')?.value || '', p_stream: $('cdStream')?.value || 'All Streams', p_semester: $('cdSemester')?.value || 'All Semesters', p_exam_date: new Date(raw).toISOString(), p_is_active: true });
-        if (error) return showToast(error.message);
-        $('countdownForm')?.reset();
-        showToast('Countdown added!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('save_countdown', {
+                title: $('cdTitle')?.value || '',
+                stream: $('cdStream')?.value || 'All Streams',
+                semester: $('cdSemester')?.value || 'All Semesters',
+                exam_date: new Date(raw).toISOString()
+            });
+            if (!res.success) return showToast(res.error);
+            $('countdownForm')?.reset();
+            showToast('Countdown added!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
     on($('adminCountdownList'), 'click', async (e) => {
         const d = e.target.closest('.cd-del-btn');
-        if (d && confirm('Delete countdown?')) { await db.rpc('admin_delete_countdown', { p_token: adminToken, p_id: d.dataset.id }); return fetchAllAdminData(); }
+        if (d && confirm('Delete countdown?')) {
+            try { await safeAdminCall('delete_countdown', { id: d.dataset.id }); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
+        }
     });
 
     on($('patternForm'), 'submit', async (e) => {
         e.preventDefault();
-        const { error } = await db.rpc('admin_save_exam_pattern', { p_token: adminToken, p_id: null, p_stream: $('patStream')?.value || 'B.A.', p_subject: $('patSubject')?.value || '', p_semester: $('patSemester')?.value || 'Sem 1', p_paper_type: $('patPaperType')?.value || 'Major (DSCC)', p_total_marks: $('patTotalMarks')?.value || '75 Marks', p_pattern_details: $('patDetails')?.value || '' });
-        if (error) return showToast(error.message);
-        $('patternForm')?.reset();
-        showToast('Pattern saved!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('save_pattern', {
+                stream: $('patStream')?.value || 'B.A.',
+                subject: $('patSubject')?.value || '',
+                semester: $('patSemester')?.value || 'Sem 1',
+                paper_type: $('patPaperType')?.value || 'Major (DSCC)',
+                total_marks: $('patTotalMarks')?.value || '75 Marks',
+                pattern_details: $('patDetails')?.value || ''
+            });
+            if (!res.success) return showToast(res.error);
+            $('patternForm')?.reset();
+            showToast('Pattern saved!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
     on($('adminPatternList'), 'click', async (e) => {
         const d = e.target.closest('.pat-del-btn');
-        if (d && confirm('Delete pattern?')) { await db.rpc('admin_delete_exam_pattern', { p_token: adminToken, p_id: d.dataset.id }); return fetchAllAdminData(); }
+        if (d && confirm('Delete pattern?')) {
+            try { await safeAdminCall('delete_pattern', { id: d.dataset.id }); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
+        }
     });
 
     on($('deptForm'), 'submit', async (e) => {
         e.preventDefault();
-        const { error } = await db.rpc('admin_save_department', { p_token: adminToken, p_id: null, p_stream: $('deptStream')?.value || 'B.A.', p_name: $('deptName')?.value || '', p_icon: $('deptIcon')?.value || '📚' });
-        if (error) return showToast(error.message);
-        $('deptForm')?.reset();
-        showToast('Department added!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('save_department', {
+                stream: $('deptStream')?.value || 'B.A.',
+                name: $('deptName')?.value || '',
+                icon: $('deptIcon')?.value || '📚'
+            });
+            if (!res.success) return showToast(res.error);
+            $('deptForm')?.reset();
+            showToast('Department added!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
     on($('adminDeptList'), 'click', async (e) => {
         const d = e.target.closest('.dept-del-btn');
-        if (d && confirm('Remove department?')) { await db.rpc('admin_delete_department', { p_token: adminToken, p_id: d.dataset.id }); return fetchAllAdminData(); }
+        if (d && confirm('Remove department?')) {
+            try { await safeAdminCall('delete_department', { id: d.dataset.id }); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
+        }
     });
 
     on($('quickLinkForm'), 'submit', async (e) => {
         e.preventDefault();
-        const { error } = await db.rpc('admin_save_quick_link', { p_token: adminToken, p_id: null, p_title: $('qlTitleInput')?.value || '', p_category: $('qlCatInput')?.value || 'CU Official', p_url: $('qlUrlInput')?.value || '', p_icon: $('qlIconInput')?.value || '🔗', p_display_order: 1 });
-        if (error) return showToast(error.message);
-        $('quickLinkForm')?.reset();
-        showToast('Quick-link added!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('save_quick_link', {
+                title: $('qlTitleInput')?.value || '',
+                category: $('qlCatInput')?.value || 'CU Official',
+                url: $('qlUrlInput')?.value || '',
+                icon: $('qlIconInput')?.value || '🔗'
+            });
+            if (!res.success) return showToast(res.error);
+            $('quickLinkForm')?.reset();
+            showToast('Quick-link added!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
     on($('adminQuickLinkList'), 'click', async (e) => {
         const d = e.target.closest('.ql-del-btn');
-        if (d && confirm('Remove link?')) { await db.rpc('admin_delete_quick_link', { p_token: adminToken, p_id: d.dataset.id }); return fetchAllAdminData(); }
+        if (d && confirm('Remove link?')) {
+            try { await safeAdminCall('delete_quick_link', { id: d.dataset.id }); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
+        }
     });
 
     // ---------- TAB 7: ANALYTICS ----------
     async function loadAnalytics() {
         if (!$('analyticsSummary')) return;
-        const { data, error } = await db.rpc('admin_get_analytics', { p_token: adminToken });
-        if (error) return showToast(error.message);
-        const a = data || {};
-        $('analyticsSummary').innerHTML = `
-            <div class="stat-box"><small>Q&As / MCQs</small><strong style="color:var(--cyan);">${a.total_questions || 0} / ${a.total_mcqs || 0}</strong></div>
-            <div class="stat-box"><small>PDFs / Sheets</small><strong style="color:var(--gold-text);">${a.total_suggestions || 0} / ${a.total_cheatsheets || 0}</strong></div>
-            <div class="stat-box"><small>Total Downloads</small><strong style="color:var(--emerald);">${a.total_downloads || 0}</strong></div>
-            <div class="stat-box"><small>Pending Inbox</small><strong style="color:var(--rose);">${a.pending_requests || 0}</strong></div>`;
+        try {
+            const res = await safeAdminCall('get_analytics');
+            const a = res.data || {};
+            $('analyticsSummary').innerHTML = `
+                <div class="stat-box"><small>Q&As / MCQs</small><strong style="color:var(--cyan);">${a.total_questions || 0} / ${a.total_mcqs || 0}</strong></div>
+                <div class="stat-box"><small>PDFs / Sheets</small><strong style="color:var(--gold-text);">${a.total_suggestions || 0} / ${a.total_cheatsheets || 0}</strong></div>
+                <div class="stat-box"><small>Total Downloads</small><strong style="color:var(--emerald);">${a.total_downloads || 0}</strong></div>
+                <div class="stat-box"><small>Pending Inbox</small><strong style="color:var(--rose);">${a.pending_requests || 0}</strong></div>`;
 
-        if ($('analyticsStreamList')) {
-            const rows = a.downloads_by_stream || [];
-            $('analyticsStreamList').innerHTML = rows.length ? rows.map(r => `<div class="admin-qa-item" style="display:flex; justify-content:space-between;"><strong>${escapeHtml(r.stream)} (${r.pack_count} PDFs)</strong><span class="tag tag-green">${r.total_downloads} DLs</span></div>`).join('') : '<p style="color:var(--muted);">No downloads yet.</p>';
-        }
-        if ($('analyticsTopPacks')) {
-            const packs = a.top_suggestions || [];
-            $('analyticsTopPacks').innerHTML = packs.length ? packs.map((p, i) => `<div class="admin-qa-item" style="display:flex; justify-content:space-between;"><span>#${i + 1} ${escapeHtml(p.title)}</span><span class="tag tag-high">${p.download_count} DLs</span></div>`).join('') : '<p style="color:var(--muted);">No packs yet.</p>';
-        }
-        if ($('analyticsEmptyDepts')) {
-            const empties = a.empty_departments || [];
-            $('analyticsEmptyDepts').innerHTML = empties.length ? `<div class="tags">${empties.map(d => `<span class="tag">${escapeHtml(d.icon || '📚')} ${escapeHtml(d.name)} (${escapeHtml(d.stream)})</span>`).join('')}</div>` : '<p style="color:var(--emerald);">Every department has uploads!</p>';
-        }
+            if ($('analyticsStreamList')) {
+                const rows = a.downloads_by_stream || [];
+                $('analyticsStreamList').innerHTML = rows.length ? rows.map(r => `<div class="admin-qa-item" style="display:flex; justify-content:space-between;"><strong>${escapeHtml(r.stream)} (${r.pack_count} PDFs)</strong><span class="tag tag-green">${r.total_downloads} DLs</span></div>`).join('') : '<p style="color:var(--muted);">No downloads yet.</p>';
+            }
+            if ($('analyticsTopPacks')) {
+                const packs = a.top_suggestions || [];
+                $('analyticsTopPacks').innerHTML = packs.length ? packs.map((p, i) => `<div class="admin-qa-item" style="display:flex; justify-content:space-between;"><span>#${i + 1} ${escapeHtml(p.title)}</span><span class="tag tag-high">${p.download_count} DLs</span></div>`).join('') : '<p style="color:var(--muted);">No packs yet.</p>';
+            }
+            if ($('analyticsEmptyDepts')) {
+                const empties = a.empty_departments || [];
+                $('analyticsEmptyDepts').innerHTML = empties.length ? `<div class="tags">${empties.map(d => `<span class="tag">${escapeHtml(d.icon || '📚')} ${escapeHtml(d.name)} (${escapeHtml(d.stream)})</span>`).join('')}</div>` : '<p style="color:var(--emerald);">Every department has uploads!</p>';
+            }
+        } catch (err) { showToast(err.message); }
     }
     on($('refreshAnalyticsBtn'), 'click', loadAnalytics);
 
-    // ---------- TAB 8: PASSWORD, CO-ADMINS & ACTIVITY LOG ----------
+    // ---------- TAB 8: SECURITY & ACTIVITY LOG ----------
     function renderAdminSecurity() {
         if ($('adminUsersList')) {
             $('adminUsersList').innerHTML = allAdminUsers.map(u => `
@@ -3169,26 +3179,39 @@ function initAdminPage() {
     on($('changePassForm'), 'submit', async (e) => {
         e.preventDefault();
         if (($('newPassword')?.value || '') !== ($('confirmPassword')?.value || '')) return showToast('Passwords do not match');
-        const { data, error } = await db.rpc('admin_change_password', { p_token: adminToken, p_old_password: $('oldPassword')?.value || '', p_new_password: $('newPassword')?.value || '' });
-        const res = Array.isArray(data) ? data[0] : data;
-        if (error || !res || !res.success) return showToast((res && res.error) || 'Failed');
-        $('changePassForm')?.reset();
-        showToast('Password updated!');
+        try {
+            const res = await safeAdminCall('change_password', {
+                oldPassword: $('oldPassword')?.value || '',
+                newPassword: $('newPassword')?.value || ''
+            });
+            if (!res.success) return showToast(res.error || 'Failed');
+            $('changePassForm')?.reset();
+            showToast('Password updated!');
+        } catch (err) { showToast(err.message); }
     });
 
     on($('createAdminForm'), 'submit', async (e) => {
         e.preventDefault();
-        const { data, error } = await db.rpc('admin_create_user', { p_token: adminToken, p_username: $('newAdminUser')?.value || '', p_password: $('newAdminPass')?.value || '', p_full_name: $('newAdminName')?.value || '', p_role: $('newAdminRole')?.value || 'co_admin' });
-        const res = Array.isArray(data) ? data[0] : data;
-        if (error || !res || !res.success) return showToast((res && res.error) || 'Failed');
-        $('createAdminForm')?.reset();
-        showToast('Admin created!');
-        await fetchAllAdminData();
+        try {
+            const res = await safeAdminCall('create_user', {
+                username: $('newAdminUser')?.value || '',
+                password: $('newAdminPass')?.value || '',
+                full_name: $('newAdminName')?.value || '',
+                role: $('newAdminRole')?.value || 'co_admin'
+            });
+            if (!res.success) return showToast(res.error || 'Failed');
+            $('createAdminForm')?.reset();
+            showToast('Admin created!');
+            await fetchAllAdminData();
+        } catch (err) { showToast(err.message); }
     });
 
     on($('adminUsersList'), 'click', async (e) => {
         const d = e.target.closest('.del-admin-btn');
-        if (d && confirm('Remove admin?')) { await db.rpc('admin_delete_user', { p_token: adminToken, p_target_id: d.dataset.id }); return fetchAllAdminData(); }
+        if (d && confirm('Remove admin?')) {
+            try { await safeAdminCall('delete_user', { targetId: d.dataset.id }); return fetchAllAdminData(); }
+            catch (err) { return showToast(err.message); }
+        }
     });
 
     // JSON Backup & Bulk Import
@@ -3208,9 +3231,9 @@ function initAdminPage() {
         try {
             const parsed = JSON.parse(await file.text());
             if (!Array.isArray(parsed)) throw new Error('JSON must be an array');
-            const { data, error } = await db.rpc('admin_bulk_import', { p_token: adminToken, p_items: parsed });
-            if (error) throw error;
-            showToast(`Imported ${data} Q&As!`);
+            const res = await safeAdminCall('bulk_import', { items: parsed });
+            if (!res.success) throw new Error(res.error || 'Import failed');
+            showToast(`Imported ${res.count} Q&As!`);
             await fetchAllAdminData();
         } catch (err) { showToast('Import failed: ' + err.message); }
         e.target.value = '';
