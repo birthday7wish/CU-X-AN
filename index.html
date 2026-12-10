@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CU X SPECIAL — Ultimate Q&A & Important Questions Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-black: #03050c;
+            --bg-navy: #071026;
+            --bg-navy-mid: #0c1b3d;
+            --glass: rgba(9, 19, 44, 0.72);
+            --glass-strong: rgba(7, 15, 36, 0.88);
+            --glass-hover: rgba(15, 31, 70, 0.84);
+            --border: rgba(96, 165, 250, 0.18);
+            --border-bright: rgba(56, 189, 248, 0.45);
+            --text: #f8fafc;
+            --text-soft: #cbd5e1;
+            --muted: #8aa0c6;
+
+            /* Colorful Accents on Navy & Black */
+            --royal: #2563eb;
+            --electric: #3b82f6;
+            --cyan: #06b6d4;
+            --cyan-bright: #22d3ee;
+            --gold: #f59e0b;
+            --gold-bright: #ffd700;
+            --rose: #f43f5e;
+            --violet: #8b5cf6;
+            --emerald: #10b981;
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', 'Tiro Bangla', serif;
+            background: radial-gradient(circle at top center, #0c1d45 0%, #050a1a 45%, #020308 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.65;
+            position: relative;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #03050c; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--electric), var(--cyan), var(--gold));
+            border-radius: 99px;
+        }
+
+        /* Animated Background Aura & Grid */
+        .bg-scene {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+            background-size: 46px 46px;
+            mask-image: radial-gradient(ellipse at 50% 25%, black 35%, transparent 85%);
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(95px);
+            opacity: 0.42;
+            animation: floatOrb 18s ease-in-out infinite alternate;
+        }
+        .orb-1 {
+            width: 460px; height: 460px;
+            top: -120px; left: -100px;
+            background: radial-gradient(circle, #1d4ed8, transparent 70%);
+        }
+        .orb-2 {
+            width: 420px; height: 420px;
+            top: 18%; right: -120px;
+            background: radial-gradient(circle, #06b6d4, transparent 70%);
+            animation-delay: -5s;
+            animation-duration: 22s;
+        }
+        .orb-3 {
+            width: 380px; height: 380px;
+            bottom: -100px; left: 20%;
+            background: radial-gradient(circle, #7c3aed, transparent 70%);
+            opacity: 0.28;
+            animation-delay: -10s;
+            animation-duration: 24s;
+        }
+        .orb-4 {
+            width: 300px; height: 300px;
+            bottom: 12%; right: 15%;
+            background: radial-gradient(circle, #f59e0b, transparent 72%);
+            opacity: 0.2;
+            animation-delay: -7s;
+            animation-duration: 20s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(45px, 35px) scale(1.12); }
+            100% { transform: translate(-30px, 60px) scale(0.95); }
+        }
+
+        /* Sticky Top Navbar */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(3, 7, 18, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .header-inner {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #0b1c44, #030712);
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            font-size: 1.05rem;
+            color: var(--gold-bright);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.25), inset 0 0 12px rgba(255, 215, 0, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+        .brand-logo::after {
+            content: '';
+            position: absolute;
+            inset: -100%;
+            background: linear-gradient(45deg, transparent 40%, rgba(255, 255, 255, 0.32) 50%, transparent 60%);
+            animation: logoSweep 3.5s linear infinite;
+        }
+        @keyframes logoSweep {
+            0% { transform: translateX(-60%) translateY(-60%); }
+            100% { transform: translateX(60%) translateY(60%); }
+        }
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            background: linear-gradient(90deg, #ffffff 0%, #38bdf8 30%, #ffd700 60%, #a78bfa 85%, #ffffff 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: textShine 5s linear infinite;
+        }
+        .brand-sub {
+            font-size: 0.72rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--cyan-bright);
+            font-weight: 700;
+        }
+        @keyframes textShine {
+            to { background-position: 220% center; }
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* Premium Buttons */
+        .btn {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: rgba(12, 26, 58, 0.75);
+            color: var(--text);
+            padding: 9px 15px;
+            border-radius: 11px;
+            font-family: inherit;
+            font-size: 0.87rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--cyan-bright);
+            box-shadow: 0 8px 22px rgba(6, 182, 212, 0.22);
+            background: rgba(18, 38, 84, 0.92);
+        }
+        .btn:active { transform: translateY(0); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+            border-color: rgba(56, 189, 248, 0.65);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 10px 26px rgba(34, 211, 238, 0.42);
+            border-color: #7dd3fc;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(255, 215, 0, 0.12));
+            border-color: rgba(255, 215, 0, 0.65);
+            color: var(--gold-bright);
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.25);
+        }
+        .btn-gold:hover {
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 24px rgba(255, 215, 0, 0.42);
+        }
+
+        .btn-cyan-active {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(37, 99, 235, 0.25));
+            border-color: var(--cyan-bright);
+            color: #67e8f9;
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
+        }
+
+        .btn-emerald-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.18));
+            border-color: #34d399;
+            color: #6ee7b7;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            border-radius: 9px;
+        }
+
+        /* Main Layout */
+        main {
+            max-width: 1160px;
+            margin: 0 auto 80px;
+            padding: 26px 20px 0;
+        }
+
+        /* Animated Hero Banner */
+        .hero {
+            position: relative;
+            background: linear-gradient(135deg, rgba(11, 25, 62, 0.85) 0%, rgba(4, 9, 24, 0.92) 60%, rgba(16, 20, 56, 0.85) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 22px;
+            padding: 28px 28px 24px;
+            margin-bottom: 22px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--electric), var(--cyan-bright), var(--gold-bright), var(--rose), var(--violet), var(--electric));
+            background-size: 250% 100%;
+            animation: rainbowFlow 6s linear infinite;
+        }
+        @keyframes rainbowFlow {
+            to { background-position: 250% 0; }
+        }
+        .hero-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            color: var(--cyan-bright);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 10px #34d399;
+            animation: pulseDot 1.8s infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.45); opacity: 0.55; }
+        }
+        .hero h1 {
+            font-size: clamp(1.65rem, 3.2vw, 2.45rem);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            margin-bottom: 8px;
+        }
+        .hero h1 span {
+            background: linear-gradient(90deg, #38bdf8, #ffd700, #fb7185);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero p {
+            color: var(--text-soft);
+            font-size: 0.96rem;
+            max-width: 620px;
+        }
+
+        /* Revision Progress Widget inside Hero */
+        .progress-widget {
+            min-width: 250px;
+            flex: 0 1 300px;
+            background: rgba(3, 8, 22, 0.72);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 15px 18px;
+        }
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+        }
+        .progress-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            font-weight: 700;
+        }
+        .progress-pct {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #34d399;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .progress-track {
+            height: 10px;
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #2563eb, #06b6d4, #10b981, #ffd700);
+            background-size: 200% 100%;
+            animation: rainbowFlow 4s linear infinite;
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
+        }
+        .progress-note {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        /* Stats Strip */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 820px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
+        .stat-card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--border-bright);
+        }
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 2px;
+            opacity: 0.85;
+        }
+        .stat-card.s-blue::after { background: linear-gradient(90deg, transparent, #3b82f6, #22d3ee, transparent); }
+        .stat-card.s-gold::after { background: linear-gradient(90deg, transparent, #f59e0b, #ffd700, transparent); }
+        .stat-card.s-green::after { background: linear-gradient(90deg, transparent, #10b981, #34d399, transparent); }
+        .stat-card.s-violet::after { background: linear-gradient(90deg, transparent, #8b5cf6, #ec4899, transparent); }
+
+        .stat-label {
+            font-size: 0.76rem;
+            color: var(--muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .stat-val {
+            font-size: 1.85rem;
+            font-weight: 900;
+            margin-top: 2px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .s-blue .stat-val { color: #60a5fa; }
+        .s-gold .stat-val { color: var(--gold-bright); }
+        .s-green .stat-val { color: #34d399; }
+        .s-violet .stat-val { color: #c084fc; }
+
+        /* Filter Control Deck */
+        .filters-panel {
+            background: var(--glass-strong);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .filter-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 11px;
+        }
+        @media (max-width: 820px) { .filter-row { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 500px) { .filter-row { grid-template-columns: 1fr; } }
+
+        .input-wrap { position: relative; }
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: rgba(3, 8, 22, 0.85);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.93rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input::placeholder { color: #64748b; }
+        input:focus, select:focus {
+            border-color: var(--cyan-bright);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+        }
+        select option {
+            background: #060e24;
+            color: #f8fafc;
+        }
+
+        .quick-toggles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .toggle-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Question Cards */
+        .qa-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .qa-card {
+            position: relative;
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px 24px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            opacity: 0;
+            transform: translateY(16px);
+            animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes cardEnter {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .qa-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(56, 189, 248, 0.48);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), 0 0 28px rgba(37, 99, 235, 0.16);
+        }
+
+        .qa-card.is-important {
+            border-color: rgba(255, 215, 0, 0.38);
+            background: linear-gradient(145deg, rgba(14, 26, 58, 0.85) 0%, rgba(16, 17, 32, 0.88) 100%);
+        }
+        .qa-card.is-important::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 14px; bottom: 14px;
+            width: 4px;
+            border-radius: 0 6px 6px 0;
+            background: linear-gradient(180deg, var(--gold-bright), var(--gold), var(--rose));
+            box-shadow: 0 0 14px rgba(255, 215, 0, 0.7);
+        }
+        .qa-card.is-sureshot {
+            border-color: rgba(244, 63, 94, 0.45);
+        }
+        .qa-card.is-revised {
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .qa-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+        .badge {
+            padding: 4px 11px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            letter-spacing: 0.02em;
+        }
+        .badge-subject {
+            background: rgba(37, 99, 235, 0.24);
+            border: 1px solid rgba(96, 165, 250, 0.4);
+            color: #93c5fd;
+        }
+        .badge-chapter {
+            background: rgba(6, 182, 212, 0.16);
+            border: 1px solid rgba(34, 211, 238, 0.32);
+            color: #67e8f9;
+        }
+        .badge-important {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(255, 215, 0, 0.14));
+            border: 1px solid rgba(255, 215, 0, 0.55);
+            color: var(--gold-bright);
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.2);
+        }
+        .badge-sureshot {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.26), rgba(234, 88, 12, 0.22));
+            border: 1px solid rgba(251, 113, 133, 0.65);
+            color: #fda4af;
+            animation: pulseGlow 2.4s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 8px rgba(244, 63, 94, 0.25); }
+            50% { box-shadow: 0 0 18px rgba(244, 63, 94, 0.55); }
+        }
+        .badge-tag {
+            background: rgba(139, 92, 246, 0.18);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            color: #ddd6fe;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+        }
+
+        .qa-question {
+            font-size: 1.14rem;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+        .q-num {
+            color: var(--cyan-bright);
+            font-family: 'JetBrains Mono', monospace;
+            margin-right: 6px;
+        }
+
+        /* Smooth Accordion Answer Reveal */
+        .qa-answer-collapse {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, margin-top 0.3s ease;
+            margin-top: 0;
+        }
+        .qa-answer-collapse.visible {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            margin-top: 14px;
+        }
+        .qa-answer-inner {
+            overflow: hidden;
+        }
+        .qa-answer-box {
+            background: rgba(3, 8, 22, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            border-radius: 13px;
+            padding: 16px 18px;
+            position: relative;
+        }
+        .answer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .answer-label {
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--cyan-bright);
+        }
+        .qa-answer-text {
+            white-space: pre-wrap;
+            font-size: 0.96rem;
+            color: #e2e8f0;
+            line-height: 1.7;
+        }
+        .qa-image {
+            margin-top: 14px;
+            max-width: 100%;
+            max-height: 380px;
+            border-radius: 10px;
+            border: 1px solid var(--border-bright);
+            display: block;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+        }
+
+        .qa-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+        }
+        .qa-user-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Empty & Loading States */
+        .empty-state {
+            text-align: center;
+            padding: 58px 20px;
+            background: var(--glass);
+            border: 1px dashed var(--border-bright);
+            border-radius: 18px;
+            color: var(--muted);
+            font-size: 1rem;
+        }
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(56, 189, 248, 0.2);
+            border-top-color: var(--cyan-bright);
+            border-right-color: var(--gold-bright);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 14px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 26px 20px 40px;
+            color: var(--muted);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(96, 165, 250, 0.1);
+        }
+        footer strong {
+            background: linear-gradient(90deg, #38bdf8, #ffd700);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, #0b1c44, #030712);
+            color: #fff;
+            border: 1px solid var(--cyan-bright);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 20px rgba(34, 211, 238, 0.25);
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(14px) scale(0.96);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 60;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Crisp Ink-Saving Print / PDF Export */
+        @media print {
+            .bg-scene, header, .hero, .stats-bar, .filters-panel, .qa-footer, .answer-header, footer, .toast {
+                display: none !important;
+            }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+            main {
+                max-width: 100%;
+                padding: 0;
+                margin: 0;
+            }
+            .print-banner {
+                display: block !important;
+                text-align: center;
+                border-bottom: 2px solid #0f172a;
+                padding-bottom: 10px;
+                margin-bottom: 18px;
+            }
+            .qa-card {
+                background: #fff !important;
+                color: #000 !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+                animation: none !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 14px;
+            }
+            .qa-question, .qa-answer-text { color: #0f172a !important; }
+            .q-num { color: #1d4ed8 !important; }
+            .badge { background: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; }
+            .qa-answer-collapse { grid-template-rows: 1fr !important; opacity: 1 !important; margin-top: 10px !important; }
+            .qa-answer-box { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; }
+        }
+        .print-banner { display: none; }
+    </style>
+</head>
+<body>
+    <div class="bg-scene">
+        <div class="bg-grid"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="brand">
+                <div class="brand-logo">CX</div>
+                <div class="brand-text">
+                    <span class="brand-title">CU X SPECIAL</span>
+                    <span class="brand-sub">Exam Q&A Vault</span>
+                </div>
+            </a>
+            <div class="header-actions">
+                <button class="btn" id="shareLinkBtn">🔗 Share Link</button>
+                <button class="btn" id="printPdfBtn">🖨️ Export PDF</button>
+                <a href="admin.html" class="btn btn-primary">🔐 Admin Studio</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="print-banner">
+            <h1>CU X SPECIAL — Important Questions & Answers</h1>
+        </div>
+
+        <section class="hero">
+            <div class="hero-grid">
+                <div>
+                    <div class="hero-pill"><span class="live-dot"></span> Curated Exam Prep Library</div>
+                    <h1>Master Every Exam with <span>CU X SPECIAL</span></h1>
+                    <p>Instant access to high-yield questions, verified answers, and Sure-Shot exam highlights — zero login required.</p>
+                </div>
+                <div class="progress-widget">
+                    <div class="progress-top">
+                        <span class="progress-label">Your Revision Progress</span>
+                        <span class="progress-pct" id="progressPct">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-note" id="progressNote">0 of 0 questions revised on this device</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats-bar">
+            <div class="stat-card s-blue">
+                <div class="stat-label">Total Questions</div>
+                <div class="stat-val" id="statTotal">0</div>
+            </div>
+            <div class="stat-card s-gold">
+                <div class="stat-label">Important ★</div>
+                <div class="stat-val" id="statImportant">0</div>
+            </div>
+            <div class="stat-card s-green">
+                <div class="stat-label">Revised ✅</div>
+                <div class="stat-val" id="statRevised">0</div>
+            </div>
+            <div class="stat-card s-violet">
+                <div class="stat-label">Showing Now</div>
+                <div class="stat-val" id="statShowing">0</div>
+            </div>
+        </section>
+
+        <section class="filters-panel">
+            <div class="filter-row">
+                <input type="text" id="searchInput" placeholder="🔍 Search questions, answers, marks, PYQ year..." />
+                <select id="subjectFilter">
+                    <option value="">All Subjects</option>
+                </select>
+                <select id="chapterFilter">
+                    <option value="">All Chapters</option>
+                </select>
+                <select id="priorityFilter">
+                    <option value="">All Priorities</option>
+                    <option value="sure_shot">🔥 Sure-Shot Only</option>
+                    <option value="high">⚡ High Priority</option>
+                    <option value="normal">📘 Standard</option>
+                </select>
+            </div>
+            <div class="quick-toggles">
+                <div class="toggle-group">
+                    <button class="btn" id="onlyImportantBtn">★ Important Only</button>
+                    <button class="btn" id="onlyBookmarkedBtn">🔖 My Bookmarks</button>
+                    <button class="btn" id="resetFiltersBtn">↺ Reset All</button>
+                </div>
+                <div class="toggle-group">
+                    <button class="btn btn-primary" id="toggleAllAnswersBtn">👁️ Reveal All Answers</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="qaList" class="qa-list">
+            <div class="empty-state">
+                <div class="loader"></div>
+                Loading CU X SPECIAL question vault...
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Powered by <strong>CU X SPECIAL</strong> • Smart Active-Recall Question Bank
+    </footer>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ==========================================
+        // CONFIGURATION — REPLACE WITH YOUR KEYS
+        // ==========================================
+        const SUPABASE_URL = 'https://dijurxccwpdoedzsbkhg.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_IfbczL82TmIdNHk89lmwbA_lRV708sT';
+
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // State
+        let allQuestions = [];
+        let onlyImportant = false;
+        let onlyBookmarked = false;
+        let allAnswersRevealed = false;
+        const openAnswerIds = new Set();
+
+        // Local Device Storage (Bookmarks & Revision Progress without login)
+        const getStoredSet = (key) => {
+            try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); }
+            catch { return new Set(); }
+        };
+        const saveStoredSet = (key, setObj) => {
+            localStorage.setItem(key, JSON.stringify([...setObj]));
+        };
+
+        const revisedIds = getStoredSet('cux_revised_ids');
+        const bookmarkIds = getStoredSet('cux_bookmark_ids');
+
+        // DOM Refs
+        const qaListEl = document.getElementById('qaList');
+        const searchInput = document.getElementById('searchInput');
+        const subjectFilter = document.getElementById('subjectFilter');
+        const chapterFilter = document.getElementById('chapterFilter');
+        const priorityFilter = document.getElementById('priorityFilter');
+        const onlyImportantBtn = document.getElementById('onlyImportantBtn');
+        const onlyBookmarkedBtn = document.getElementById('onlyBookmarkedBtn');
+        const toggleAllAnswersBtn = document.getElementById('toggleAllAnswersBtn');
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+        }
+
+        // URL Params for Shareable Filtered Links
+        function readUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('q')) searchInput.value = params.get('q');
+            if (params.get('priority')) priorityFilter.value = params.get('priority');
+            if (params.get('important') === 'true') {
+                onlyImportant = true;
+                onlyImportantBtn.classList.add('btn-gold');
+            }
+            return {
+                subject: params.get('subject') || '',
+                chapter: params.get('chapter') || ''
+            };
+        }
+
+        function buildShareUrl() {
+            const params = new URLSearchParams();
+            if (searchInput.value.trim()) params.set('q', searchInput.value.trim());
+            if (subjectFilter.value) params.set('subject', subjectFilter.value);
+            if (chapterFilter.value) params.set('chapter', chapterFilter.value);
+            if (priorityFilter.value) params.set('priority', priorityFilter.value);
+            if (onlyImportant) params.set('important', 'true');
+            const qs = params.toString();
+            return `${window.location.origin}${window.location.pathname}${qs ? '?' + qs : ''}`;
+        }
+
+        function populateSubjects(selectedSubject = '') {
+            const subjects = [...new Set(allQuestions.map(q => q.subject))].sort();
+            subjectFilter.innerHTML = '<option value="">All Subjects</option>' +
+                subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+            if (selectedSubject && subjects.includes(selectedSubject)) {
+                subjectFilter.value = selectedSubject;
+            }
+        }
+
+        function populateChapters(selectedChapter = '') {
+            const sub = subjectFilter.value;
+            const filtered = sub ? allQuestions.filter(q => q.subject === sub) : allQuestions;
+            const chapters = [...new Set(filtered.map(q => q.chapter))].sort();
+            chapterFilter.innerHTML = '<option value="">All Chapters</option>' +
+                chapters.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            if (selectedChapter && chapters.includes(selectedChapter)) {
+                chapterFilter.value = selectedChapter;
+            }
+        }
+
+        function getFilteredQuestions() {
+            const qText = searchInput.value.trim().toLowerCase();
+            const sub = subjectFilter.value;
+            const chap = chapterFilter.value;
+            const prio = priorityFilter.value;
+
+            return allQuestions.filter(item => {
+                if (sub && item.subject !== sub) return false;
+                if (chap && item.chapter !== chap) return false;
+                if (prio && item.priority !== prio) return false;
+                if (onlyImportant && !item.is_important) return false;
+                if (onlyBookmarked && !bookmarkIds.has(item.id)) return false;
+                if (qText) {
+                    const hay = `${item.subject} ${item.chapter} ${item.question} ${item.answer} ${item.pyq_year} ${item.marks}`.toLowerCase();
+                    if (!hay.includes(qText)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderStats(filteredCount) {
+            const total = allQuestions.length;
+            const impCount = allQuestions.filter(q => q.is_important).length;
+            const revCount = allQuestions.filter(q => revisedIds.has(q.id)).length;
+            const pct = total > 0 ? Math.round((revCount / total) * 100) : 0;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statImportant').textContent = impCount;
+            document.getElementById('statRevised').textContent = revCount;
+            document.getElementById('statShowing').textContent = filteredCount;
+
+            document.getElementById('progressPct').textContent = `${pct}%`;
+            document.getElementById('progressFill').style.width = `${pct}%`;
+            document.getElementById('progressNote').textContent = `${revCount} of ${total} questions revised on this device`;
+        }
+
+        function renderQuestions() {
+            const items = getFilteredQuestions();
+            renderStats(items.length);
+
+            if (items.length === 0) {
+                qaListEl.innerHTML = '<div class="empty-state">No questions match your current filters. Try clearing your search or switching subjects.</div>';
+                return;
+            }
+
+            qaListEl.innerHTML = items.map((item, idx) => {
+                const isRevised = revisedIds.has(item.id);
+                const isBookmarked = bookmarkIds.has(item.id);
+                const isOpen = allAnswersRevealed || openAnswerIds.has(item.id);
+
+                const prioBadge = item.priority === 'sure_shot'
+                    ? '<span class="badge badge-sureshot">🔥 Sure-Shot</span>'
+                    : item.priority === 'high'
+                    ? '<span class="badge badge-important">⚡ High Priority</span>'
+                    : '';
+
+                const cardClasses = [
+                    'qa-card',
+                    item.is_important ? 'is-important' : '',
+                    item.priority === 'sure_shot' ? 'is-sureshot' : '',
+                    isRevised ? 'is-revised' : ''
+                ].filter(Boolean).join(' ');
+
+                return `
+                <article class="${cardClasses}" style="animation-delay: ${Math.min(idx * 45, 400)}ms" data-id="${item.id}">
+                    <div class="qa-meta">
+                        <span class="badge badge-subject">📚 ${escapeHtml(item.subject)}</span>
+                        <span class="badge badge-chapter">📑 ${escapeHtml(item.chapter)}</span>
+                        ${item.is_important ? '<span class="badge badge-important">★ Important</span>' : ''}
+                        ${prioBadge}
+                        ${item.marks ? `<span class="badge badge-tag">${escapeHtml(item.marks)}</span>` : ''}
+                        ${item.pyq_year ? `<span class="badge badge-tag">${escapeHtml(item.pyq_year)}</span>` : ''}
+                    </div>
+
+                    <div class="qa-question"><span class="q-num">Q${idx + 1}.</span>${escapeHtml(item.question)}</div>
+
+                    <div class="qa-answer-collapse ${isOpen ? 'visible' : ''}" id="ans-${item.id}">
+                        <div class="qa-answer-inner">
+                            <div class="qa-answer-box">
+                                <div class="answer-header">
+                                    <span class="answer-label">✦ Verified Solution</span>
+                                    <button class="btn btn-sm copy-ans-btn" data-id="${item.id}">📋 Copy Answer</button>
+                                </div>
+                                <div class="qa-answer-text">${escapeHtml(item.answer)}</div>
+                                ${item.image_url ? `<img class="qa-image" src="${escapeHtml(item.image_url)}" alt="Reference Diagram" loading="lazy" />` : ''}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="qa-footer">
+                        <button class="btn btn-sm btn-primary toggle-ans-btn" data-id="${item.id}">
+                            ${isOpen ? '🙈 Hide Answer' : '👁️ Reveal Answer'}
+                        </button>
+                        <div class="qa-user-actions">
+                            <button class="btn btn-sm bookmark-btn ${isBookmarked ? 'btn-cyan-active' : ''}" data-id="${item.id}">
+                                ${isBookmarked ? '🔖 Bookmarked' : '🔖 Bookmark'}
+                            </button>
+                            <button class="btn btn-sm revise-btn ${isRevised ? 'btn-emerald-active' : ''}" data-id="${item.id}">
+                                ${isRevised ? '✅ Revised' : '⬜ Mark Revised'}
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        // Card Interactions
+        qaListEl.addEventListener('click', async (e) => {
+            const ansBtn = e.target.closest('.toggle-ans-btn');
+            if (ansBtn) {
+                const id = ansBtn.dataset.id;
+                const box = document.getElementById(`ans-${id}`);
+                const isNowVisible = box.classList.toggle('visible');
+                if (isNowVisible) openAnswerIds.add(id);
+                else openAnswerIds.delete(id);
+                ansBtn.textContent = isNowVisible ? '🙈 Hide Answer' : '👁️ Reveal Answer';
+                return;
+            }
+
+            const copyBtn = e.target.closest('.copy-ans-btn');
+            if (copyBtn) {
+                const item = allQuestions.find(q => q.id === copyBtn.dataset.id);
+                if (item) {
+                    try {
+                        await navigator.clipboard.writeText(`Q: ${item.question}\n\nAns:\n${item.answer}`);
+                        showToast('Q&A copied to clipboard!');
+                    } catch {
+                        showToast('Clipboard permission blocked');
+                    }
+                }
+                return;
+            }
+
+            const bmBtn = e.target.closest('.bookmark-btn');
+            if (bmBtn) {
+                const id = bmBtn.dataset.id;
+                if (bookmarkIds.has(id)) {
+                    bookmarkIds.delete(id);
+                    showToast('Removed from bookmarks');
+                } else {
+                    bookmarkIds.add(id);
+                    showToast('Saved to your bookmarks 🔖');
+                }
+                saveStoredSet('cux_bookmark_ids', bookmarkIds);
+                renderQuestions();
+                return;
+            }
+
+            const revBtn = e.target.closest('.revise-btn');
+            if (revBtn) {
+                const id = revBtn.dataset.id;
+                if (revisedIds.has(id)) revisedIds.delete(id);
+                else {
+                    revisedIds.add(id);
+                    showToast('Marked as Revised! ✅');
+                }
+                saveStoredSet('cux_revised_ids', revisedIds);
+                renderQuestions();
+            }
+        });
+
+        // Filter Events
+        searchInput.addEventListener('input', renderQuestions);
+        subjectFilter.addEventListener('change', () => {
+            populateChapters();
+            renderQuestions();
+        });
+        chapterFilter.addEventListener('change', renderQuestions);
+        priorityFilter.addEventListener('change', renderQuestions);
+
+        onlyImportantBtn.addEventListener('click', () => {
+            onlyImportant = !onlyImportant;
+            onlyImportantBtn.classList.toggle('btn-gold', onlyImportant);
+            renderQuestions();
+        });
+
+        onlyBookmarkedBtn.addEventListener('click', () => {
+            onlyBookmarked = !onlyBookmarked;
+            onlyBookmarkedBtn.classList.toggle('btn-cyan-active', onlyBookmarked);
+            renderQuestions();
+        });
+
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+            searchInput.value = '';
+            subjectFilter.value = '';
+            populateChapters();
+            priorityFilter.value = '';
+            onlyImportant = false;
+            onlyBookmarked = false;
+            onlyImportantBtn.classList.remove('btn-gold');
+            onlyBookmarkedBtn.classList.remove('btn-cyan-active');
+            window.history.replaceState({}, '', window.location.pathname);
+            renderQuestions();
+            showToast('Filters reset');
+        });
+
+        toggleAllAnswersBtn.addEventListener('click', () => {
+            allAnswersRevealed = !allAnswersRevealed;
+            if (!allAnswersRevealed) openAnswerIds.clear();
+            toggleAllAnswersBtn.textContent = allAnswersRevealed ? '🙈 Hide All Answers' : '👁️ Reveal All Answers';
+            renderQuestions();
+        });
+
+        document.getElementById('shareLinkBtn').addEventListener('click', async () => {
+            const url = buildShareUrl();
+            try {
+                await navigator.clipboard.writeText(url);
+                showToast('Filtered link copied to clipboard! 🔗');
+            } catch {
+                window.history.replaceState({}, '', url);
+                showToast('Link updated in address bar');
+            }
+        });
+
+        document.getElementById('printPdfBtn').addEventListener('click', () => window.print());
+
+        // Load Data
+        async function loadQuestions() {
+            if (SUPABASE_URL.includes('YOUR_SUPABASE_URL')) {
+                qaListEl.innerHTML = '<div class="empty-state">⚠️ Open <b>index.html</b> and enter your <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code>.</div>';
+                return;
+            }
+
+            const { data, error } = await db
+                .from('questions')
+                .select('*')
+                .eq('is_published', true)
+                .order('is_important', { ascending: false })
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                qaListEl.innerHTML = `<div class="empty-state">Error loading questions: ${escapeHtml(error.message)}</div>`;
+                return;
+            }
+
+            allQuestions = data || [];
+            const initial = readUrlParams();
+            populateSubjects(initial.subject);
+            populateChapters(initial.chapter);
+            renderQuestions();
+        }
+
+        loadQuestions();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CU X SPECIAL — Admin Control Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-black: #02040a;
+            --bg-navy: #071026;
+            --glass: rgba(9, 19, 44, 0.76);
+            --glass-strong: rgba(6, 14, 34, 0.9);
+            --border: rgba(96, 165, 250, 0.18);
+            --border-bright: rgba(56, 189, 248, 0.48);
+            --text: #f8fafc;
+            --text-soft: #cbd5e1;
+            --muted: #8aa0c6;
+
+            --electric: #3b82f6;
+            --cyan: #06b6d4;
+            --cyan-bright: #22d3ee;
+            --gold: #f59e0b;
+            --gold-bright: #ffd700;
+            --rose: #f43f5e;
+            --emerald: #10b981;
+            --violet: #8b5cf6;
+            --shadow-lg: 0 22px 55px rgba(0, 0, 0, 0.7);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', 'Tiro Bangla', serif;
+            background: radial-gradient(circle at top right, #0e204d 0%, #050a19 48%, #020308 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.55;
+        }
+        .hidden { display: none !important; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #02040a; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--electric), var(--cyan), var(--gold));
+            border-radius: 99px;
+        }
+
+        /* Animated Background Scene */
+        .bg-scene {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+            background-size: 46px 46px;
+            mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 85%);
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            animation: floatOrb 19s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 440px; height: 440px; top: -110px; left: -90px; background: radial-gradient(circle, #1d4ed8, transparent 70%); }
+        .orb-2 { width: 400px; height: 400px; bottom: -100px; right: -80px; background: radial-gradient(circle, #06b6d4, transparent 70%); animation-delay: -6s; }
+        .orb-3 { width: 320px; height: 320px; top: 45%; left: 45%; background: radial-gradient(circle, #7c3aed, transparent 72%); opacity: 0.24; animation-delay: -11s; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, -30px) scale(1.1); }
+            100% { transform: translate(-35px, 45px) scale(0.95); }
+        }
+
+        @keyframes textShine { to { background-position: 220% center; } }
+        @keyframes rainbowFlow { to { background-position: 250% 0; } }
+
+        /* Login View */
+        .login-wrap {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+        .login-card {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            background: var(--glass-strong);
+            backdrop-filter: blur(22px);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 22px;
+            padding: 34px 30px;
+            box-shadow: var(--shadow-lg), 0 0 40px rgba(37, 99, 235, 0.2);
+            overflow: hidden;
+            animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--electric), var(--cyan-bright), var(--gold-bright), var(--rose), var(--electric));
+            background-size: 250% 100%;
+            animation: rainbowFlow 5s linear infinite;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .login-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #0c1f4a, #030612);
+            border: 1px solid rgba(255, 215, 0, 0.55);
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            color: var(--gold-bright);
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
+        }
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            background: linear-gradient(90deg, #ffffff 0%, #38bdf8 30%, #ffd700 60%, #a78bfa 85%, #ffffff 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: textShine 5s linear infinite;
+        }
+        .brand-sub {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--cyan-bright);
+            font-weight: 700;
+            display: block;
+        }
+        .login-card p {
+            color: var(--text-soft);
+            font-size: 0.92rem;
+            margin-bottom: 22px;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(3, 7, 18, 0.82);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .header-inner {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .admin-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #6ee7b7;
+        }
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-container {
+            max-width: 1260px;
+            margin: 26px auto 70px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 440px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 980px) {
+            .dashboard-container { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            position: relative;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan-bright), var(--gold-bright), transparent);
+            opacity: 0.75;
+        }
+        .panel-title {
+            font-size: 1.18rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Form Elements */
+        .field { margin-bottom: 13px; }
+        .field label {
+            display: block;
+            font-size: 0.79rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        input[type="text"], input[type="password"], input[type="url"], select, textarea {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: rgba(3, 8, 22, 0.85);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.93rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        textarea { resize: vertical; min-height: 92px; line-height: 1.55; }
+        input::placeholder, textarea::placeholder { color: #64748b; }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--cyan-bright);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+        }
+        select option { background: #060e24; color: #f8fafc; }
+
+        .file-box {
+            margin-top: 8px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: rgba(3, 8, 22, 0.65);
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+        .file-box input[type="file"] {
+            font-size: 0.8rem;
+            color: var(--text-soft);
+            width: 100%;
+        }
+
+        .check-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 14px 0 18px;
+            padding: 12px 14px;
+            background: rgba(3, 8, 22, 0.65);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        .check-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text);
+        }
+        .check-label input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--cyan-bright);
+            cursor: pointer;
+        }
+
+        .img-preview {
+            margin-top: 10px;
+            max-width: 100%;
+            max-height: 160px;
+            border-radius: 10px;
+            border: 1px solid var(--border-bright);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Buttons */
+        .btn {
+            border: 1px solid var(--border);
+            background: rgba(12, 26, 58, 0.78);
+            color: var(--text);
+            padding: 9px 14px;
+            border-radius: 11px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.16s ease, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--cyan-bright);
+            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.22);
+            background: rgba(18, 38, 84, 0.95);
+        }
+        .btn:active { transform: translateY(0); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+            border-color: rgba(56, 189, 248, 0.65);
+            color: #fff;
+            box-shadow: 0 6px 22px rgba(37, 99, 235, 0.35);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 10px 26px rgba(34, 211, 238, 0.45);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(255, 215, 0, 0.14));
+            border-color: rgba(255, 215, 0, 0.65);
+            color: var(--gold-bright);
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.24);
+        }
+        .btn-green {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(52, 211, 153, 0.55);
+            color: #6ee7b7;
+        }
+        .btn-danger {
+            background: rgba(244, 63, 94, 0.16);
+            border-color: rgba(251, 113, 133, 0.5);
+            color: #fda4af;
+        }
+        .btn-danger:hover {
+            border-color: #f43f5e;
+            box-shadow: 0 8px 20px rgba(244, 63, 94, 0.28);
+            background: rgba(244, 63, 94, 0.26);
+        }
+
+        .btn-sm { padding: 6px 10px; font-size: 0.79rem; border-radius: 8px; }
+        .btn-block { width: 100%; padding: 11px 16px; font-size: 0.95rem; }
+
+        /* Stats Strip */
+        .stats-mini {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 560px) { .stats-mini { grid-template-columns: repeat(2, 1fr); } }
+        .stat-box {
+            background: rgba(3, 8, 22, 0.76);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 12px 14px;
+            transition: border-color 0.2s;
+        }
+        .stat-box:hover { border-color: var(--border-bright); }
+        .stat-box small {
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: block;
+        }
+        .stat-box strong {
+            font-size: 1.45rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .list-toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .list-toolbar input { flex: 1; min-width: 190px; }
+        .list-toolbar select { width: auto; min-width: 155px; }
+
+        /* Question List */
+        .admin-qa-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 75vh;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .admin-qa-item {
+            position: relative;
+            background: rgba(4, 10, 26, 0.84);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 15px 17px;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .admin-qa-item:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-bright);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+        }
+        .admin-qa-item.important-row {
+            border-color: rgba(255, 215, 0, 0.42);
+            background: linear-gradient(135deg, rgba(16, 26, 56, 0.88), rgba(14, 14, 28, 0.9));
+        }
+        .admin-qa-item.important-row::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 12px; bottom: 12px;
+            width: 4px;
+            border-radius: 0 6px 6px 0;
+            background: linear-gradient(180deg, var(--gold-bright), var(--gold), var(--rose));
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.65);
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+            font-size: 0.73rem;
+            font-weight: 700;
+        }
+        .tag {
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(15, 28, 60, 0.9);
+            border: 1px solid var(--border);
+            color: var(--text-soft);
+        }
+        .tag-sub {
+            background: rgba(37, 99, 235, 0.24);
+            border-color: rgba(96, 165, 250, 0.42);
+            color: #93c5fd;
+        }
+        .tag-chap {
+            background: rgba(6, 182, 212, 0.16);
+            border-color: rgba(34, 211, 238, 0.35);
+            color: #67e8f9;
+        }
+        .tag-sureshot {
+            background: rgba(244, 63, 94, 0.22);
+            border-color: rgba(251, 113, 133, 0.55);
+            color: #fda4af;
+        }
+        .tag-high {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: rgba(255, 215, 0, 0.45);
+            color: var(--gold-bright);
+        }
+        .tag-draft {
+            background: rgba(244, 63, 94, 0.2);
+            border-color: rgba(244, 63, 94, 0.5);
+            color: #fda4af;
+        }
+
+        .q-preview {
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+        .a-preview {
+            font-size: 0.86rem;
+            color: var(--muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .item-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .error-msg {
+            background: rgba(244, 63, 94, 0.16);
+            border: 1px solid rgba(251, 113, 133, 0.5);
+            color: #fda4af;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, #0b1c44, #030712);
+            color: #fff;
+            border: 1px solid var(--cyan-bright);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 22px rgba(34, 211, 238, 0.28);
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(14px);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 60;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+    <div class="bg-scene">
+        <div class="bg-grid"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <section id="loginView" class="login-wrap">
+        <div class="login-card">
+            <div class="login-brand">
+                <div class="brand-logo">CX</div>
+                <div>
+                    <span class="brand-title">CU X SPECIAL</span>
+                    <span class="brand-sub">Admin Control Studio</span>
+                </div>
+            </div>
+            <p>Authenticate to upload Q&As, attach diagrams, and mark exam-important questions.</p>
+            <div id="loginError" class="error-msg hidden"></div>
+            <form id="loginForm">
+                <div class="field">
+                    <label for="loginUsername">Admin Username</label>
+                    <input type="text" id="loginUsername" required autocomplete="username" placeholder="admin" />
+                </div>
+                <div class="field">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="loginBtn">🔐 Enter Studio</button>
+            </form>
+            <div style="margin-top: 18px; text-align: center;">
+                <a href="index.html" style="font-size: 0.88rem; color: var(--cyan-bright); text-decoration: none; font-weight: 600;">← Return to CU X SPECIAL Public Site</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="dashboardView" class="hidden">
+        <header>
+            <div class="header-inner">
+                <div class="header-brand">
+                    <div class="brand-logo">CX</div>
+                    <div>
+                        <span class="brand-title">CU X SPECIAL</span>
+                        <span class="brand-sub">Admin Control Studio</span>
+                    </div>
+                    <span id="adminBadge" class="admin-pill"></span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn" id="exportJsonBtn">⬇️ Backup JSON</button>
+                    <label class="btn" style="cursor:pointer;">
+                        ⬆️ Bulk Import
+                        <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+                    </label>
+                    <a href="index.html" class="btn btn-primary" target="_blank">🌐 Live Site</a>
+                    <button class="btn btn-danger" id="logoutBtn">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-container">
+            <!-- Left: Q&A Composer -->
+            <section class="panel">
+                <h2 class="panel-title" id="formHeading">✨ Upload New Q&A</h2>
+                <form id="qaForm">
+                    <input type="hidden" id="editId" />
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="subject">Subject *</label>
+                            <input type="text" id="subject" list="subjectSuggestions" required placeholder="e.g., Digital Comm." />
+                            <datalist id="subjectSuggestions"></datalist>
+                        </div>
+                        <div class="field">
+                            <label for="chapter">Chapter / Module *</label>
+                            <input type="text" id="chapter" list="chapterSuggestions" required placeholder="e.g., Unit 2: PCM" />
+                            <datalist id="chapterSuggestions"></datalist>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="marks">Marks (Optional)</label>
+                            <input type="text" id="marks" placeholder="e.g., 5 Marks" />
+                        </div>
+                        <div class="field">
+                            <label for="pyqYear">PYQ Tag (Optional)</label>
+                            <input type="text" id="pyqYear" placeholder="e.g., PYQ 2025" />
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="priority">Priority Tier</label>
+                        <select id="priority">
+                            <option value="normal">📘 Standard Question</option>
+                            <option value="high">⚡ High Priority</option>
+                            <option value="sure_shot">🔥 Sure-Shot (Exam Must-Know)</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="question">Question *</label>
+                        <textarea id="question" required placeholder="Enter the complete exam question..."></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="answer">Answer *</label>
+                        <textarea id="answer" required style="min-height: 135px;" placeholder="Write a structured, exam-ready solution..."></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="imageUrl">Diagram / Image (Optional)</label>
+                        <input type="text" id="imageUrl" placeholder="Paste image URL or pick a file below" />
+                        <div class="file-box">
+                            <input type="file" id="imageFileInput" accept="image/*" />
+                            <button type="button" class="btn btn-sm" id="clearImageBtn">Clear</button>
+                        </div>
+                        <img id="imagePreview" class="img-preview hidden" alt="Diagram Preview" />
+                    </div>
+
+                    <div class="check-row">
+                        <label class="check-label">
+                            <input type="checkbox" id="isImportant" />
+                            ★ Mark Important
+                        </label>
+                        <label class="check-label">
+                            <input type="checkbox" id="isPublished" checked />
+                            🌐 Publish Now
+                        </label>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;" id="saveBtn">💾 Save to CU X SPECIAL</button>
+                        <button type="button" class="btn hidden" id="cancelEditBtn">Cancel</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Right: Question Vault Manager -->
+            <section class="panel">
+                <h2 class="panel-title">📂 Question Bank Manager</h2>
+
+                <div class="stats-mini">
+                    <div class="stat-box"><small>Total</small><strong id="admTotal" style="color:#60a5fa;">0</strong></div>
+                    <div class="stat-box"><small>Important ★</small><strong id="admImp" style="color:var(--gold-bright);">0</strong></div>
+                    <div class="stat-box"><small>Published</small><strong id="admPub" style="color:#34d399;">0</strong></div>
+                    <div class="stat-box"><small>Drafts</small><strong id="admDraft" style="color:#fda4af;">0</strong></div>
+                </div>
+
+                <div class="list-toolbar">
+                    <input type="text" id="adminSearch" placeholder="🔍 Filter uploaded questions..." />
+                    <select id="adminFilter">
+                        <option value="all">All Questions</option>
+                        <option value="important">★ Important Only</option>
+                        <option value="sure_shot">🔥 Sure-Shot Only</option>
+                        <option value="draft">📝 Drafts Only</option>
+                    </select>
+                </div>
+
+                <div id="adminQaList" class="admin-qa-list">
+                    <p style="color:var(--muted); text-align:center; padding:30px;">Loading questions...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ==========================================
+        // CONFIGURATION — REPLACE WITH YOUR KEYS
+        // ==========================================
+        const SUPABASE_URL = 'https://dijurxccwpdoedzsbkhg.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_IfbczL82TmIdNHk89lmwbA_lRV708sT';
+
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const TOKEN_KEY = 'cux_admin_session_token';
+
+        let adminToken = localStorage.getItem(TOKEN_KEY) || '';
+        let allItems = [];
+
+        const loginView = document.getElementById('loginView');
+        const dashboardView = document.getElementById('dashboardView');
+        const loginError = document.getElementById('loginError');
+        const adminQaList = document.getElementById('adminQaList');
+        const imageUrlInput = document.getElementById('imageUrl');
+        const imagePreview = document.getElementById('imagePreview');
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        // Auto-flag Important when High or Sure-Shot is picked
+        document.getElementById('priority').addEventListener('change', (e) => {
+            if (e.target.value === 'sure_shot' || e.target.value === 'high') {
+                document.getElementById('isImportant').checked = true;
+            }
+        });
+
+        // Diagram Preview & Client-Side Compression
+        function updateImagePreview(src) {
+            if (src && src.trim()) {
+                imagePreview.src = src.trim();
+                imagePreview.classList.remove('hidden');
+            } else {
+                imagePreview.src = '';
+                imagePreview.classList.add('hidden');
+            }
+        }
+        imageUrlInput.addEventListener('input', () => updateImagePreview(imageUrlInput.value));
+        document.getElementById('clearImageBtn').addEventListener('click', () => {
+            imageUrlInput.value = '';
+            document.getElementById('imageFileInput').value = '';
+            updateImagePreview('');
+        });
+
+        document.getElementById('imageFileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxW = 900;
+                    const scale = Math.min(1, maxW / img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.76);
+                    imageUrlInput.value = compressed;
+                    updateImagePreview(compressed);
+                    showToast('Diagram compressed & attached 🖼️');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Auth Session Check
+        async function checkSession() {
+            if (SUPABASE_URL.includes('YOUR_SUPABASE_URL')) {
+                loginError.textContent = 'Add your SUPABASE_URL and SUPABASE_ANON_KEY inside admin.html first.';
+                loginError.classList.remove('hidden');
+                return showLogin();
+            }
+            if (!adminToken) return showLogin();
+
+            const { data, error } = await db.rpc('admin_verify_session', { p_token: adminToken });
+            if (error || !data || !data.valid) {
+                localStorage.removeItem(TOKEN_KEY);
+                adminToken = '';
+                return showLogin();
+            }
+            document.getElementById('adminBadge').textContent = `@${data.username}`;
+            loginView.classList.add('hidden');
+            dashboardView.classList.remove('hidden');
+            await fetchQuestions();
+        }
+
+        function showLogin() {
+            dashboardView.classList.add('hidden');
+            loginView.classList.remove('hidden');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginError.classList.add('hidden');
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.textContent = 'Verifying...';
+
+            const { data, error } = await db.rpc('admin_login', {
+                p_username: document.getElementById('loginUsername').value.trim(),
+                p_password: document.getElementById('loginPassword').value
+            });
+
+            btn.disabled = false;
+            btn.textContent = '🔐 Enter Studio';
+
+            if (error || !data || !data.success) {
+                loginError.textContent = (data && data.error) || (error && error.message) || 'Invalid credentials';
+                loginError.classList.remove('hidden');
+                return;
+            }
+
+            adminToken = data.token;
+            localStorage.setItem(TOKEN_KEY, adminToken);
+            document.getElementById('loginPassword').value = '';
+            showToast('Welcome to CU X SPECIAL Admin!');
+            checkSession();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            if (adminToken) await db.rpc('admin_logout', { p_token: adminToken });
+            localStorage.removeItem(TOKEN_KEY);
+            adminToken = '';
+            showLogin();
+            showToast('Signed out safely');
+        });
+
+        // Fetch All Questions
+        async function fetchQuestions() {
+            const { data, error } = await db.rpc('admin_list_questions', { p_token: adminToken });
+            if (error) {
+                if (error.message.includes('Unauthorized')) return showLogin();
+                showToast('Error: ' + error.message);
+                return;
+            }
+            allItems = data || [];
+            updateSuggestions();
+            renderAdminList();
+        }
+
+        function updateSuggestions() {
+            const subjects = [...new Set(allItems.map(i => i.subject))].sort();
+            const chapters = [...new Set(allItems.map(i => i.chapter))].sort();
+            document.getElementById('subjectSuggestions').innerHTML =
+                subjects.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+            document.getElementById('chapterSuggestions').innerHTML =
+                chapters.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+        }
+
+        function renderAdminList() {
+            document.getElementById('admTotal').textContent = allItems.length;
+            document.getElementById('admImp').textContent = allItems.filter(i => i.is_important).length;
+            document.getElementById('admPub').textContent = allItems.filter(i => i.is_published).length;
+            document.getElementById('admDraft').textContent = allItems.filter(i => !i.is_published).length;
+
+            const query = document.getElementById('adminSearch').value.trim().toLowerCase();
+            const mode = document.getElementById('adminFilter').value;
+
+            const filtered = allItems.filter(item => {
+                if (mode === 'important' && !item.is_important) return false;
+                if (mode === 'sure_shot' && item.priority !== 'sure_shot') return false;
+                if (mode === 'draft' && item.is_published) return false;
+                if (query) {
+                    const text = `${item.subject} ${item.chapter} ${item.question} ${item.answer} ${item.pyq_year} ${item.marks}`.toLowerCase();
+                    if (!text.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                adminQaList.innerHTML = '<p style="color:var(--muted); text-align:center; padding:32px;">No matching questions found.</p>';
+                return;
+            }
+
+            adminQaList.innerHTML = filtered.map(item => `
+                <div class="admin-qa-item ${item.is_important ? 'important-row' : ''}">
+                    <div class="tags">
+                        <span class="tag tag-sub">${escapeHtml(item.subject)}</span>
+                        <span class="tag tag-chap">${escapeHtml(item.chapter)}</span>
+                        ${item.priority === 'sure_shot' ? '<span class="tag tag-sureshot">🔥 Sure-Shot</span>' : ''}
+                        ${item.priority === 'high' ? '<span class="tag tag-high">⚡ High</span>' : ''}
+                        ${item.marks ? `<span class="tag">${escapeHtml(item.marks)}</span>` : ''}
+                        ${item.pyq_year ? `<span class="tag">${escapeHtml(item.pyq_year)}</span>` : ''}
+                        ${!item.is_published ? '<span class="tag tag-draft">DRAFT</span>' : ''}
+                    </div>
+                    <div class="q-preview">${escapeHtml(item.question)}</div>
+                    <div class="a-preview">${escapeHtml(item.answer)}</div>
+                    <div class="item-actions">
+                        <button class="btn btn-sm ${item.is_important ? 'btn-gold' : ''} toggle-imp-btn" data-id="${item.id}" data-val="${item.is_important}">
+                            ${item.is_important ? '★ Important' : '☆ Mark Important'}
+                        </button>
+                        <button class="btn btn-sm ${item.is_published ? 'btn-green' : ''} toggle-pub-btn" data-id="${item.id}" data-val="${item.is_published}">
+                            ${item.is_published ? '🌐 Published' : '📝 Draft'}
+                        </button>
+                        <button class="btn btn-sm edit-btn" data-id="${item.id}">✏️ Edit</button>
+                        <button class="btn btn-sm btn-danger delete-btn" data-id="${item.id}">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Save / Update Question
+        document.getElementById('qaForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            const editId = document.getElementById('editId').value || null;
+            const { error } = await db.rpc('admin_save_question', {
+                p_token: adminToken,
+                p_id: editId,
+                p_subject: document.getElementById('subject').value,
+                p_chapter: document.getElementById('chapter').value,
+                p_question: document.getElementById('question').value,
+                p_answer: document.getElementById('answer').value,
+                p_marks: document.getElementById('marks').value,
+                p_pyq_year: document.getElementById('pyqYear').value,
+                p_priority: document.getElementById('priority').value,
+                p_is_important: document.getElementById('isImportant').checked,
+                p_is_published: document.getElementById('isPublished').checked,
+                p_image_url: imageUrlInput.value
+            });
+
+            btn.disabled = false;
+            btn.textContent = '💾 Save to CU X SPECIAL';
+
+            if (error) {
+                showToast('Save failed: ' + error.message);
+                return;
+            }
+
+            showToast(editId ? 'Question updated! ✨' : 'Uploaded to CU X SPECIAL! 🚀');
+            resetForm();
+            await fetchQuestions();
+        });
+
+        function resetForm() {
+            document.getElementById('qaForm').reset();
+            document.getElementById('editId').value = '';
+            document.getElementById('isPublished').checked = true;
+            document.getElementById('formHeading').textContent = '✨ Upload New Q&A';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            updateImagePreview('');
+        }
+        document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+        // List Action Delegation
+        adminQaList.addEventListener('click', async (e) => {
+            const impBtn = e.target.closest('.toggle-imp-btn');
+            if (impBtn) {
+                const nextVal = impBtn.dataset.val !== 'true';
+                const { error } = await db.rpc('admin_toggle_question', {
+                    p_token: adminToken,
+                    p_id: impBtn.dataset.id,
+                    p_field: 'is_important',
+                    p_value: nextVal
+                });
+                if (error) return showToast('Error: ' + error.message);
+                showToast(nextVal ? 'Marked as Important ★' : 'Important flag removed');
+                return fetchQuestions();
+            }
+
+            const pubBtn = e.target.closest('.toggle-pub-btn');
+            if (pubBtn) {
+                const nextVal = pubBtn.dataset.val !== 'true';
+                const { error } = await db.rpc('admin_toggle_question', {
+                    p_token: adminToken,
+                    p_id: pubBtn.dataset.id,
+                    p_field: 'is_published',
+                    p_value: nextVal
+                });
+                if (error) return showToast('Error: ' + error.message);
+                showToast(nextVal ? 'Published live 🌐' : 'Moved to Drafts 📝');
+                return fetchQuestions();
+            }
+
+            const editBtn = e.target.closest('.edit-btn');
+            if (editBtn) {
+                const item = allItems.find(i => i.id === editBtn.dataset.id);
+                if (!item) return;
+                document.getElementById('editId').value = item.id;
+                document.getElementById('subject').value = item.subject;
+                document.getElementById('chapter').value = item.chapter;
+                document.getElementById('marks').value = item.marks || '';
+                document.getElementById('pyqYear').value = item.pyq_year || '';
+                document.getElementById('priority').value = item.priority || 'normal';
+                document.getElementById('question').value = item.question;
+                document.getElementById('answer').value = item.answer;
+                imageUrlInput.value = item.image_url || '';
+                updateImagePreview(item.image_url || '');
+                document.getElementById('isImportant').checked = !!item.is_important;
+                document.getElementById('isPublished').checked = !!item.is_published;
+                document.getElementById('formHeading').textContent = '✏️ Editing Q&A';
+                document.getElementById('cancelEditBtn').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            const delBtn = e.target.closest('.delete-btn');
+            if (delBtn) {
+                if (!confirm('Permanently delete this Q&A?')) return;
+                const { error } = await db.rpc('admin_delete_question', {
+                    p_token: adminToken,
+                    p_id: delBtn.dataset.id
+                });
+                if (error) return showToast('Delete failed: ' + error.message);
+                showToast('Question deleted 🗑️');
+                return fetchQuestions();
+            }
+        });
+
+        document.getElementById('adminSearch').addEventListener('input', renderAdminList);
+        document.getElementById('adminFilter').addEventListener('change', renderAdminList);
+
+        // JSON Backup & Bulk Import
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(allItems, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cu-x-special-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON backup downloaded ⬇️');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const parsed = JSON.parse(await file.text());
+                if (!Array.isArray(parsed)) throw new Error('JSON must be an array of Q&A objects');
+                const { data, error } = await db.rpc('admin_bulk_import', {
+                    p_token: adminToken,
+                    p_items: parsed
+                });
+                if (error) throw error;
+                showToast(`Imported ${data} questions! 🚀`);
+                await fetchQuestions();
+            } catch (err) {
+                showToast('Import failed: ' + err.message);
+            }
+            e.target.value = '';
+        });
+
+        checkSession();
+    </script>
+</body>
+</html>
