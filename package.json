@@ -1,8 +1,12 @@
 {
   "name": "porashonax",
-  "version": "4.0.0",
+  "version": "4.1.0",
+  "description": "PorashonaX — Multi-university study portal for CU, VU, and NSOU (Q&As, Suggestion PDFs, MCQs, Cheat-Sheets & Tools)",
   "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.1"
+    "@supabase/supabase-js": "^2.120.0"
   }
 }
