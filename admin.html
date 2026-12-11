@@ -6,7 +6,7 @@
     <title>PorashonaX — Admin Studio | Not Official, Just Essential</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <style>
         /* ==========================================
            BORDERLESS LIQUID GLASS + FLOWING WAVES TOKENS
@@ -191,12 +191,13 @@
         }
         .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
         .brand-logo {
-            width: 42px; height: 42px; border-radius: 13px;
+            width: 42px; height: 42px; border-radius: 13px; overflow: hidden;
             background: linear-gradient(135deg, #0b1938 0%, #1d4ed8 60%, #06b6d4 100%);
             color: #fde047; display: grid; place-items: center;
             font-weight: 900; font-size: 1rem;
             box-shadow: 0 6px 18px rgba(37, 99, 235, 0.36); flex-shrink: 0;
         }
+        .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .brand-title {
             font-size: 1.25rem; font-weight: 900; letter-spacing: 0.04em;
             background: linear-gradient(90deg, var(--text) 0%, #38bdf8 35%, #f59e0b 70%, var(--text) 100%);
@@ -268,7 +269,7 @@
            ========================================== */
         .dashboard-container {
             max-width: 1320px; margin: 16px auto 76px; padding: 0 14px;
-            display: grid; grid-template-columns: 455px 1fr; gap: 18px; align-items: start;
+            display: grid; grid-template-columns: 465px 1fr; gap: 18px; align-items: start;
             animation: fadeUp 0.28s ease;
         }
         .dashboard-container.equal-cols { grid-template-columns: 1fr 1fr; }
@@ -299,7 +300,8 @@
         }
         .field-hint { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
         .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        @media (max-width: 500px) { .field-grid { grid-template-columns: 1fr; } }
+        .field-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        @media (max-width: 540px) { .field-grid, .field-grid-3 { grid-template-columns: 1fr; } }
 
         input[type="text"], input[type="password"], input[type="url"], input[type="number"], input[type="datetime-local"], select, textarea {
             width: 100%; padding: 10px 12px; border: none; border-radius: 12px;
@@ -356,7 +358,7 @@
 
         .list-toolbar { display: flex; gap: 9px; margin-bottom: 11px; flex-wrap: wrap; align-items: center; }
         .list-toolbar input[type="text"] { flex: 1; min-width: 170px; }
-        .list-toolbar select { width: auto; min-width: 150px; }
+        .list-toolbar select { width: auto; min-width: 145px; }
 
         .bulk-controls-row {
             display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -379,6 +381,7 @@
 
         .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; font-size: 0.71rem; font-weight: 700; }
         .tag { padding: 3px 9px; border-radius: 999px; background: var(--glass-soft); color: var(--text-soft); }
+        .tag-uni { background: var(--gold-soft); color: var(--gold-text); font-family: 'JetBrains Mono', monospace; }
         .tag-sub { background: var(--primary-soft); color: var(--primary); }
         .tag-chap { background: var(--cyan-soft); color: var(--cyan); }
         .tag-sureshot { background: var(--rose-soft); color: var(--rose); }
@@ -404,6 +407,7 @@
             transition: all 0.24s ease; z-index: 98;
         }
         .toast.show { opacity: 1; transform: translateY(0); }
+
         /* ==========================================
            COMPLETE TYPOGRAPHY PAIRING (ADMIN STUDIO)
            ========================================== */
@@ -414,9 +418,7 @@
             --font-body: 'Plus Jakarta Sans', 'Anek Bangla', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        body {
-            font-family: var(--font-body);
-        }
+        body { font-family: var(--font-body); }
 
         .brand-logo {
             font-family: var(--font-brand);
@@ -469,13 +471,13 @@
 
         <div class="login-card">
             <div class="login-brand">
-                <div class="brand-logo">CX</div>
+                <div class="brand-logo"><img src="px.jpeg" alt="PorashonaX Logo" /></div>
                 <div>
                     <span class="brand-title">PorashonaX</span>
                     <span class="brand-sub">Not Official, Just Essential • Admin Studio</span>
                 </div>
             </div>
-            <p>Sign in to manage Q&amp;As, direct PDF suggestion packs, MCQs, visual cheat-sheets, student inbox, and co-admins.</p>
+            <p>Sign in to manage CU, VU &amp; NSOU Q&amp;As, Suggestion &amp; Assignment PDFs, MCQs, cheat-sheets, student inbox, and co-admins.</p>
             <div id="loginError" class="error-msg hidden"></div>
             <form id="loginForm">
                 <div class="field">
@@ -501,10 +503,10 @@
         <div class="navbar-shell">
             <header class="navbar">
                 <div class="header-brand">
-                    <div class="brand-logo">CX</div>
+                    <div class="brand-logo"><img src="px.jpeg" alt="PorashonaX Logo" /></div>
                     <div>
                         <span class="brand-title">PorashonaX</span>
-                        <span class="brand-sub">Not Official, Just Essential</span>
+                        <span class="brand-sub">CU • VU • NSOU • Admin Studio</span>
                     </div>
                     <span id="adminBadge" class="admin-pill"></span>
                 </div>
@@ -574,7 +576,7 @@
         </div>
 
         <!-- ==========================================
-             TAB 1: Q&A MANAGER + BULK ACTIONS + VIDEO URL
+             TAB 1: Q&A MANAGER + MULTI-UNI + BULK ACTIONS
              ========================================== -->
         <main id="qaTab" class="dashboard-container">
             <section class="panel">
@@ -582,7 +584,15 @@
                 <form id="qaForm">
                     <input type="hidden" id="editId" />
 
-                    <div class="field-grid">
+                    <div class="field-grid-3">
+                        <div class="field">
+                            <label for="university">University *</label>
+                            <select id="university" required>
+                                <option value="CU">Calcutta Univ. (CU)</option>
+                                <option value="VU">Vidyasagar Univ. (VU)</option>
+                                <option value="NSOU">NSOU</option>
+                            </select>
+                        </div>
                         <div class="field">
                             <label for="stream">Stream *</label>
                             <select id="stream" required>
@@ -593,20 +603,35 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label for="subject">Department / Subject *</label>
-                            <input type="text" id="subject" list="subjectSuggestions" required placeholder="e.g., History / Physics" />
-                            <datalist id="subjectSuggestions"></datalist>
+                            <label for="studyMode">Study Mode *</label>
+                            <select id="studyMode" required>
+                                <option value="Exam">Exam / TEE</option>
+                                <option value="Assignment">Assignment (NSOU)</option>
+                                <option value="PCP">PCP Notes</option>
+                            </select>
                         </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="subject">Department / Subject *</label>
+                        <input type="text" id="subject" list="subjectSuggestions" required placeholder="e.g., History / Physics / ENVS" />
+                        <datalist id="subjectSuggestions"></datalist>
                     </div>
 
                     <div class="field-grid">
                         <div class="field">
-                            <label for="semester">Semester *</label>
+                            <label for="semester">Semester / Year *</label>
                             <select id="semester" required>
                                 <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                                 <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                                 <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
                                 <option value="Sem 7">Sem 7</option><option value="Sem 8">Sem 8</option>
+                                <option value="Part 1">Part 1 (NSOU)</option>
+                                <option value="Part 2">Part 2 (NSOU)</option>
+                                <option value="Part 3">Part 3 (NSOU)</option>
+                                <option value="1st Year">1st Year</option>
+                                <option value="2nd Year">2nd Year</option>
+                                <option value="3rd Year">3rd Year</option>
                             </select>
                         </div>
                         <div class="field">
@@ -618,9 +643,11 @@
                                 <option value="AEC">AEC</option>
                                 <option value="SEC">SEC</option>
                                 <option value="CVAC">CVAC</option>
+                                <option value="VAC">VAC (VU)</option>
                                 <option value="Honours (CC/DSE)">Honours (CC/DSE)</option>
                                 <option value="General (GE)">General (GE)</option>
                                 <option value="AECC">AECC</option>
+                                <option value="NSOU Core / BDP">NSOU Core / BDP</option>
                             </select>
                         </div>
                     </div>
@@ -636,7 +663,7 @@
                         </div>
                         <div class="field">
                             <label for="paperCode">Paper Code (Optional)</label>
-                            <input type="text" id="paperCode" placeholder="e.g., DSCC-1 / CC-3" />
+                            <input type="text" id="paperCode" placeholder="e.g., DSCC-1 / CC-3 / EBG-1" />
                         </div>
                     </div>
 
@@ -674,6 +701,7 @@
                     <div class="field">
                         <label for="answer">Answer *</label>
                         <textarea id="answer" required style="min-height: 120px;" placeholder="উত্তর লিখুন..."></textarea>
+                        <div id="answerWordHint" class="field-hint" style="color:var(--cyan); font-family:'JetBrains Mono',monospace;">0 Words • 2-Mark Fit</div>
                     </div>
 
                     <div class="field">
@@ -704,7 +732,7 @@
             </section>
 
             <section class="panel">
-                <h2 class="panel-title">All-Department Q&amp;A Bank</h2>
+                <h2 class="panel-title">All-University Q&amp;A Bank (CU • VU • NSOU)</h2>
                 <div class="stats-mini">
                     <div class="stat-box"><small>Total</small><strong id="admTotal" style="color:var(--cyan);">0</strong></div>
                     <div class="stat-box"><small>Important ★</small><strong id="admImp" style="color:var(--gold-text);">0</strong></div>
@@ -713,11 +741,19 @@
                 </div>
 
                 <div class="list-toolbar">
-                    <input type="text" id="adminSearch" placeholder="Search stream, subject, question..." />
+                    <input type="text" id="adminSearch" placeholder="Search university, stream, subject, question..." />
+                    <select id="adminUniFilter">
+                        <option value="">All Universities</option>
+                        <option value="CU">CU</option>
+                        <option value="VU">VU</option>
+                        <option value="NSOU">NSOU</option>
+                    </select>
                     <select id="adminFilter">
                         <option value="all">All Questions</option>
                         <option value="important">★ Important Only</option>
                         <option value="sure_shot">Sure-Shot Only</option>
+                        <option value="assignment">NSOU Assignments</option>
+                        <option value="pcp">PCP Notes</option>
                         <option value="draft">Drafts Only</option>
                     </select>
                 </div>
@@ -746,20 +782,28 @@
         </main>
 
         <!-- ==========================================
-             TAB 2: SUGGESTION PDFS + DIRECT STORAGE + UNLOCK CODE
+             TAB 2: SUGGESTION & ASSIGNMENT PDFS + DIRECT STORAGE
              ========================================== -->
         <main id="suggTab" class="dashboard-container hidden">
             <section class="panel">
-                <h2 class="panel-title" id="suggFormHeading">Add Suggestion PDF</h2>
+                <h2 class="panel-title" id="suggFormHeading">Add Suggestion / Assignment PDF</h2>
                 <form id="suggForm">
                     <input type="hidden" id="suggEditId" />
 
                     <div class="field">
-                        <label for="suggTitle">Suggestion Pack Title *</label>
+                        <label for="suggTitle">Pack Title *</label>
                         <input type="text" id="suggTitle" required placeholder="e.g., Sem 1 History DSCC-1 Final Suggestion 2026" />
                     </div>
 
-                    <div class="field-grid">
+                    <div class="field-grid-3">
+                        <div class="field">
+                            <label for="suggUni">University *</label>
+                            <select id="suggUni" required>
+                                <option value="CU">Calcutta Univ. (CU)</option>
+                                <option value="VU">Vidyasagar Univ. (VU)</option>
+                                <option value="NSOU">NSOU</option>
+                            </select>
+                        </div>
                         <div class="field">
                             <label for="suggStream">Stream *</label>
                             <select id="suggStream" required>
@@ -770,19 +814,34 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label for="suggSubject">Subject *</label>
-                            <input type="text" id="suggSubject" list="subjectSuggestions" required placeholder="e.g., History / ENVS" />
+                            <label for="suggStudyMode">Study Mode *</label>
+                            <select id="suggStudyMode" required>
+                                <option value="Exam">Exam / TEE</option>
+                                <option value="Assignment">Assignment (NSOU)</option>
+                                <option value="PCP">PCP Notes</option>
+                            </select>
                         </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="suggSubject">Subject *</label>
+                        <input type="text" id="suggSubject" list="subjectSuggestions" required placeholder="e.g., History / ENVS / BDP Bengali" />
                     </div>
 
                     <div class="field-grid">
                         <div class="field">
-                            <label for="suggSemester">Semester *</label>
+                            <label for="suggSemester">Semester / Year *</label>
                             <select id="suggSemester" required>
                                 <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                                 <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                                 <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
                                 <option value="Sem 7">Sem 7</option><option value="Sem 8">Sem 8</option>
+                                <option value="Part 1">Part 1 (NSOU)</option>
+                                <option value="Part 2">Part 2 (NSOU)</option>
+                                <option value="Part 3">Part 3 (NSOU)</option>
+                                <option value="1st Year">1st Year</option>
+                                <option value="2nd Year">2nd Year</option>
+                                <option value="3rd Year">3rd Year</option>
                             </select>
                         </div>
                         <div class="field">
@@ -794,9 +853,11 @@
                                 <option value="AEC">AEC</option>
                                 <option value="SEC">SEC</option>
                                 <option value="CVAC">CVAC</option>
+                                <option value="VAC">VAC (VU)</option>
                                 <option value="Honours (CC/DSE)">Honours (CC/DSE)</option>
                                 <option value="General (GE)">General (GE)</option>
                                 <option value="AECC">AECC</option>
+                                <option value="NSOU Core / BDP">NSOU Core / BDP</option>
                             </select>
                         </div>
                     </div>
@@ -807,6 +868,8 @@
                             <select id="suggCategory" required>
                                 <option value="Last-Minute Suggestion">Last-Minute Suggestion</option>
                                 <option value="Complete Notes">Complete Notes</option>
+                                <option value="Assignment Solution">Assignment Solution (NSOU)</option>
+                                <option value="PCP Study Note">PCP Study Note</option>
                                 <option value="PYQ Paper">Previous Year Paper (PYQ)</option>
                                 <option value="Syllabus & Pattern">Syllabus &amp; Pattern</option>
                             </select>
@@ -828,12 +891,12 @@
                         </div>
                         <div class="field">
                             <label for="suggUnlockCode">Channel Unlock Code (Optional)</label>
-                            <input type="text" id="suggUnlockCode" placeholder="Leave blank for free or e.g. CU26" style="text-transform:uppercase; font-family:'JetBrains Mono',monospace;" />
+                            <input type="text" id="suggUnlockCode" placeholder="Leave blank for free or e.g. PX26" style="text-transform:uppercase; font-family:'JetBrains Mono',monospace;" />
                         </div>
                     </div>
 
                     <div class="field">
-                        <label for="suggPdfFileInput">Upload PDF Directly (Max 15 MB)</label>
+                        <label for="suggPdfFileInput">Upload PDF Directly (Max 4.2 MB — Use Drive URL for Larger)</label>
                         <div class="file-box">
                             <input type="file" id="suggPdfFileInput" accept="application/pdf,.pdf" />
                         </div>
@@ -847,7 +910,7 @@
 
                     <div class="field">
                         <label for="suggDesc">Short Description (Optional)</label>
-                        <textarea id="suggDesc" style="min-height: 70px;" placeholder="Covers 10-mark, 5-mark & short questions..."></textarea>
+                        <textarea id="suggDesc" style="min-height: 70px;" placeholder="Covers 10-mark, 5-mark & short questions or assignment units..."></textarea>
                     </div>
 
                     <div class="check-row">
@@ -863,7 +926,7 @@
             </section>
 
             <section class="panel">
-                <h2 class="panel-title">Uploaded Suggestion Packs</h2>
+                <h2 class="panel-title">Uploaded Suggestion &amp; Assignment Packs</h2>
                 <div class="stats-mini">
                     <div class="stat-box"><small>Total Packs</small><strong id="admSuggTotal" style="color:var(--cyan);">0</strong></div>
                     <div class="stat-box"><small>Featured ★</small><strong id="admSuggFeat" style="color:var(--gold-text);">0</strong></div>
@@ -872,6 +935,12 @@
                 </div>
                 <div class="list-toolbar">
                     <input type="text" id="suggAdminSearch" placeholder="Search suggestions..." />
+                    <select id="suggAdminUniFilter">
+                        <option value="">All Universities</option>
+                        <option value="CU">CU</option>
+                        <option value="VU">VU</option>
+                        <option value="NSOU">NSOU</option>
+                    </select>
                 </div>
                 <div id="adminSuggList" class="admin-qa-list"></div>
             </section>
@@ -882,11 +951,19 @@
              ========================================== -->
         <main id="mcqTab" class="dashboard-container hidden">
             <section class="panel">
-                <h2 class="panel-title">Add / Edit MCQ (CVAC, AEC &amp; Subjects)</h2>
+                <h2 class="panel-title">Add / Edit MCQ (CU • VU • NSOU)</h2>
                 <form id="mcqForm">
                     <input type="hidden" id="mcqEditId" />
 
                     <div class="field-grid">
+                        <div class="field">
+                            <label for="mcqAdmUni">University *</label>
+                            <select id="mcqAdmUni" required>
+                                <option value="CU">Calcutta Univ. (CU)</option>
+                                <option value="VU">Vidyasagar Univ. (VU)</option>
+                                <option value="NSOU">NSOU</option>
+                            </select>
+                        </div>
                         <div class="field">
                             <label for="mcqAdmStream">Stream *</label>
                             <select id="mcqAdmStream" required>
@@ -896,30 +973,38 @@
                                 <option value="B.Com.">B.Com.</option>
                             </select>
                         </div>
-                        <div class="field">
-                            <label for="mcqAdmSubject">Subject *</label>
-                            <input type="text" id="mcqAdmSubject" list="subjectSuggestions" required placeholder="e.g., ENVS (CVAC)" />
-                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="mcqAdmSubject">Subject *</label>
+                        <input type="text" id="mcqAdmSubject" list="subjectSuggestions" required placeholder="e.g., ENVS (CVAC)" />
                     </div>
 
                     <div class="field-grid">
                         <div class="field">
-                            <label for="mcqAdmSemester">Semester *</label>
+                            <label for="mcqAdmSemester">Semester / Year *</label>
                             <select id="mcqAdmSemester" required>
                                 <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                                 <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                                 <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                                <option value="Sem 7">Sem 7</option><option value="Sem 8">Sem 8</option>
+                                <option value="Part 1">Part 1 (NSOU)</option>
+                                <option value="Part 2">Part 2 (NSOU)</option>
+                                <option value="Part 3">Part 3 (NSOU)</option>
                             </select>
                         </div>
                         <div class="field">
                             <label for="mcqAdmPaperType">Paper Type *</label>
                             <select id="mcqAdmPaperType" required>
                                 <option value="CVAC">CVAC</option>
+                                <option value="VAC">VAC (VU)</option>
                                 <option value="AEC">AEC</option>
+                                <option value="SEC">SEC</option>
                                 <option value="IDC">IDC</option>
                                 <option value="Major (DSCC)">Major (DSCC)</option>
                                 <option value="Minor (MN)">Minor (MN)</option>
                                 <option value="Honours (CC/DSE)">Honours (CC/DSE)</option>
+                                <option value="NSOU Core / BDP">NSOU Core / BDP</option>
                             </select>
                         </div>
                     </div>
@@ -980,6 +1065,12 @@
                 <h2 class="panel-title">MCQ Question Bank</h2>
                 <div class="list-toolbar">
                     <input type="text" id="mcqAdminSearch" placeholder="Search MCQs by subject or question..." />
+                    <select id="mcqAdminUniFilter">
+                        <option value="">All Universities</option>
+                        <option value="CU">CU</option>
+                        <option value="VU">VU</option>
+                        <option value="NSOU">NSOU</option>
+                    </select>
                 </div>
                 <div id="adminMcqList" class="admin-qa-list"></div>
             </section>
@@ -1000,34 +1091,46 @@
                         </div>
                         <div class="field-grid">
                             <div class="field">
+                                <label for="cheatUni">University</label>
+                                <select id="cheatUni">
+                                    <option value="CU">Calcutta Univ. (CU)</option>
+                                    <option value="VU">Vidyasagar Univ. (VU)</option>
+                                    <option value="NSOU">NSOU</option>
+                                </select>
+                            </div>
+                            <div class="field">
                                 <label for="cheatStream">Stream</label>
                                 <select id="cheatStream">
                                     <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
                                     <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                                 </select>
                             </div>
+                        </div>
+                        <div class="field-grid">
                             <div class="field">
                                 <label for="cheatSubject">Subject *</label>
                                 <input type="text" id="cheatSubject" list="subjectSuggestions" required />
                             </div>
-                        </div>
-                        <div class="field-grid">
                             <div class="field">
-                                <label for="cheatSemester">Semester</label>
+                                <label for="cheatSemester">Semester / Year</label>
                                 <select id="cheatSemester">
                                     <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                                     <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                                     <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                                    <option value="Sem 7">Sem 7</option><option value="Sem 8">Sem 8</option>
+                                    <option value="Part 1">Part 1 (NSOU)</option>
+                                    <option value="Part 2">Part 2 (NSOU)</option>
+                                    <option value="Part 3">Part 3 (NSOU)</option>
                                 </select>
                             </div>
-                            <div class="field">
-                                <label for="cheatPaperType">Paper Type</label>
-                                <input type="text" id="cheatPaperType" value="Major (DSCC)" />
-                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="cheatPaperType">Paper Type</label>
+                            <input type="text" id="cheatPaperType" value="Major (DSCC)" />
                         </div>
                         <input type="hidden" id="cheatMedium" value="Bengali" />
                         <div class="field">
-                            <label for="cheatImgFileInput">Upload Image (PNG / JPG / WEBP, Max 5 MB)</label>
+                            <label for="cheatImgFileInput">Upload Image (PNG / JPG / WEBP, Max 4.2 MB)</label>
                             <div class="file-box">
                                 <input type="file" id="cheatImgFileInput" accept="image/png,image/jpeg,image/webp" />
                             </div>
@@ -1075,40 +1178,52 @@
                     <form id="syllabusForm">
                         <div class="field-grid">
                             <div class="field">
+                                <label for="sylAdmUni">University</label>
+                                <select id="sylAdmUni">
+                                    <option value="CU">Calcutta Univ. (CU)</option>
+                                    <option value="VU">Vidyasagar Univ. (VU)</option>
+                                    <option value="NSOU">NSOU</option>
+                                </select>
+                            </div>
+                            <div class="field">
                                 <label for="sylAdmStream">Stream</label>
                                 <select id="sylAdmStream">
                                     <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
                                     <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                                 </select>
                             </div>
+                        </div>
+                        <div class="field-grid">
                             <div class="field">
                                 <label for="sylAdmSubject">Subject *</label>
                                 <input type="text" id="sylAdmSubject" list="subjectSuggestions" required />
                             </div>
-                        </div>
-                        <div class="field-grid">
                             <div class="field">
-                                <label for="sylAdmSemester">Semester</label>
+                                <label for="sylAdmSemester">Semester / Year</label>
                                 <select id="sylAdmSemester">
                                     <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                                     <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                                     <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                                    <option value="Sem 7">Sem 7</option><option value="Sem 8">Sem 8</option>
+                                    <option value="Part 1">Part 1 (NSOU)</option>
+                                    <option value="Part 2">Part 2 (NSOU)</option>
+                                    <option value="Part 3">Part 3 (NSOU)</option>
                                 </select>
-                            </div>
-                            <div class="field">
-                                <label for="sylAdmPaperType">Paper Type</label>
-                                <input type="text" id="sylAdmPaperType" value="Major (DSCC)" />
                             </div>
                         </div>
                         <div class="field-grid">
                             <div class="field">
+                                <label for="sylAdmPaperType">Paper Type</label>
+                                <input type="text" id="sylAdmPaperType" value="Major (DSCC)" />
+                            </div>
+                            <div class="field">
                                 <label for="sylAdmNum">Unit Number *</label>
                                 <input type="number" id="sylAdmNum" value="1" min="1" max="20" required />
                             </div>
-                            <div class="field">
-                                <label for="sylAdmTitle">Unit Title *</label>
-                                <input type="text" id="sylAdmTitle" required placeholder="e.g., Indus Valley Civilization" />
-                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="sylAdmTitle">Unit Title *</label>
+                            <input type="text" id="sylAdmTitle" required placeholder="e.g., Indus Valley Civilization" />
                         </div>
                         <div class="field">
                             <label for="sylAdmTopics">Syllabus Topics *</label>
@@ -1121,11 +1236,11 @@
 
                 <!-- Exam Writing Strategy Wall -->
                 <section class="panel">
-                    <h2 class="panel-title">Exam Writing Guides</h2>
+                    <h2 class="panel-title">Exam &amp; Assignment Writing Guides</h2>
                     <form id="guideForm">
                         <div class="field-grid">
-                            <div class="field"><label for="guideTitleInput">Guide Title *</label><input type="text" id="guideTitleInput" required placeholder="e.g., 10-Mark Answer Format" /></div>
-                            <div class="field"><label for="guideBadgeInput">Badge Tag</label><input type="text" id="guideBadgeInput" value="Strategy" placeholder="e.g., 10 Marks" /></div>
+                            <div class="field"><label for="guideTitleInput">Guide Title *</label><input type="text" id="guideTitleInput" required placeholder="e.g., 10-Mark Answer / NSOU Assignment Format" /></div>
+                            <div class="field"><label for="guideBadgeInput">Badge Tag</label><input type="text" id="guideBadgeInput" value="Strategy" placeholder="e.g., CU / VU / NSOU" /></div>
                         </div>
                         <div class="field">
                             <label for="guideContentInput">Strategy Content *</label>
@@ -1145,12 +1260,20 @@
             <section class="panel">
                 <div class="panel-title">
                     <span>Student Suggestion Requests &amp; Error Reports</span>
-                    <select id="adminReqFilter" style="width:auto; min-width:165px;">
-                        <option value="all">All Requests</option>
-                        <option value="pending">Pending Only</option>
-                        <option value="resolved">Resolved</option>
-                        <option value="dismissed">Dismissed</option>
-                    </select>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <select id="adminReqUniFilter" style="width:auto; min-width:140px;">
+                            <option value="">All Universities</option>
+                            <option value="CU">CU</option>
+                            <option value="VU">VU</option>
+                            <option value="NSOU">NSOU</option>
+                        </select>
+                        <select id="adminReqFilter" style="width:auto; min-width:155px;">
+                            <option value="all">All Requests</option>
+                            <option value="pending">Pending Only</option>
+                            <option value="resolved">Resolved</option>
+                            <option value="dismissed">Dismissed</option>
+                        </select>
+                    </div>
                 </div>
                 <div id="adminReqList" class="admin-qa-list"></div>
             </section>
@@ -1172,7 +1295,7 @@
                         <div class="field-grid">
                             <div class="field">
                                 <label for="upiIdInput">UPI ID (Optional)</label>
-                                <input type="text" id="upiIdInput" placeholder="e.g., cuxspecial@upi" />
+                                <input type="text" id="upiIdInput" placeholder="e.g., porashonax@upi" />
                             </div>
                             <div class="field">
                                 <label for="upiQrInput">UPI QR Image URL (Optional)</label>
@@ -1189,7 +1312,7 @@
                     <form id="noticeForm">
                         <div class="field">
                             <label for="noticeMsg">Announcement Message *</label>
-                            <textarea id="noticeMsg" required style="min-height: 68px;" placeholder="e.g., Sem 3 B.A. & B.Com. 2026 Suggestions Live Now!"></textarea>
+                            <textarea id="noticeMsg" required style="min-height: 68px;" placeholder="e.g., CU, VU & NSOU 2026 Suggestions & Assignment Notes Live Now!"></textarea>
                         </div>
                         <div class="field">
                             <label for="noticeLink">Optional Link URL</label>
@@ -1205,22 +1328,32 @@
 
                 <!-- Live Exam Countdown -->
                 <section class="panel">
-                    <h2 class="panel-title">Live CU Exam Countdown</h2>
+                    <h2 class="panel-title">Live Exam Countdown (CU / VU / NSOU)</h2>
                     <form id="countdownForm">
                         <div class="field">
                             <label for="cdTitle">Countdown Title *</label>
-                            <input type="text" id="cdTitle" required placeholder="e.g., CCF Sem 1 & 3 Final Exams" />
+                            <input type="text" id="cdTitle" required placeholder="e.g., CU CCF Sem 1 / NSOU TEE 2026" />
                         </div>
-                        <div class="field-grid">
+                        <div class="field-grid-3">
+                            <div class="field">
+                                <label for="cdUni">University</label>
+                                <select id="cdUni">
+                                    <option value="All Universities">All Univ.</option>
+                                    <option value="CU">CU</option>
+                                    <option value="VU">VU</option>
+                                    <option value="NSOU">NSOU</option>
+                                </select>
+                            </div>
                             <div class="field">
                                 <label for="cdStream">Stream</label>
                                 <select id="cdStream">
                                     <option value="All Streams">All Streams</option>
-                                    <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option><option value="B.Com.">B.Com.</option>
+                                    <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
+                                    <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                                 </select>
                             </div>
                             <div class="field">
-                                <label for="cdSemester">Semester</label>
+                                <label for="cdSemester">Semester / Part</label>
                                 <input type="text" id="cdSemester" value="All Semesters" />
                             </div>
                         </div>
@@ -1241,24 +1374,36 @@
                     <form id="patternForm">
                         <div class="field-grid">
                             <div class="field">
+                                <label for="patUni">University</label>
+                                <select id="patUni">
+                                    <option value="CU">Calcutta Univ. (CU)</option>
+                                    <option value="VU">Vidyasagar Univ. (VU)</option>
+                                    <option value="NSOU">NSOU</option>
+                                </select>
+                            </div>
+                            <div class="field">
                                 <label for="patStream">Stream</label>
                                 <select id="patStream">
                                     <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
                                     <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                                 </select>
                             </div>
-                            <div class="field">
-                                <label for="patSubject">Subject *</label>
-                                <input type="text" id="patSubject" list="subjectSuggestions" required />
-                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="patSubject">Subject *</label>
+                            <input type="text" id="patSubject" list="subjectSuggestions" required />
                         </div>
                         <div class="field-grid">
                             <div class="field">
-                                <label for="patSemester">Semester</label>
+                                <label for="patSemester">Semester / Year</label>
                                 <select id="patSemester">
                                     <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                                     <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                                     <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                                    <option value="Sem 7">Sem 7</option><option value="Sem 8">Sem 8</option>
+                                    <option value="Part 1">Part 1 (NSOU)</option>
+                                    <option value="Part 2">Part 2 (NSOU)</option>
+                                    <option value="Part 3">Part 3 (NSOU)</option>
                                 </select>
                             </div>
                             <div class="field">
@@ -1267,6 +1412,10 @@
                                     <option value="Major (DSCC)">Major (DSCC)</option><option value="Minor (MN)">Minor (MN)</option>
                                     <option value="IDC">IDC</option><option value="AEC">AEC</option>
                                     <option value="SEC">SEC</option><option value="CVAC">CVAC</option>
+                                    <option value="VAC">VAC (VU)</option>
+                                    <option value="Honours (CC/DSE)">Honours (CC/DSE)</option>
+                                    <option value="General (GE)">General (GE)</option>
+                                    <option value="NSOU Core / BDP">NSOU Core / BDP</option>
                                 </select>
                             </div>
                         </div>
@@ -1287,7 +1436,15 @@
                 <section class="panel">
                     <h2 class="panel-title">Departments (<span id="deptCountBadge">0</span>)</h2>
                     <form id="deptForm" style="margin-bottom: 12px;">
-                        <div class="field-grid">
+                        <div class="field-grid-3">
+                            <div class="field">
+                                <label for="deptUni">University *</label>
+                                <select id="deptUni" required>
+                                    <option value="CU">CU</option>
+                                    <option value="VU">VU</option>
+                                    <option value="NSOU">NSOU</option>
+                                </select>
+                            </div>
                             <div class="field">
                                 <label for="deptStream">Stream *</label>
                                 <select id="deptStream" required>
@@ -1309,13 +1466,22 @@
                     <div id="adminDeptList" class="admin-qa-list" style="max-height: 220px;"></div>
                 </section>
 
-                <!-- Official CU Quick Links -->
+                <!-- Official University Quick Links -->
                 <section class="panel">
-                    <h2 class="panel-title">Official CU Quick-Links</h2>
+                    <h2 class="panel-title">Official University Quick-Links</h2>
                     <form id="quickLinkForm" style="margin-bottom: 12px;">
                         <div class="field-grid">
-                            <div class="field"><label for="qlTitleInput">Link Title *</label><input type="text" id="qlTitleInput" required placeholder="e.g., CU Admit Portal" /></div>
-                            <div class="field"><label for="qlCatInput">Category</label><input type="text" id="qlCatInput" value="CU Official" /></div>
+                            <div class="field"><label for="qlTitleInput">Link Title *</label><input type="text" id="qlTitleInput" required placeholder="e.g., CU / VU / NSOU Admit Portal" /></div>
+                            <div class="field">
+                                <label for="qlCatInput">Category</label>
+                                <input type="text" id="qlCatInput" list="qlCatSuggestions" value="CU Official" />
+                                <datalist id="qlCatSuggestions">
+                                    <option value="CU Official"></option>
+                                    <option value="VU Official"></option>
+                                    <option value="NSOU Official"></option>
+                                    <option value="Exam & Result Portal"></option>
+                                </datalist>
+                            </div>
                         </div>
                         <div class="field-grid">
                             <div class="field"><label for="qlUrlInput">URL *</label><input type="url" id="qlUrlInput" required placeholder="https://..." /></div>
@@ -1349,6 +1515,11 @@
                         <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--gold-text);">Top 5 Downloaded Packs</h3>
                         <div id="analyticsTopPacks" class="admin-qa-list" style="max-height:280px;"></div>
                     </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--emerald);">Content Breakdown by University (CU • VU • NSOU)</h3>
+                    <div id="analyticsUniList" class="admin-qa-list" style="max-height:220px;"></div>
                 </div>
 
                 <div style="margin-top: 20px;">
@@ -1416,7 +1587,7 @@
 
     <div id="toast" class="toast"></div>
 
-    <!-- Dark / Light Mode Controller -->
+    <!-- Dark / Light Mode & Live Answer Word-Count Controller -->
     <script>
         (function () {
             function applyTheme(theme) {
@@ -1436,16 +1607,28 @@
                     });
                 }
             });
+
+            // Live Answer Word-Count & Marks-Fit Preview
+            const ansEl = document.getElementById('answer');
+            const modeEl = document.getElementById('studyMode');
+            const hintEl = document.getElementById('answerWordHint');
+            function updateWordHint() {
+                if (!ansEl || !hintEl) return;
+                const cleaned = ansEl.value.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, ' math ').trim();
+                const words = cleaned ? cleaned.split(/\s+/).filter(Boolean).length : 0;
+                const mode = modeEl ? modeEl.value : 'Exam';
+                let tier = words <= 90 ? '2-Mark Fit' : words <= 260 ? '5-Mark Fit' : '10-Mark / Long Fit';
+                if (mode === 'Assignment') {
+                    tier = words >= 350 ? 'Long Assignment (~500w)' : 'Short Assignment (~250w)';
+                }
+                hintEl.textContent = `${words} ${words === 1 ? 'Word' : 'Words'} • ${tier}`;
+            }
+            if (ansEl) ansEl.addEventListener('input', updateWordHint);
+            if (modeEl) modeEl.addEventListener('change', updateWordHint);
+            updateWordHint();
         })();
     </script>
 
-    <!-- Primary Supabase CDN + Automatic Backup -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-        if (!window.supabase) {
-            document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
-        }
-    </script>
     <script src="script.js"></script>
 </body>
 </html>
