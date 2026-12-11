@@ -6,11 +6,8 @@
     <title>PorashonaX — Not Official, Just Essential</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <!-- Example: Cinzel (swap 'Cinzel:wght@700;900' with Orbitron, Syne, Bebas+Neue, or Playfair+Display) -->
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <style>
         /* ==========================================
            BORDERLESS LIQUID GLASS + ARCHITECTURAL PATTERN TOKENS
@@ -20,7 +17,6 @@
             --bg-base: #020612;
             --bg-grad: radial-gradient(ellipse at 50% -10%, #0d2152 0%, #050b1d 48%, #02040a 100%);
 
-            /* Visible Crisp Geometric Lattice Pattern (Dark) */
             --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='rgba(125,211,252,0.13)' stroke-width='0.9'%3E%3Cpath d='M0 36h72M36 0v72'/%3E%3Cpath d='M36 0L72 36L36 72L0 36Z' stroke='rgba(96,165,250,0.11)'/%3E%3C/g%3E%3Ccircle cx='36' cy='36' r='1.7' fill='rgba(250,204,21,0.34)'/%3E%3Ccircle cx='0' cy='0' r='1.4' fill='rgba(34,211,238,0.28)'/%3E%3Ccircle cx='72' cy='0' r='1.4' fill='rgba(34,211,238,0.28)'/%3E%3Ccircle cx='0' cy='72' r='1.4' fill='rgba(34,211,238,0.28)'/%3E%3Ccircle cx='72' cy='72' r='1.4' fill='rgba(34,211,238,0.28)'/%3E%3C/svg%3E");
             --ring-color: rgba(56, 189, 248, 0.12);
             --ring-color-2: rgba(250, 204, 21, 0.1);
@@ -71,7 +67,6 @@
             --bg-base: #e9f0fb;
             --bg-grad: linear-gradient(145deg, #eef5ff 0%, #e4eefc 46%, #f3eeff 100%);
 
-            /* Visible Crisp Geometric Lattice Pattern (Light) */
             --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='rgba(29,78,216,0.11)' stroke-width='0.9'%3E%3Cpath d='M0 36h72M36 0v72'/%3E%3Cpath d='M36 0L72 36L36 72L0 36Z' stroke='rgba(2,132,199,0.09)'/%3E%3C/g%3E%3Ccircle cx='36' cy='36' r='1.7' fill='rgba(217,119,6,0.28)'/%3E%3Ccircle cx='0' cy='0' r='1.4' fill='rgba(29,78,216,0.22)'/%3E%3Ccircle cx='72' cy='0' r='1.4' fill='rgba(29,78,216,0.22)'/%3E%3Ccircle cx='0' cy='72' r='1.4' fill='rgba(29,78,216,0.22)'/%3E%3Ccircle cx='72' cy='72' r='1.4' fill='rgba(29,78,216,0.22)'/%3E%3C/svg%3E");
             --ring-color: rgba(29, 78, 216, 0.1);
             --ring-color-2: rgba(217, 119, 6, 0.11);
@@ -145,7 +140,7 @@
         ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #3b82f6, #06b6d4, #f59e0b); border-radius: 99px; }
 
         /* ==========================================
-           BEST-LEVEL MULTI-LAYER PATTERN + AURORA BACKGROUND
+           MULTI-LAYER PATTERN + AURORA BACKGROUND
            ========================================== */
         .bg-scene {
             position: fixed; inset: 0; z-index: -2;
@@ -154,7 +149,6 @@
             transition: background 0.35s ease;
         }
 
-        /* Layer 1: Floating Aurora Plumes */
         .orb {
             position: absolute; border-radius: 50%;
             filter: blur(82px);
@@ -166,15 +160,12 @@
         .orb-3 { width: 480px; height: 480px; bottom: -140px; left: 14%; background: var(--orb-3); animation-delay: -10s; animation-duration: 26s; }
         .orb-4 { width: 400px; height: 400px; bottom: 6%; right: 10%; background: var(--orb-4); animation-delay: -7s; animation-duration: 22s; }
 
-        /* Layer 2: Soft Diagonal Ambient Light Beams */
         .bg-beams {
             position: absolute; inset: -25%;
             background: var(--beam-grad);
             animation: beamShift 18s ease-in-out infinite alternate;
         }
 
-        /* Layer 3: Visible Crisp Geometric Lattice Pattern */
-        /* Layer 3: Flowing Luxury Waves Pattern */
         .bg-pattern {
             position: absolute; inset: 0;
             background-image: var(--bg-pattern);
@@ -188,7 +179,7 @@
             from { background-position: 0 0; }
             to { background-position: 120px 0; }
         }
-        /* Layer 4: Slow-Rotating Architectural Orbital Rings */
+
         .bg-rings {
             position: absolute;
             top: -180px; left: 50%;
@@ -278,13 +269,11 @@
             will-change: transform;
             animation: noticeScrollRTL 18s linear infinite;
         }
-        /* Switch to Left-to-Right by adding class="notice-track scroll-ltr" */
         .notice-track.scroll-ltr {
             padding-left: 0;
             padding-right: 100%;
             animation-name: noticeScrollLTR;
         }
-        /* Pause when hovering or touching so links are easy to click */
         .notice-bar:hover .notice-track,
         .notice-bar:active .notice-track {
             animation-play-state: paused;
@@ -310,10 +299,9 @@
             0%   { transform: translateX(-100%); }
             100% { transform: translateX(100vw); }
         }
+
         /* ==========================================
            FLOATING LIQUID-GLASS NAVBAR
-           Expanded on Laptop & Tablet (>= 768px)
-           Three-Dot Menu on Mobile (< 768px)
            ========================================== */
         .navbar-shell {
             position: sticky; top: 0; z-index: 50;
@@ -336,42 +324,40 @@
             background: none; border: none; cursor: pointer; text-align: left; font-family: inherit;
         }
         .brand-logo {
-    width: 42px;
-    height: 42px;
-    border-radius: 13px;
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-    background: var(--glass-soft);
-    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
-    flex-shrink: 0;
-}
-
-.brand-logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+            background: var(--glass-soft);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+            flex-shrink: 0;
+        }
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
         .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
         .brand-title {
-    font-family: 'Cinzel', serif; /* Change to 'Orbitron', 'Syne', 'Bebas Neue', or 'Playfair Display' */
-    font-size: 1.24rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    background: linear-gradient(90deg, var(--text) 0%, #38bdf8 35%, #f59e0b 70%, var(--text) 100%);
-    background-size: 220% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: textShine 6s linear infinite;
-}
+            font-family: 'Cinzel', serif;
+            font-size: 1.24rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            background: linear-gradient(90deg, var(--text) 0%, #38bdf8 35%, #f59e0b 70%, var(--text) 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: textShine 6s linear infinite;
+        }
         .brand-sub {
-            font-size: 0.30rem; font-weight: 800; letter-spacing: 0.12em;
+            font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em;
             text-transform: uppercase; color: var(--cyan);
         }
 
-        /* Desktop & Tablet Expanded Capsule */
         .nav-links-desktop {
             display: flex; align-items: center; gap: 4px;
             background: var(--glass-soft);
@@ -393,7 +379,6 @@
 
         .nav-actions-desktop { display: flex; align-items: center; gap: 7px; }
 
-        /* Pure Icon Buttons */
         .icon-btn {
             width: 38px; height: 38px; border-radius: 12px;
             border: none; background: var(--glass-soft); color: var(--text);
@@ -406,7 +391,6 @@
         .icon-btn.wa-icon:hover { filter: brightness(1.08); box-shadow: 0 8px 22px rgba(37, 211, 102, 0.48); }
         .icon-btn.primary-icon { background: var(--primary-grad); color: #ffffff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35); }
 
-        /* Mobile Three-Dot Menu (< 768px ONLY) */
         .mobile-nav-controls { display: none; align-items: center; gap: 7px; }
         .three-dot-btn {
             width: 40px; height: 40px; border-radius: 12px;
@@ -522,7 +506,6 @@
         .page-heading { font-size: 1.24rem; font-weight: 800; color: var(--text); }
         .page-sub { font-size: 0.81rem; color: var(--muted); display: block; }
 
-        /* Luminous Patterned Glass Hero */
         .hero-front {
             position: relative; overflow: hidden;
             background: var(--glass);
@@ -534,7 +517,6 @@
             text-align: center;
             box-shadow: var(--shadow-lg);
         }
-        /* Geometric Diamond-Hex Pattern + Aurora Glow */
         .hero-front::before {
             content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
             background-image:
@@ -555,7 +537,6 @@
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cpath d='M0 24 Q 30 6 60 24 T 120 24' fill='none' stroke='rgba(29,78,216,0.16)' stroke-width='1.2'/%3E%3Cpath d='M0 36 Q 30 18 60 36 T 120 36' fill='none' stroke='rgba(217,119,6,0.15)' stroke-width='1'/%3E%3C/svg%3E");
             background-size: 100% 100%, 100% 100%, 100% 100%, 120px 48px;
         }
-        /* Subtle Soft Shimmer Sweep Across Hero Pattern */
         .hero-front::after {
             content: ''; position: absolute; inset: -40%; pointer-events: none; z-index: 0;
             background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.06) 50%, transparent 60%);
@@ -586,7 +567,7 @@
         }
         .hero-front h1 span {
             font-family: 'Cinzel', serif;
-    letter-spacing: 0.04em;
+            letter-spacing: 0.04em;
             background: linear-gradient(90deg, #38bdf8 0%, #facc15 50%, #fb7185 100%);
             background-size: 200% auto;
             -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -603,7 +584,7 @@
         }
         .hero-front p {
             position: relative;
-            color: var(--text-soft); font-size: 0.96rem; max-width: 630px; margin: 0 auto 24px;
+            color: var(--text-soft); font-size: 0.96rem; max-width: 660px; margin: 0 auto 24px;
         }
         .hero-cta-row {
             position: relative;
@@ -774,9 +755,11 @@
             display: flex; flex-direction: column; gap: 10px;
         }
         .filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .filter-row-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
         .filter-row-search { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; }
+        @media (max-width: 960px) { .filter-row-5 { grid-template-columns: 1fr 1fr; } }
         @media (max-width: 860px) { .filter-row, .filter-row-search { grid-template-columns: 1fr 1fr; } }
-        @media (max-width: 520px) { .filter-row, .filter-row-search { grid-template-columns: 1fr; } }
+        @media (max-width: 520px) { .filter-row, .filter-row-5, .filter-row-search { grid-template-columns: 1fr; } }
 
         input, select, textarea {
             width: 100%; padding: 10px 13px; border-radius: 12px; border: none;
@@ -969,7 +952,6 @@
         }
         .loader { width: 36px; height: 36px; border: 3px solid var(--glass-soft); border-top-color: var(--cyan); border-radius: 50%; animation: spin 0.85s linear infinite; margin: 0 auto 12px; }
 
-        /* Floating Pure WhatsApp Icon with Soft Ripple */
         .wa-float {
             position: fixed; bottom: 20px; left: 20px; z-index: 55;
             width: 54px; height: 54px; border-radius: 50%;
@@ -985,12 +967,10 @@
         }
         .wa-float:hover { transform: translateY(-3px) scale(1.07); }
 
-        /* Footer */
         footer { text-align: center; padding: 28px 20px 84px; color: var(--muted); font-size: 0.85rem; }
         footer strong { color: var(--text); }
         .footer-actions { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 
-        /* Toast */
         .toast {
             position: fixed; bottom: 24px; right: 24px;
             background: rgba(7, 15, 36, 0.92); backdrop-filter: blur(18px); color: #ffffff;
@@ -1000,8 +980,9 @@
             transition: all 0.24s ease; z-index: 98;
         }
         .toast.show { opacity: 1; transform: translateY(0); }
+
         /* ==========================================
-           COMPLETE TYPOGRAPHY PAIRING (CU X SPECIAL)
+           COMPLETE TYPOGRAPHY PAIRING (PorashonaX)
            ========================================== */
         :root {
             --font-brand: 'Cinzel', serif;
@@ -1011,11 +992,8 @@
             --font-mono: 'JetBrains Mono', monospace;
         }
 
-        body {
-            font-family: var(--font-body);
-        }
+        body { font-family: var(--font-body); }
 
-        /* Website Name & Monogram */
         .brand-logo {
             font-family: var(--font-brand);
             font-weight: 900;
@@ -1038,7 +1016,6 @@
             letter-spacing: 0.08em;
         }
 
-        /* Tagline: "Not Official, Just Essential" */
         .brand-sub {
             font-family: var(--font-tagline);
             font-size: clamp(0.58rem, 1.8vw, 0.67rem);
@@ -1058,7 +1035,6 @@
             letter-spacing: 0.16em;
         }
 
-        /* Hero, Page & Card Headings */
         .hero-front h1,
         .page-heading,
         .section-heading h2,
@@ -1104,7 +1080,6 @@
         <div class="bg-rings"></div>
     </div>
 
-    <!-- Live Notice Bar -->
     <!-- Live Scrolling Notice Bar -->
     <div id="noticeBar" class="notice-bar hidden">
         <span class="notice-badge">LIVE</span>
@@ -1115,14 +1090,13 @@
 
     <!-- ==========================================================
          FLOATING LIQUID-GLASS NAVBAR
-         Expanded on Laptop/Tablet (>= 768px) • Three-Dot Menu on Mobile (< 768px)
          ========================================================== -->
     <div class="navbar-shell">
         <nav class="navbar">
             <button type="button" class="brand" data-nav="home">
                 <div class="brand-logo">
-    <img src="px.jpeg" alt="CU X SPECIAL Logo" />
-</div>
+                    <img src="px.jpeg" alt="PorashonaX Logo" />
+                </div>
                 <div class="brand-text">
                     <span class="brand-title">PorashonaX</span>
                     <span class="brand-sub">Not Official, Just Essential</span>
@@ -1178,7 +1152,7 @@
                 </a>
             </div>
 
-            <!-- Mobile Controls (< 768px ONLY: Theme Icon, WhatsApp Icon, Three-Dot Menu) -->
+            <!-- Mobile Controls (< 768px ONLY) -->
             <div class="mobile-nav-controls">
                 <button type="button" class="icon-btn" id="mobileThemeToggleBtn" aria-label="Toggle Theme">
                     <svg id="mobIconSun" class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -1236,18 +1210,18 @@
         <div class="print-banner">
             <h1>PorashonaX</h1>
             <div class="print-tag">Not Official, Just Essential</div>
-            <p id="printMeta">All Streams • All Subjects • Curated Exam Suggestion &amp; Q&amp;A Sheet</p>
+            <p id="printMeta">CU • VU • NSOU • Curated Exam Suggestion &amp; Q&amp;A Sheet</p>
         </div>
 
         <!-- ==========================================================
-             PAGE 1: CLEAN LANDING FRONT PAGE (NO Q&As SHOWN ON HOME)
+             PAGE 1: CLEAN LANDING FRONT PAGE
              ========================================================== -->
         <section id="page-home" class="page-view">
             <div class="hero-front">
-                <div class="hero-pill">B.A. • B.Sc. • B.Com. • CCF &amp; CBCS</div>
+                <div class="hero-pill">Calcutta University (CU) • Vidyasagar University (VU) • NSOU • CCF &amp; CBCS</div>
                 <h1>Crack Every Exam with <span>PorashonaX</span></h1>
                 <div class="hero-tagline">Not Official, Just Essential</div>
-                <p>Select a section or department below to open verified Bangla &amp; English Q&amp;As, downloadable Suggestion PDFs, MCQ practice drills, and CU SGPA tools.</p>
+                <p>Select your university or department below to open verified Bangla &amp; English Q&amp;As, NSOU Assignment &amp; PCP notes, downloadable Suggestion PDFs, MCQ drills, and SGPA tools.</p>
 
                 <div class="hero-cta-row">
                     <button class="btn btn-lg btn-primary" data-nav="qa">
@@ -1271,7 +1245,7 @@
                 </div>
             </div>
 
-            <!-- Live CU Exam Countdowns -->
+            <!-- Live Exam Countdowns -->
             <div id="countdownBar" class="countdown-bar hidden"></div>
 
             <!-- Explore Sections -->
@@ -1288,7 +1262,7 @@
                     </div>
                     <div>
                         <h3>Important Q&amp;A Vault</h3>
-                        <p>Active-recall answers in Bangla &amp; English with PYQ Repeat-Meter, Audio Read-Aloud, KaTeX math &amp; PDF export.</p>
+                        <p>Active-recall answers for CU, VU &amp; NSOU with word counts, PYQ Repeat-Meter, Audio Read-Aloud &amp; PDF export.</p>
                     </div>
                     <span class="hub-enter">Open Vault →</span>
                 </button>
@@ -1299,8 +1273,8 @@
                         <span class="hub-pill" id="hubCountSugg">0 PDFs</span>
                     </div>
                     <div>
-                        <h3>Suggestion Downloads</h3>
-                        <p>Subject-wise last-minute suggestion packs, complete notes, PYQs &amp; channel-exclusive unlock PDFs.</p>
+                        <h3>Suggestion &amp; Assignment PDFs</h3>
+                        <p>Subject-wise last-minute suggestions, NSOU Assignment &amp; PCP notes, PYQs &amp; channel-exclusive packs.</p>
                     </div>
                     <span class="hub-enter">Download PDFs →</span>
                 </button>
@@ -1312,7 +1286,7 @@
                     </div>
                     <div>
                         <h3>MCQ Practice Arena</h3>
-                        <p>Timed 4-option quizzes built for CVAC (ENVS, Constitutional Values), AEC &amp; Honours papers.</p>
+                        <p>Timed 4-option quizzes built for CVAC (ENVS, Constitutional Values), AEC &amp; Core papers.</p>
                     </div>
                     <span class="hub-enter">Start Quiz →</span>
                 </button>
@@ -1335,7 +1309,7 @@
                         <span class="hub-pill">3 Tools</span>
                     </div>
                     <div>
-                        <h3>CU Student Utilities</h3>
+                        <h3>Student Utilities</h3>
                         <p>CCF/CBCS SGPA &amp; CGPA Calculator, Personal Exam Routine Builder, and Unit Syllabus Tracker.</p>
                     </div>
                     <span class="hub-enter">Open Tools →</span>
@@ -1348,20 +1322,23 @@
                     </div>
                     <div>
                         <h3>Writing Guides &amp; Links</h3>
-                        <p>2/5/10-mark CU answer blueprints plus direct official links to exam forms, notices &amp; results.</p>
+                        <p>2/5/10-mark answer blueprints plus direct official links to CU, VU &amp; NSOU notices and results.</p>
                     </div>
                     <span class="hub-enter">Read Guides →</span>
                 </button>
             </div>
 
-            <!-- Browse by Department -->
+            <!-- Browse by University / Department -->
             <div class="elevated-panel" style="margin-bottom: 20px;">
                 <div class="section-heading" style="margin-top:0;">
-                    <h2>Browse by Department</h2>
-                    <span>Select a subject to open its Q&amp;As</span>
+                    <h2>Browse by University &amp; Department</h2>
+                    <span>Select a university or subject to open Q&amp;As</span>
                 </div>
                 <div class="stream-pills" id="homeStreamPills">
-                    <button class="stream-pill active" data-stream="">All Streams</button>
+                    <button class="stream-pill active" data-stream="">All</button>
+                    <button class="stream-pill" data-stream="CU Specialized">CU Specialized</button>
+                    <button class="stream-pill" data-stream="VU">VU</button>
+                    <button class="stream-pill" data-stream="NSOU">NSOU</button>
                     <button class="stream-pill" data-stream="B.A.">B.A.</button>
                     <button class="stream-pill" data-stream="B.Sc.">B.Sc.</button>
                     <button class="stream-pill" data-stream="B.Com.">B.Com.</button>
@@ -1395,11 +1372,11 @@
                 </div>
             </div>
 
-            <!-- Official CU Quick Links -->
+            <!-- Official University Quick Links -->
             <div class="elevated-panel">
                 <div class="section-heading" style="margin-top:0;">
-                    <h2>Official CU Quick-Links</h2>
-                    <span>University portals</span>
+                    <h2>Official University Quick-Links</h2>
+                    <span>CU • VU • NSOU portals</span>
                 </div>
                 <div id="homeQuickLinks" class="quick-links-grid"></div>
             </div>
@@ -1417,7 +1394,7 @@
                     </button>
                     <div>
                         <div class="page-heading">Important Q&amp;A Vault</div>
-                        <span class="page-sub">Filter by Stream, Department, Semester, Paper &amp; Medium</span>
+                        <span class="page-sub">Filter by University (CU / VU / NSOU), Department, Term, Mode &amp; Medium</span>
                     </div>
                 </div>
                 <div class="toggle-group">
@@ -1452,7 +1429,10 @@
 
             <div class="elevated-panel" style="padding:14px 16px; margin-bottom:16px;">
                 <div class="stream-pills" id="streamPills" style="margin-bottom:10px;">
-                    <button class="stream-pill active" data-stream="">All Streams</button>
+                    <button class="stream-pill active" data-stream="">All</button>
+                    <button class="stream-pill" data-stream="CU Specialized">CU Specialized</button>
+                    <button class="stream-pill" data-stream="VU">VU</button>
+                    <button class="stream-pill" data-stream="NSOU">NSOU</button>
                     <button class="stream-pill" data-stream="B.A.">B.A.</button>
                     <button class="stream-pill" data-stream="B.Sc.">B.Sc.</button>
                     <button class="stream-pill" data-stream="B.Com.">B.Com.</button>
@@ -1466,22 +1446,36 @@
                     <input type="text" id="searchInput" placeholder="Search questions, answers, paper code, PYQ..." />
                     <select id="subjectFilter"><option value="">All Departments / Subjects</option></select>
                     <select id="semesterFilter">
-                        <option value="">All Semesters</option>
+                        <option value="">All Semesters / Years</option>
                         <option value="Sem 1">Semester 1</option><option value="Sem 2">Semester 2</option>
                         <option value="Sem 3">Semester 3</option><option value="Sem 4">Semester 4</option>
                         <option value="Sem 5">Semester 5</option><option value="Sem 6">Semester 6</option>
                         <option value="Sem 7">Semester 7</option><option value="Sem 8">Semester 8</option>
+                        <option value="Part 1">Part 1 (NSOU)</option>
+                        <option value="Part 2">Part 2 (NSOU)</option>
+                        <option value="Part 3">Part 3 (NSOU)</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
                     </select>
                     <select id="paperTypeFilter">
-                        <option value="">All Paper Types (CCF/CBCS)</option>
+                        <option value="">All Paper Types (CCF/CBCS/NSOU)</option>
                         <option value="Major (DSCC)">Major (DSCC)</option><option value="Minor (MN)">Minor (MN)</option>
                         <option value="IDC">IDC</option><option value="AEC">AEC</option>
                         <option value="SEC">SEC</option><option value="CVAC">CVAC</option>
+                        <option value="VAC">VAC (VU)</option>
                         <option value="Honours (CC/DSE)">Honours (CC/DSE)</option>
                         <option value="General (GE)">General (GE)</option><option value="AECC">AECC</option>
+                        <option value="NSOU Core / BDP">NSOU Core / BDP</option>
                     </select>
                 </div>
-                <div class="filter-row">
+                <div class="filter-row-5">
+                    <select id="studyModeFilter">
+                        <option value="">All Study Modes</option>
+                        <option value="Exam">Exam / TEE Q&amp;A</option>
+                        <option value="Assignment">Assignment (NSOU)</option>
+                        <option value="PCP">PCP Notes</option>
+                    </select>
                     <select id="mediumFilter">
                         <option value="">All Mediums</option>
                         <option value="Bengali">বাংলা (Bengali)</option>
@@ -1531,8 +1525,8 @@
                         Home
                     </button>
                     <div>
-                        <div class="page-heading">Suggestion Downloads</div>
-                        <span class="page-sub">Direct PDF packs, PYQ papers, Notes &amp; Channel-exclusive sheets</span>
+                        <div class="page-heading">Suggestion &amp; Assignment Downloads</div>
+                        <span class="page-sub">CU, VU &amp; NSOU PDF packs, PYQ papers, PCP Notes &amp; Channel-exclusive sheets</span>
                     </div>
                 </div>
                 <button class="btn btn-sm btn-gold" id="openRequestFromSuggBtn">Request PDF</button>
@@ -1550,32 +1544,51 @@
                 <div class="filter-row-search">
                     <input type="text" id="suggSearchInput" placeholder="Search suggestion title, subject, year..." />
                     <select id="suggStreamFilter">
-                        <option value="">All Streams</option>
+                        <option value="">All Universities / Streams</option>
+                        <option value="CU Specialized">CU Specialized</option>
+                        <option value="VU">Vidyasagar University (VU)</option>
+                        <option value="NSOU">Netaji Subhas Open University (NSOU)</option>
                         <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
                         <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                     </select>
                     <select id="suggSubjectFilter"><option value="">All Subjects</option></select>
                     <select id="suggSemesterFilter">
-                        <option value="">All Semesters</option>
+                        <option value="">All Semesters / Years</option>
                         <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                         <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                         <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
                         <option value="Sem 7">Sem 7</option><option value="Sem 8">Sem 8</option>
+                        <option value="Part 1">Part 1 (NSOU)</option>
+                        <option value="Part 2">Part 2 (NSOU)</option>
+                        <option value="Part 3">Part 3 (NSOU)</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
                     </select>
                 </div>
-                <div class="filter-row">
+                <div class="filter-row-5">
+                    <select id="suggStudyModeFilter">
+                        <option value="">All Study Modes</option>
+                        <option value="Exam">Exam / TEE</option>
+                        <option value="Assignment">Assignment (NSOU)</option>
+                        <option value="PCP">PCP Notes</option>
+                    </select>
                     <select id="suggPaperTypeFilter">
                         <option value="">All Paper Types</option>
                         <option value="Major (DSCC)">Major (DSCC)</option><option value="Minor (MN)">Minor (MN)</option>
                         <option value="IDC">IDC</option><option value="AEC">AEC</option>
                         <option value="SEC">SEC</option><option value="CVAC">CVAC</option>
+                        <option value="VAC">VAC (VU)</option>
                         <option value="Honours (CC/DSE)">Honours (CC/DSE)</option>
                         <option value="General (GE)">General (GE)</option><option value="AECC">AECC</option>
+                        <option value="NSOU Core / BDP">NSOU Core / BDP</option>
                     </select>
                     <select id="suggCategoryFilter">
                         <option value="">All Categories</option>
                         <option value="Last-Minute Suggestion">Last-Minute Suggestion</option>
                         <option value="Complete Notes">Complete Notes</option>
+                        <option value="Assignment Solution">Assignment Solution (NSOU)</option>
+                        <option value="PCP Study Note">PCP Study Note</option>
                         <option value="PYQ Paper">Previous Year Paper</option>
                         <option value="Syllabus & Pattern">Syllabus &amp; Pattern</option>
                     </select>
@@ -1615,16 +1628,22 @@
             <div id="mcqSetupBox" class="elevated-panel">
                 <div class="filter-row" style="margin-bottom:14px;">
                     <select id="mcqStreamFilter">
-                        <option value="">All Streams</option>
+                        <option value="">All Universities / Streams</option>
+                        <option value="CU Specialized">CU Specialized</option>
+                        <option value="VU">Vidyasagar University (VU)</option>
+                        <option value="NSOU">Netaji Subhas Open University (NSOU)</option>
                         <option value="Common Papers">Common Papers (CVAC/AEC)</option>
                         <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option><option value="B.Com.">B.Com.</option>
                     </select>
                     <select id="mcqSubjectFilter"><option value="">All Subjects</option></select>
                     <select id="mcqSemesterFilter">
-                        <option value="">All Semesters</option>
+                        <option value="">All Semesters / Years</option>
                         <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                         <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                         <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                        <option value="Part 1">Part 1 (NSOU)</option>
+                        <option value="Part 2">Part 2 (NSOU)</option>
+                        <option value="Part 3">Part 3 (NSOU)</option>
                     </select>
                     <select id="mcqMediumFilter">
                         <option value="">All Mediums</option>
@@ -1708,16 +1727,22 @@
                 <div class="filter-row">
                     <input type="text" id="cheatSearchInput" placeholder="Search cheat-sheet title..." />
                     <select id="cheatStreamFilter">
-                        <option value="">All Streams</option>
+                        <option value="">All Universities / Streams</option>
+                        <option value="CU Specialized">CU Specialized</option>
+                        <option value="VU">Vidyasagar University (VU)</option>
+                        <option value="NSOU">Netaji Subhas Open University (NSOU)</option>
                         <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
                         <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                     </select>
                     <select id="cheatSubjectFilter"><option value="">All Subjects</option></select>
                     <select id="cheatSemesterFilter">
-                        <option value="">All Semesters</option>
+                        <option value="">All Semesters / Years</option>
                         <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                         <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                         <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                        <option value="Part 1">Part 1 (NSOU)</option>
+                        <option value="Part 2">Part 2 (NSOU)</option>
+                        <option value="Part 3">Part 3 (NSOU)</option>
                     </select>
                 </div>
             </div>
@@ -1738,7 +1763,7 @@
                         Home
                     </button>
                     <div>
-                        <div class="page-heading">CU Student Utilities</div>
+                        <div class="page-heading">Student Utilities</div>
                         <span class="page-sub">100% browser-based calculators &amp; personal trackers</span>
                     </div>
                 </div>
@@ -1752,10 +1777,10 @@
 
             <div id="tool-sgpa" class="elevated-panel">
                 <div class="section-heading" style="margin-top:0;">
-                    <h2>CU SGPA / CGPA &amp; Percentage Calculator</h2>
+                    <h2>SGPA / CGPA &amp; Percentage Calculator</h2>
                     <select id="sgpaSystemSelect" style="width:auto;">
-                        <option value="ccf">CU CCF (NEP 2020 — 10 Point)</option>
-                        <option value="cbcs">CU CBCS (10 Point)</option>
+                        <option value="ccf">CU / VU CCF (NEP — 10 Point)</option>
+                        <option value="cbcs">CU / VU CBCS (10 Point)</option>
                     </select>
                 </div>
                 <p style="color:var(--muted); font-size:0.86rem; margin-bottom:14px;">Enter each paper's credits and letter grade to compute your exact SGPA and equivalent percentage.</p>
@@ -1813,16 +1838,22 @@
                 </div>
                 <div class="filter-row" style="margin-bottom:16px;">
                     <select id="sylStreamFilter">
-                        <option value="">All Streams</option>
+                        <option value="">All Universities / Streams</option>
+                        <option value="CU Specialized">CU Specialized</option>
+                        <option value="VU">Vidyasagar University (VU)</option>
+                        <option value="NSOU">Netaji Subhas Open University (NSOU)</option>
                         <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
                         <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                     </select>
                     <select id="sylSubjectFilter"><option value="">All Subjects</option></select>
                     <select id="sylSemesterFilter">
-                        <option value="">All Semesters</option>
+                        <option value="">All Semesters / Years</option>
                         <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                         <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                         <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                        <option value="Part 1">Part 1 (NSOU)</option>
+                        <option value="Part 2">Part 2 (NSOU)</option>
+                        <option value="Part 3">Part 3 (NSOU)</option>
                     </select>
                     <div style="display:flex; align-items:center;">
                         <div class="progress-track" style="width:100%;"><div class="progress-fill" id="syllabusProgressBar"></div></div>
@@ -1833,7 +1864,7 @@
         </section>
 
         <!-- ==========================================================
-             PAGE 7: EXAM WRITING GUIDES & OFFICIAL CU QUICK-LINKS
+             PAGE 7: EXAM WRITING GUIDES & OFFICIAL QUICK-LINKS
              ========================================================== -->
         <section id="page-guides" class="page-view hidden">
             <div class="page-top-bar">
@@ -1843,20 +1874,20 @@
                         Home
                     </button>
                     <div>
-                        <div class="page-heading">Writing Guides &amp; CU Quick-Links</div>
-                        <span class="page-sub">Answer presentation blueprints and official university links</span>
+                        <div class="page-heading">Writing Guides &amp; University Quick-Links</div>
+                        <span class="page-sub">Answer presentation blueprints and official CU, VU &amp; NSOU portals</span>
                     </div>
                 </div>
             </div>
 
             <div class="section-heading" style="margin-top:6px;">
-                <h2>CU Marks Strategy Wall</h2>
+                <h2>Marks Strategy &amp; Assignment Wall</h2>
             </div>
             <div id="guidesGrid" class="guides-grid" style="margin-bottom:24px;"></div>
 
             <div class="elevated-panel">
                 <div class="section-heading" style="margin-top:0;">
-                    <h2>Official CU Portals</h2>
+                    <h2>Official CU • VU • NSOU Portals</h2>
                 </div>
                 <div id="guidesQuickLinks" class="quick-links-grid"></div>
             </div>
@@ -1901,7 +1932,7 @@
                     <input type="hidden" id="unlockPackId" />
                     <div class="field">
                         <label for="unlockCodeInput">Passcode</label>
-                        <input type="text" id="unlockCodeInput" required placeholder="e.g., CU26" style="text-transform:uppercase; font-family:'JetBrains Mono',monospace; font-size:1.05rem; letter-spacing:0.12em;" />
+                        <input type="text" id="unlockCodeInput" required placeholder="e.g., PX26" style="text-transform:uppercase; font-family:'JetBrains Mono',monospace; font-size:1.05rem; letter-spacing:0.12em;" />
                     </div>
                     <div id="unlockErrorMsg" class="hidden" style="color:var(--rose); font-size:0.84rem; font-weight:700; margin-bottom:10px;"></div>
                     <button type="submit" class="btn btn-primary" id="unlockSubmitBtn" style="width:100%; padding:11px;">Unlock &amp; Download</button>
@@ -1981,12 +2012,15 @@
                     <div class="form-grid-2">
                         <div class="field"><label for="mockSubject">Subject</label><select id="mockSubject"><option value="">All Subjects</option></select></div>
                         <div class="field">
-                            <label for="mockSemester">Semester</label>
+                            <label for="mockSemester">Semester / Year</label>
                             <select id="mockSemester">
                                 <option value="">All Semesters</option>
                                 <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                                 <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                                 <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                                <option value="Part 1">Part 1 (NSOU)</option>
+                                <option value="Part 2">Part 2 (NSOU)</option>
+                                <option value="Part 3">Part 3 (NSOU)</option>
                             </select>
                         </div>
                     </div>
@@ -2038,26 +2072,32 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label for="reqStream">Stream</label>
+                            <label for="reqStream">University / Stream</label>
                             <select id="reqStream">
+                                <option value="CU Specialized">CU Specialized</option>
+                                <option value="VU">Vidyasagar University (VU)</option>
+                                <option value="NSOU">Netaji Subhas Open University (NSOU)</option>
                                 <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
                                 <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                             </select>
                         </div>
                     </div>
                     <div class="form-grid-2">
-                        <div class="field"><label for="reqSubject">Subject *</label><input type="text" id="reqSubject" required placeholder="e.g., History / ENVS" /></div>
+                        <div class="field"><label for="reqSubject">Subject *</label><input type="text" id="reqSubject" required placeholder="e.g., History / ENVS / BDP" /></div>
                         <div class="field">
-                            <label for="reqSemester">Semester</label>
+                            <label for="reqSemester">Semester / Part</label>
                             <select id="reqSemester">
                                 <option value="Sem 1">Sem 1</option><option value="Sem 2">Sem 2</option>
                                 <option value="Sem 3">Sem 3</option><option value="Sem 4">Sem 4</option>
                                 <option value="Sem 5">Sem 5</option><option value="Sem 6">Sem 6</option>
+                                <option value="Part 1">Part 1 (NSOU)</option>
+                                <option value="Part 2">Part 2 (NSOU)</option>
+                                <option value="Part 3">Part 3 (NSOU)</option>
                             </select>
                         </div>
                     </div>
                     <div class="form-grid-2">
-                        <div class="field"><label for="reqPaperType">Paper Type</label><input type="text" id="reqPaperType" placeholder="DSCC / Minor / CVAC" /></div>
+                        <div class="field"><label for="reqPaperType">Paper Type</label><input type="text" id="reqPaperType" placeholder="DSCC / Minor / CVAC / Assignment" /></div>
                         <div class="field">
                             <label for="reqMedium">Medium</label>
                             <select id="reqMedium">
@@ -2067,7 +2107,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="field"><label for="reqDetails">Details *</label><textarea id="reqDetails" required rows="3" placeholder="Mention chapter, paper code, or broken PDF details..."></textarea></div>
+                    <div class="field"><label for="reqDetails">Details *</label><textarea id="reqDetails" required rows="3" placeholder="Mention university, chapter, paper code, or broken PDF details..."></textarea></div>
                     <button type="submit" class="btn btn-primary" id="reqSubmitBtn" style="width:100%; padding:11px;">Send Request</button>
                 </form>
             </div>
@@ -2113,6 +2153,7 @@
             <button class="btn btn-sm btn-gold" id="footerSupportBtn">Support Us</button>
             <button class="btn btn-sm" id="footerRequestBtn">Request / Report</button>
             <a id="waFooterBtn" href="https://whatsapp.com/channel/0029VbE4UNf6RGJAqv48qm12" target="_blank" rel="noopener noreferrer" class="icon-btn wa-icon" style="width:36px; height:36px;" aria-label="Official Channel" title="Join Official Channel">
+                
                 <svg class="ico ico-sm ico-fill" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>
             </a>
         </div>
