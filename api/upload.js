@@ -1,13 +1,24 @@
 const { getSupabaseAdmin } = require('./_supabase');
 
+const ALLOWED_UNIVERSITIES = new Map([
+    ['cu', 'cu'],
+    ['cu specialized', 'cu'],
+    ['calcutta university', 'cu'],
+    ['vu', 'vu'],
+    ['vidyasagar university', 'vu'],
+    ['nsou', 'nsou'],
+    ['netaji subhas open university', 'nsou']
+]);
+
 const ALLOWED_STREAMS = new Map([
     ['b.a.', 'ba'],
+    ['ba', 'ba'],
     ['b.sc.', 'bsc'],
+    ['bsc', 'bsc'],
     ['b.com.', 'bcom'],
+    ['bcom', 'bcom'],
     ['common papers', 'common'],
-    ['cu specialized', 'cu'],
-    ['vu', 'vu'],
-    ['nsou', 'nsou']
+    ['common', 'common']
 ]);
 
 const ALLOWED_MODES = new Map([
@@ -16,11 +27,16 @@ const ALLOWED_MODES = new Map([
     ['pcp', 'pcp']
 ]);
 
-function slugifySegment(raw, allowedMap, fallback) {
+function normalizeSegment(raw, allowedMap, fallback) {
     const key = String(raw || '').trim().toLowerCase();
-    if (allowedMap.has(key)) return allowedMap.get(key);
-    const cleaned = key.replace(/[^a-z0-9_-]/g, '');
-    return cleaned || fallback;
+    return allowedMap.has(key) ? allowedMap.get(key) : fallback;
+}
+
+function resolveUniversitySlug(uniHeader, streamHeader) {
+    const direct = normalizeSegment(uniHeader, ALLOWED_UNIVERSITIES, '');
+    if (direct) return direct;
+    const fromLegacyStream = normalizeSegment(streamHeader, ALLOWED_UNIVERSITIES, '');
+    return fromLegacyStream || 'cu';
 }
 
 function safeDecodeFileName(rawHeader) {
@@ -29,6 +45,15 @@ function safeDecodeFileName(rawHeader) {
     } catch {
         return String(rawHeader || 'file');
     }
+}
+
+function sanitizeFileName(rawName) {
+    const cleaned = String(rawName || 'file')
+        .replace(/[^a-zA-Z0-9._-]/g, '_')
+        .replace(/\.{2,}/g, '.')
+        .replace(/_{2,}/g, '_')
+        .replace(/^[-._]+/, '');
+    return cleaned || 'file';
 }
 
 async function readRawBody(req) {
@@ -66,8 +91,12 @@ async function handler(req, res) {
             .trim()
             .toLowerCase();
 
-        const streamSlug = slugifySegment(req.headers['x-upload-stream'], ALLOWED_STREAMS, 'general');
-        const modeSlug = slugifySegment(req.headers['x-study-mode'], ALLOWED_MODES, 'exam');
+        const uniSlug = resolveUniversitySlug(
+            req.headers['x-upload-university'],
+            req.headers['x-upload-stream']
+        );
+        const streamSlug = normalizeSegment(req.headers['x-upload-stream'], ALLOWED_STREAMS, 'general');
+        const modeSlug = normalizeSegment(req.headers['x-study-mode'], ALLOWED_MODES, 'exam');
 
         // 1. Verify Admin Token Server-Side
         const { data: sessionData, error: sessionErr } = await db.rpc('admin_verify_session', { p_token: token });
@@ -80,7 +109,7 @@ async function handler(req, res) {
         let bucket = '';
         let folder = '';
         let normalizedContentType = contentType;
-        const safeName = rawName.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_{2,}/g, '_');
+        const safeName = sanitizeFileName(rawName);
 
         if (kind === 'pdf') {
             const isPdf = contentType === 'application/pdf' || safeName.toLowerCase().endsWith('.pdf');
@@ -89,7 +118,7 @@ async function handler(req, res) {
             }
             normalizedContentType = 'application/pdf';
             bucket = 'suggestions-pdfs';
-            folder = `packs/${streamSlug}/${modeSlug}`;
+            folder = `packs/${uniSlug}/${streamSlug}/${modeSlug}`;
         } else if (kind === 'cheatsheet') {
             const extMatch = safeName.toLowerCase().match(/\.(png|jpe?g|webp)$/);
             const validMime = /^image\/(png|jpeg|jpg|webp)$/.test(contentType);
@@ -106,7 +135,7 @@ async function handler(req, res) {
                 normalizedContentType = 'image/jpeg';
             }
             bucket = 'cheatsheets-images';
-            folder = `sheets/${streamSlug}`;
+            folder = `sheets/${uniSlug}/${streamSlug}`;
         } else {
             return res.status(400).json({ success: false, error: 'Invalid upload kind' });
         }
@@ -139,6 +168,7 @@ async function handler(req, res) {
             success: true,
             url: pub.publicUrl,
             path,
+            university: uniSlug,
             stream: streamSlug,
             study_mode: modeSlug
         });
