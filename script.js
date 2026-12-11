@@ -54,6 +54,7 @@ async function adminUploadFile(file, kind, token, meta = {}) {
         'x-file-name': encodeURIComponent(file.name),
         'Content-Type': file.type || (kind === 'pdf' ? 'application/pdf' : 'application/octet-stream')
     };
+    if (meta.university) headers['x-upload-university'] = meta.university;
     if (meta.stream) headers['x-upload-stream'] = meta.stream;
     if (meta.studyMode) headers['x-study-mode'] = meta.studyMode;
 
@@ -70,7 +71,7 @@ async function adminUploadFile(file, kind, token, meta = {}) {
 }
 
 // ==========================================
-// 2. SHARED HELPERS (DOM, URL, MATH, AUDIO, CANVAS)
+// 2. SHARED HELPERS (DOM, URL, MATH, AUDIO, CANVAS, SCORING)
 // ==========================================
 const $ = (id) => document.getElementById(id);
 const on = (el, event, handler) => {
@@ -164,25 +165,79 @@ function countWords(text) {
     return cleaned.split(/\s+/).filter(Boolean).length;
 }
 
+function normalizeUniversity(val, fallback = 'CU') {
+    const clean = String(val || '').trim().toUpperCase();
+    if (clean === 'CU' || clean === 'CU SPECIALIZED' || clean === 'CALCUTTA UNIVERSITY') return 'CU';
+    if (clean === 'VU' || clean === 'VIDYASAGAR UNIVERSITY') return 'VU';
+    if (clean === 'NSOU' || clean === 'NETAJI SUBHAS OPEN UNIVERSITY') return 'NSOU';
+    return fallback;
+}
+
+function getItemUniversity(item) {
+    if (item && item.university) return normalizeUniversity(item.university, 'CU');
+    const hay = `${item?.stream || ''} ${item?.subject || ''} ${item?.paper_type || ''} ${item?.title || ''}`;
+    if (/\bnsou\b|netaji subhas|bdp/i.test(hay)) return 'NSOU';
+    if (/\bvu\b|vidyasagar/i.test(hay)) return 'VU';
+    return 'CU';
+}
+
+function matchesUniversity(item, targetUni) {
+    if (!targetUni) return true;
+    return getItemUniversity(item) === normalizeUniversity(targetUni, targetUni);
+}
+
 function normalizeStudyMode(val) {
     const clean = String(val || '').trim();
     return ['Exam', 'Assignment', 'PCP'].includes(clean) ? clean : 'Exam';
 }
 
-function matchesUniversityFilter(item, targetUni) {
-    if (!targetUni) return true;
-    if (item.stream === targetUni) return true;
-    const hay = `${item.stream || ''} ${item.subject || ''} ${item.paper_type || ''} ${item.paper_code || ''}`;
-    if (targetUni === 'CU Specialized') {
-        return /\bcu\b|calcutta|ccf|cbcs|dscc|cvac|aec|sec|idc/i.test(hay);
+function estimateMarksTier(wordCount, studyMode = 'Exam') {
+    if (normalizeStudyMode(studyMode) === 'Assignment') {
+        return wordCount >= 350 ? 'Long Assignment (~500w)' : 'Short Assignment (~250w)';
     }
-    if (targetUni === 'VU') {
-        return /\bvu\b|vidyasagar/i.test(hay);
+    if (wordCount <= 90) return '2-Mark Fit';
+    if (wordCount <= 260) return '5-Mark Fit';
+    return '10-Mark / Long Fit';
+}
+
+function computeReadinessScore(questions, revisedSet, bookmarkedSet) {
+    if (!Array.isArray(questions) || questions.length === 0) return 0;
+    const impList = questions.filter(q => q.is_important || q.priority === 'sure_shot');
+    const pool = impList.length > 0 ? impList : questions;
+    const revPoolCount = pool.filter(q => revisedSet.has(q.id)).length;
+    const revPct = (revPoolCount / pool.length) * 80;
+    const bmInPool = pool.filter(q => bookmarkedSet.has(q.id)).length;
+    const bmBonus = Math.min(20, (bmInPool / Math.max(1, pool.length)) * 20);
+    return Math.min(100, Math.round(revPct + bmBonus));
+}
+
+async function copyFilteredStudySheet(items) {
+    if (!Array.isArray(items) || items.length === 0) {
+        return showToast('No Q&As in current filter to copy');
     }
-    if (targetUni === 'NSOU') {
-        return /\bnsou\b|netaji subhas|bdp|pcp|assignment/i.test(hay);
+    const batch = items.slice(0, 20);
+    const text =
+        'PorashonaX — Not Official, Just Essential\n' +
+        `Study Sheet (${batch.length} Q&As)\n` +
+        '========================================\n\n' +
+        batch.map((q, i) => {
+            const uni = getItemUniversity(q);
+            const wc = countWords(q.answer);
+            const mode = normalizeStudyMode(q.study_mode);
+            const tier = estimateMarksTier(wc, mode);
+            return [
+                `Q${i + 1}. ${q.question}`,
+                `[${uni} | ${q.stream || 'General'} | ${q.subject} | ${q.semester || ''} | ${mode} | ${wc} Words • ${tier}]`,
+                `Ans:\n${q.answer}`
+            ].join('\n');
+        }).join('\n\n------------------------------\n\n');
+
+    try {
+        await navigator.clipboard.writeText(text);
+        showToast(`Copied ${batch.length} Q&As as study sheet!`);
+    } catch {
+        showToast('Clipboard blocked');
     }
-    return false;
 }
 
 function showToast(msg) {
@@ -296,10 +351,13 @@ function initPublicPage() {
 
     const PAGE_IDS = ['home', 'qa', 'suggestions', 'mcq', 'cheatsheets', 'tools', 'guides'];
     let currentPage = 'home';
+    let homeUni = '';
     let homeStream = '';
+    let activeUni = '';
     let activeStream = '';
     let activeStudyMode = '';
     let onlyImportant = false;
+    let onlyUnrevised = false;
     let onlyBookmarked = false;
     let allAnswersRevealed = false;
     const openAnswerIds = new Set();
@@ -352,6 +410,7 @@ function initPublicPage() {
     const priorityFilter = $('priorityFilter');
     const studyModeFilter = $('studyModeFilter');
     const onlyImportantBtn = $('onlyImportantBtn');
+    const onlyUnrevisedBtn = $('onlyUnrevisedBtn');
     const onlyBookmarkedBtn = $('onlyBookmarkedBtn');
     const toggleAllAnswersBtn = $('toggleAllAnswersBtn');
     const clearSetupBtn = $('clearSetupBtn');
@@ -498,6 +557,7 @@ function initPublicPage() {
 
     on($('saveSetupBtn'), 'click', () => {
         localStorage.setItem('cux_student_setup', JSON.stringify({
+            university: activeUni,
             stream: activeStream,
             subject: subjectFilter?.value || '',
             semester: semesterFilter?.value || '',
@@ -505,7 +565,7 @@ function initPublicPage() {
             studyMode: activeStudyMode
         }));
         if (clearSetupBtn) clearSetupBtn.style.display = 'inline-flex';
-        showToast('Saved your University, Subject & Semester!');
+        showToast('Saved your University, Stream, Subject & Term!');
     });
 
     on(clearSetupBtn, 'click', () => {
@@ -520,6 +580,7 @@ function initPublicPage() {
         if (pg && pg !== 'home') params.set('page', pg);
         if (pg === 'qa') {
             if (searchInput?.value.trim()) params.set('q', searchInput.value.trim());
+            if (activeUni) params.set('university', activeUni);
             if (activeStream) params.set('stream', activeStream);
             if (activeStudyMode) params.set('study_mode', activeStudyMode);
             if (subjectFilter?.value) params.set('subject', subjectFilter.value);
@@ -533,9 +594,41 @@ function initPublicPage() {
         return `${window.location.origin}${window.location.pathname}${qs ? '?' + qs : ''}`;
     }
 
+    // ---------- SUBJECT COLLECTION HELPERS (UNIVERSITY + STREAM AWARE) ----------
+    function getDepartmentCards(uniFilter = '', streamFilter = '') {
+        const map = new Map();
+        const addEntry = (name, uni, stream, icon) => {
+            if (!name) return;
+            const cleanUni = normalizeUniversity(uni, 'CU');
+            if (uniFilter && cleanUni !== uniFilter) return;
+            if (streamFilter && stream !== streamFilter) return;
+            const key = `${cleanUni}::${name}`;
+            if (!map.has(key)) {
+                map.set(key, { name, university: cleanUni, stream: stream || 'Common Papers', icon: icon || '📚' });
+            }
+        };
+
+        allDepartments.forEach(d => addEntry(d.name, getItemUniversity(d), d.stream, d.icon || '📚'));
+        allQuestions.forEach(q => addEntry(q.subject, getItemUniversity(q), q.stream, '📘'));
+        allSuggestions.forEach(s => addEntry(s.subject, getItemUniversity(s), s.stream, '📄'));
+
+        return [...map.values()].sort((a, b) => a.name.localeCompare(b.name) || a.university.localeCompare(b.university));
+    }
+
+    function getUniqueSubjectNames(uniFilter = '', streamFilter = '') {
+        const cards = getDepartmentCards(uniFilter, streamFilter);
+        const seen = new Map();
+        cards.forEach(c => {
+            if (!seen.has(c.name)) {
+                seen.set(c.name, c);
+            }
+        });
+        return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
+    }
+
     // ---------- HOME DASHBOARD ----------
     function renderHomeDashboard() {
-        const uniqueSubjects = getAllSubjectObjects('').length;
+        const uniqueSubjects = getUniqueSubjectNames('', '').length;
         if ($('homeStatQa')) $('homeStatQa').textContent = allQuestions.length;
         if ($('homeStatSugg')) $('homeStatSugg').textContent = allSuggestions.length;
         if ($('homeStatMcq')) $('homeStatMcq').textContent = allMcqs.length;
@@ -571,11 +664,12 @@ function initPublicPage() {
             const mins = Math.floor((diff % 3600000) / 60000);
             const secs = Math.floor((diff % 60000) / 1000);
             const clockStr = days > 0 ? `${days}d ${hrs}h ${mins}m` : `${hrs}h ${mins}m ${secs}s`;
+            const uniMeta = c.university && c.university !== 'All Universities' ? `${c.university} • ` : '';
             return `
             <div class="countdown-card">
                 <div>
                     <div class="cd-title">${escapeHtml(c.title)}</div>
-                    <div class="cd-meta">${escapeHtml(c.stream)} • ${escapeHtml(c.semester)}</div>
+                    <div class="cd-meta">${escapeHtml(uniMeta)}${escapeHtml(c.stream)} • ${escapeHtml(c.semester)}</div>
                 </div>
                 <div class="cd-clock">${clockStr}</div>
             </div>`;
@@ -588,42 +682,22 @@ function initPublicPage() {
         if (allCountdowns.length > 0) countdownTimerId = setInterval(renderCountdowns, 1000);
     }
 
-    function getAllSubjectObjects(streamFilter = '') {
-        const map = new Map();
-        allDepartments.forEach(d => {
-            if (!streamFilter || matchesUniversityFilter(d, streamFilter)) {
-                map.set(d.name, { name: d.name, stream: d.stream, icon: d.icon || '📚' });
-            }
-        });
-        allQuestions.forEach(q => {
-            if (!streamFilter || matchesUniversityFilter(q, streamFilter)) {
-                if (!map.has(q.subject)) map.set(q.subject, { name: q.subject, stream: q.stream, icon: '📘' });
-            }
-        });
-        allSuggestions.forEach(s => {
-            if (!streamFilter || matchesUniversityFilter(s, streamFilter)) {
-                if (!map.has(s.subject)) map.set(s.subject, { name: s.subject, stream: s.stream, icon: '📄' });
-            }
-        });
-        return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
-    }
-
     function renderHomeDeptGrid() {
         const grid = $('homeDeptGrid');
         if (!grid) return;
-        const list = getAllSubjectObjects(homeStream);
+        const list = getDepartmentCards(homeUni, homeStream);
         if (list.length === 0) {
-            grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1; padding:20px;">No departments added in this stream yet.</div>';
+            grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1; padding:20px;">No departments added for this University &amp; Stream yet.</div>';
             return;
         }
         grid.innerHTML = list.map(d => {
-            const qCount = allQuestions.filter(q => q.subject === d.name).length;
-            const sCount = allSuggestions.filter(s => s.subject === d.name).length;
+            const qCount = allQuestions.filter(q => q.subject === d.name && getItemUniversity(q) === d.university).length;
+            const sCount = allSuggestions.filter(s => s.subject === d.name && getItemUniversity(s) === d.university).length;
             return `
-            <button class="dept-card" data-home-subject="${escapeHtml(d.name)}" data-home-stream="${escapeHtml(d.stream)}">
+            <button class="dept-card" data-home-subject="${escapeHtml(d.name)}" data-home-uni="${escapeHtml(d.university)}" data-home-stream="${escapeHtml(d.stream)}">
                 <div class="dept-card-top">
                     <span class="dept-icon">${escapeHtml(d.icon)}</span>
-                    <span class="dept-stream-mini">${escapeHtml(d.stream)}</span>
+                    <span class="dept-stream-mini">${escapeHtml(d.university)} • ${escapeHtml(d.stream)}</span>
                 </div>
                 <div class="dept-name">${escapeHtml(d.name)}</div>
                 <div class="dept-meta">${qCount} Q&A • ${sCount} PDF</div>
@@ -631,10 +705,18 @@ function initPublicPage() {
         }).join('');
     }
 
+    on($('homeUniPills'), 'click', (e) => {
+        const btn = e.target.closest('.uni-pill');
+        if (!btn) return;
+        homeUni = btn.dataset.uni || '';
+        document.querySelectorAll('#homeUniPills .uni-pill').forEach(b => b.classList.toggle('active', b === btn));
+        renderHomeDeptGrid();
+    });
+
     on($('homeStreamPills'), 'click', (e) => {
         const btn = e.target.closest('.stream-pill');
         if (!btn) return;
-        homeStream = btn.dataset.stream;
+        homeStream = btn.dataset.stream || '';
         document.querySelectorAll('#homeStreamPills .stream-pill').forEach(b => b.classList.toggle('active', b === btn));
         renderHomeDeptGrid();
     });
@@ -642,7 +724,9 @@ function initPublicPage() {
     on($('homeDeptGrid'), 'click', (e) => {
         const card = e.target.closest('.dept-card');
         if (!card) return;
+        activeUni = card.dataset.homeUni || '';
         activeStream = card.dataset.homeStream || '';
+        syncUniPills();
         syncStreamPills();
         populateAllSubjectDropdowns(card.dataset.homeSubject);
         populateChapters();
@@ -719,18 +803,24 @@ function initPublicPage() {
 
         const recentQs = allQuestions.slice(0, 2);
         const cards = [
-            ...topPacks.map(s => `
-                <button class="trending-card" data-kind="sugg" data-subject="${escapeHtml(s.subject)}" data-semester="${escapeHtml(s.semester)}">
-                    <span class="trending-tag">Trending PDF • ${escapeHtml(s.subject)}</span>
+            ...topPacks.map(s => {
+                const uni = getItemUniversity(s);
+                return `
+                <button class="trending-card" data-kind="sugg" data-uni="${escapeHtml(uni)}" data-subject="${escapeHtml(s.subject)}" data-semester="${escapeHtml(s.semester)}">
+                    <span class="trending-tag">${escapeHtml(uni)} • Trending PDF • ${escapeHtml(s.subject)}</span>
                     <div class="trending-title">${escapeHtml(s.title)}</div>
                     <div class="trending-foot">${escapeHtml(s.semester)} • ${s.download_count || 0} downloads</div>
-                </button>`),
-            ...recentQs.map(q => `
-                <button class="trending-card" data-kind="qa" data-subject="${escapeHtml(q.subject)}" data-semester="${escapeHtml(q.semester || '')}">
-                    <span class="trending-tag" style="color:var(--gold-text);">New Q&A • ${escapeHtml(q.subject)}</span>
+                </button>`;
+            }),
+            ...recentQs.map(q => {
+                const uni = getItemUniversity(q);
+                return `
+                <button class="trending-card" data-kind="qa" data-uni="${escapeHtml(uni)}" data-subject="${escapeHtml(q.subject)}" data-semester="${escapeHtml(q.semester || '')}">
+                    <span class="trending-tag" style="color:var(--gold-text);">${escapeHtml(uni)} • New Q&A • ${escapeHtml(q.subject)}</span>
                     <div class="trending-title">${escapeHtml(q.question)}</div>
                     <div class="trending-foot">${escapeHtml(q.semester || '')} • ${escapeHtml(q.chapter)}</div>
-                </button>`)
+                </button>`;
+            })
         ];
 
         grid.innerHTML = cards.length
@@ -742,11 +832,14 @@ function initPublicPage() {
         const card = e.target.closest('.trending-card');
         if (!card) return;
         if (card.dataset.kind === 'sugg') {
+            if ($('suggUniFilter') && card.dataset.uni) $('suggUniFilter').value = card.dataset.uni;
             if ($('suggSubjectFilter')) $('suggSubjectFilter').value = card.dataset.subject;
             if ($('suggSemesterFilter') && card.dataset.semester) $('suggSemesterFilter').value = card.dataset.semester;
             navigateTo('suggestions');
         } else {
+            activeUni = card.dataset.uni || '';
             activeStream = '';
+            syncUniPills();
             syncStreamPills();
             populateAllSubjectDropdowns(card.dataset.subject);
             if (semesterFilter && card.dataset.semester) semesterFilter.value = card.dataset.semester;
@@ -758,8 +851,8 @@ function initPublicPage() {
 
     // ---------- SUBJECT & CHAPTER FILTERS ----------
     function populateAllSubjectDropdowns(selectedQaSubject = '') {
-        const qaList = getAllSubjectObjects(activeStream);
-        const allList = getAllSubjectObjects('');
+        const qaList = getUniqueSubjectNames(activeUni, activeStream);
+        const allList = getUniqueSubjectNames('', '');
 
         if (subjectFilter) {
             const prev = selectedQaSubject || subjectFilter.value;
@@ -785,7 +878,11 @@ function initPublicPage() {
     function populateChapters(selectedChapter = '') {
         if (!chapterFilter) return;
         const sub = subjectFilter?.value || '';
-        const filtered = allQuestions.filter(q => (!activeStream || matchesUniversityFilter(q, activeStream)) && (!sub || q.subject === sub));
+        const filtered = allQuestions.filter(q =>
+            (!activeUni || matchesUniversity(q, activeUni)) &&
+            (!activeStream || q.stream === activeStream) &&
+            (!sub || q.subject === sub)
+        );
         const chapters = [...new Set(filtered.map(q => q.chapter))].sort();
         const prev = selectedChapter || chapterFilter.value;
         chapterFilter.innerHTML =
@@ -794,38 +891,59 @@ function initPublicPage() {
         if (prev && chapters.includes(prev)) chapterFilter.value = prev;
     }
 
+    function syncUniPills() {
+        document.querySelectorAll('#uniPills .uni-pill').forEach(btn => {
+            btn.classList.toggle('active', (btn.dataset.uni || '') === activeUni);
+        });
+    }
+
     function syncStreamPills() {
         document.querySelectorAll('#streamPills .stream-pill').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.stream === activeStream);
+            btn.classList.toggle('active', (btn.dataset.stream || '') === activeStream);
         });
     }
 
     function renderDeptStrip() {
         if (!deptStripEl) return;
-        const list = getAllSubjectObjects(activeStream);
+        const list = getDepartmentCards(activeUni, activeStream);
         const selectedSub = subjectFilter?.value || '';
+        const totalMatching = allQuestions.filter(q =>
+            (!activeUni || matchesUniversity(q, activeUni)) &&
+            (!activeStream || q.stream === activeStream)
+        ).length;
 
         deptStripEl.innerHTML =
             `<button class="dept-card ${!selectedSub ? 'active' : ''}" data-subject="">
-                <div class="dept-card-top"><span class="dept-icon">✨</span><span class="dept-stream-mini">${escapeHtml(activeStream || 'ALL')}</span></div>
+                <div class="dept-card-top"><span class="dept-icon">✨</span><span class="dept-stream-mini">${escapeHtml([activeUni || 'ALL', activeStream || 'STREAMS'].join(' • '))}</span></div>
                 <div class="dept-name">All Subjects</div>
-                <div class="dept-meta">${allQuestions.length} Q&A</div>
+                <div class="dept-meta">${totalMatching} Q&A</div>
             </button>` +
             list.map(d => {
-                const qCount = allQuestions.filter(q => q.subject === d.name).length;
+                const qCount = allQuestions.filter(q => q.subject === d.name && getItemUniversity(q) === d.university).length;
                 return `
-                <button class="dept-card ${selectedSub === d.name ? 'active' : ''}" data-subject="${escapeHtml(d.name)}">
-                    <div class="dept-card-top"><span class="dept-icon">${escapeHtml(d.icon)}</span><span class="dept-stream-mini">${escapeHtml(d.stream)}</span></div>
+                <button class="dept-card ${selectedSub === d.name ? 'active' : ''}" data-subject="${escapeHtml(d.name)}" data-uni="${escapeHtml(d.university)}">
+                    <div class="dept-card-top"><span class="dept-icon">${escapeHtml(d.icon)}</span><span class="dept-stream-mini">${escapeHtml(d.university)} • ${escapeHtml(d.stream)}</span></div>
                     <div class="dept-name">${escapeHtml(d.name)}</div>
                     <div class="dept-meta">${qCount} Q&A</div>
                 </button>`;
             }).join('');
     }
 
+    on($('uniPills'), 'click', (e) => {
+        const btn = e.target.closest('.uni-pill');
+        if (!btn) return;
+        activeUni = btn.dataset.uni || '';
+        syncUniPills();
+        populateAllSubjectDropdowns();
+        populateChapters();
+        renderDeptStrip();
+        renderQaSection();
+    });
+
     on($('streamPills'), 'click', (e) => {
         const btn = e.target.closest('.stream-pill');
         if (!btn) return;
-        activeStream = btn.dataset.stream;
+        activeStream = btn.dataset.stream || '';
         syncStreamPills();
         populateAllSubjectDropdowns();
         populateChapters();
@@ -836,7 +954,12 @@ function initPublicPage() {
     on(deptStripEl, 'click', (e) => {
         const card = e.target.closest('.dept-card');
         if (!card) return;
-        if (subjectFilter) subjectFilter.value = card.dataset.subject;
+        if (card.dataset.uni && !activeUni) {
+            activeUni = card.dataset.uni;
+            syncUniPills();
+            populateAllSubjectDropdowns(card.dataset.subject);
+        }
+        if (subjectFilter) subjectFilter.value = card.dataset.subject || '';
         populateChapters();
         renderDeptStrip();
         renderQaSection();
@@ -854,7 +977,8 @@ function initPublicPage() {
         const mode = activeStudyMode || studyModeFilter?.value || '';
 
         return allQuestions.filter(item => {
-            if (activeStream && !matchesUniversityFilter(item, activeStream)) return false;
+            if (activeUni && !matchesUniversity(item, activeUni)) return false;
+            if (activeStream && item.stream !== activeStream) return false;
             if (mode && normalizeStudyMode(item.study_mode) !== mode) return false;
             if (sub && item.subject !== sub) return false;
             if (sem && item.semester !== sem) return false;
@@ -863,9 +987,11 @@ function initPublicPage() {
             if (chap && item.chapter !== chap) return false;
             if (prio && item.priority !== prio) return false;
             if (onlyImportant && !item.is_important) return false;
+            if (onlyUnrevised && revisedIds.has(item.id)) return false;
             if (onlyBookmarked && !bookmarkIds.has(item.id)) return false;
             if (qText) {
-                const hay = `${item.stream} ${item.study_mode || ''} ${item.subject} ${item.semester} ${item.paper_type} ${item.paper_code} ${item.chapter} ${item.question} ${item.answer} ${item.pyq_year} ${item.marks}`.toLowerCase();
+                const uni = getItemUniversity(item);
+                const hay = `${uni} ${item.stream} ${item.study_mode || ''} ${item.subject} ${item.semester} ${item.paper_type} ${item.paper_code} ${item.chapter} ${item.question} ${item.answer} ${item.pyq_year} ${item.marks}`.toLowerCase();
                 if (!hay.includes(qText)) return false;
             }
             return true;
@@ -880,10 +1006,16 @@ function initPublicPage() {
         const ptype = paperTypeFilter?.value || '';
         if (!sub) { box.classList.add('hidden'); return; }
 
-        const match = allPatterns.find(p => p.subject === sub && (!sem || p.semester === sem) && (!ptype || p.paper_type === ptype));
+        const match = allPatterns.find(p =>
+            p.subject === sub &&
+            (!activeUni || matchesUniversity(p, activeUni)) &&
+            (!sem || p.semester === sem) &&
+            (!ptype || p.paper_type === ptype)
+        );
         if (!match) { box.classList.add('hidden'); return; }
 
-        if ($('patternHeader')) $('patternHeader').textContent = `Marks Pattern: ${match.subject} (${match.semester} • ${match.paper_type})`;
+        const uni = getItemUniversity(match);
+        if ($('patternHeader')) $('patternHeader').textContent = `Marks Pattern: [${uni}] ${match.subject} (${match.semester} • ${match.paper_type})`;
         if ($('patternBadge')) $('patternBadge').textContent = match.total_marks;
         if ($('patternContent')) $('patternContent').textContent = match.pattern_details;
         box.classList.remove('hidden');
@@ -893,22 +1025,28 @@ function initPublicPage() {
         const items = getFilteredQuestions();
         const qQuery = (searchInput?.value || '').trim();
 
-        const totalQ = allQuestions.length;
-        const revCount = allQuestions.filter(q => revisedIds.has(q.id)).length;
+        const scopedPool = allQuestions.filter(q =>
+            (!activeUni || matchesUniversity(q, activeUni)) &&
+            (!activeStream || q.stream === activeStream)
+        );
+        const totalQ = scopedPool.length;
+        const revCount = scopedPool.filter(q => revisedIds.has(q.id)).length;
         const pct = totalQ > 0 ? Math.round((revCount / totalQ) * 100) : 0;
+        const readiness = computeReadinessScore(scopedPool, revisedIds, bookmarkIds);
 
         if ($('progressPct')) $('progressPct').textContent = `${pct}%`;
         if ($('progressFill')) $('progressFill').style.width = `${pct}%`;
         if ($('progressNote')) $('progressNote').textContent = `${revCount} of ${totalQ} revised`;
+        if ($('readinessBadge')) $('readinessBadge').textContent = `Readiness ${readiness}%`;
         if ($('qaShowingBadge')) $('qaShowingBadge').textContent = `Showing ${items.length} Q&As`;
 
         if ($('printMeta')) {
             $('printMeta').textContent = [
-                activeStream || 'CU / VU / NSOU',
+                activeUni || 'CU / VU / NSOU',
+                activeStream || 'All Streams',
                 activeStudyMode || studyModeFilter?.value || 'All Modes',
                 subjectFilter?.value || 'All Subjects',
                 semesterFilter?.value || 'All Semesters',
-                paperTypeFilter?.value || 'CCF / CBCS',
                 onlyImportant ? 'Important Only' : 'Complete Q&A Set'
             ].join('  •  ');
         }
@@ -929,7 +1067,9 @@ function initPublicPage() {
             const ytEmbed = getYouTubeEmbedUrl(item.video_url);
             const repeats = countPyqRepeats(item.pyq_year);
             const wordCount = countWords(item.answer);
+            const uni = getItemUniversity(item);
             const mode = normalizeStudyMode(item.study_mode);
+            const marksTier = estimateMarksTier(wordCount, mode);
 
             const prioBadge =
                 item.priority === 'sure_shot'
@@ -944,6 +1084,7 @@ function initPublicPage() {
             return `
             <article class="qa-card ${item.is_important ? 'is-important' : ''} ${isRevised ? 'is-revised' : ''}" data-id="${item.id}">
                 <div class="qa-meta">
+                    <span class="badge badge-uni">${escapeHtml(uni)}</span>
                     ${item.stream ? `<span class="badge badge-stream">${escapeHtml(item.stream)}</span>` : ''}
                     ${modeBadge}
                     <span class="badge badge-subject">${escapeHtml(item.subject)}</span>
@@ -963,9 +1104,10 @@ function initPublicPage() {
                     <div class="qa-answer-inner">
                         <div class="qa-answer-box">
                             <div class="answer-header">
-                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
                                     <span class="answer-label">Verified Solution</span>
                                     <span class="badge badge-tag">${wordCount} ${wordCount === 1 ? 'Word' : 'Words'}</span>
+                                    <span class="badge badge-paper">${escapeHtml(marksTier)}</span>
                                 </div>
                                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                                     ${ytEmbed ? `<button class="btn btn-sm btn-rose watch-vid-btn" data-id="${item.id}">Watch Video</button>` : ''}
@@ -1041,8 +1183,9 @@ function initPublicPage() {
         if (copyBtn) {
             const item = allQuestions.find(q => q.id === copyBtn.dataset.id);
             if (item) {
+                const uni = getItemUniversity(item);
                 try {
-                    await navigator.clipboard.writeText(`PorashonaX — Not Official, Just Essential\n${item.subject} (${item.semester || ''})\n\nQ: ${item.question}\n\nAns:\n${item.answer}`);
+                    await navigator.clipboard.writeText(`PorashonaX — Not Official, Just Essential\n${uni} • ${item.stream || ''} • ${item.subject} (${item.semester || ''})\n\nQ: ${item.question}\n\nAns:\n${item.answer}`);
                     showToast('Q&A copied to clipboard!');
                 } catch { showToast('Clipboard blocked'); }
             }
@@ -1156,7 +1299,7 @@ function initPublicPage() {
         ctx.fillText('NOT OFFICIAL, JUST ESSENTIAL', 88, 206);
         setTracking('0px');
 
-        const pillText = [item.stream, item.subject, item.semester, item.paper_type].filter(Boolean).join('  •  ');
+        const pillText = [getItemUniversity(item), item.stream, item.subject, item.semester, item.paper_type].filter(Boolean).join('  •  ');
         ctx.font = '700 26px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
         const pillWidth = Math.min(W - 172, ctx.measureText(pillText).width + 68);
         ctx.fillStyle = 'rgba(59, 130, 246, 0.28)';
@@ -1221,7 +1364,7 @@ function initPublicPage() {
         showToast('Story Card PNG downloaded!');
     });
 
-    // Filter Controls
+    // Q&A Filter Controls
     on(searchInput, 'input', renderQaSection);
     on(subjectFilter, 'change', () => { populateChapters(); renderDeptStrip(); renderQaSection(); });
     on(semesterFilter, 'change', renderQaSection);
@@ -1239,19 +1382,30 @@ function initPublicPage() {
         onlyImportantBtn.classList.toggle('btn-gold', onlyImportant);
         renderQaSection();
     });
+    on(onlyUnrevisedBtn, 'click', () => {
+        onlyUnrevised = !onlyUnrevised;
+        onlyUnrevisedBtn.classList.toggle('btn-cyan-active', onlyUnrevised);
+        renderQaSection();
+    });
     on(onlyBookmarkedBtn, 'click', () => {
         onlyBookmarked = !onlyBookmarked;
         onlyBookmarkedBtn.classList.toggle('btn-cyan-active', onlyBookmarked);
         renderQaSection();
     });
+    on($('copyStudySheetBtn'), 'click', () => copyFilteredStudySheet(getFilteredQuestions()));
+
     on($('resetFiltersBtn'), 'click', () => {
+        activeUni = '';
         activeStream = '';
         activeStudyMode = '';
         [searchInput, subjectFilter, semesterFilter, paperTypeFilter, mediumFilter, chapterFilter, priorityFilter, studyModeFilter].forEach(el => { if (el) el.value = ''; });
         onlyImportant = false;
+        onlyUnrevised = false;
         onlyBookmarked = false;
         onlyImportantBtn?.classList.remove('btn-gold');
+        onlyUnrevisedBtn?.classList.remove('btn-cyan-active');
         onlyBookmarkedBtn?.classList.remove('btn-cyan-active');
+        syncUniPills();
         syncStreamPills();
         populateAllSubjectDropdowns();
         populateChapters();
@@ -1275,6 +1429,7 @@ function initPublicPage() {
     // ---------- PAGE 3: SUGGESTION DOWNLOADS ----------
     function getFilteredSuggestions() {
         const qText = ($('suggSearchInput')?.value || '').trim().toLowerCase();
+        const uni = $('suggUniFilter')?.value || '';
         const st = $('suggStreamFilter')?.value || '';
         const sub = $('suggSubjectFilter')?.value || '';
         const sem = $('suggSemesterFilter')?.value || '';
@@ -1284,7 +1439,8 @@ function initPublicPage() {
         const mode = $('suggStudyModeFilter')?.value || '';
 
         return allSuggestions.filter(item => {
-            if (st && !matchesUniversityFilter(item, st)) return false;
+            if (uni && !matchesUniversity(item, uni)) return false;
+            if (st && item.stream !== st) return false;
             if (mode && normalizeStudyMode(item.study_mode) !== mode) return false;
             if (sub && item.subject !== sub) return false;
             if (sem && item.semester !== sem) return false;
@@ -1292,7 +1448,8 @@ function initPublicPage() {
             if (cat && item.category !== cat) return false;
             if (med && item.medium !== med) return false;
             if (qText) {
-                const hay = `${item.title} ${item.stream} ${item.study_mode || ''} ${item.subject} ${item.semester} ${item.paper_type} ${item.category} ${item.exam_year} ${item.description}`.toLowerCase();
+                const itemUni = getItemUniversity(item);
+                const hay = `${itemUni} ${item.title} ${item.stream} ${item.study_mode || ''} ${item.subject} ${item.semester} ${item.paper_type} ${item.category} ${item.exam_year} ${item.description}`.toLowerCase();
                 if (!hay.includes(qText)) return false;
             }
             return true;
@@ -1301,12 +1458,18 @@ function initPublicPage() {
 
     function renderSuggestionsSection() {
         const items = getFilteredSuggestions();
+        const uni = $('suggUniFilter')?.value || '';
         const sub = $('suggSubjectFilter')?.value || '';
         const sem = $('suggSemesterFilter')?.value || '';
-        const matchingImp = allQuestions.filter(q => q.is_important && (!sub || q.subject === sub) && (!sem || q.semester === sem)).length;
+        const matchingImp = allQuestions.filter(q =>
+            q.is_important &&
+            (!uni || matchesUniversity(q, uni)) &&
+            (!sub || q.subject === sub) &&
+            (!sem || q.semester === sem)
+        ).length;
 
         if ($('autoPackDesc')) {
-            $('autoPackDesc').textContent = `${matchingImp} Important Q&A(s) ready to compile for ${sub || 'All Subjects'} (${sem || 'All Semesters'}).`;
+            $('autoPackDesc').textContent = `${matchingImp} Important Q&A(s) ready to compile for ${uni || 'All Universities'} • ${sub || 'All Subjects'} (${sem || 'All Semesters'}).`;
         }
         if (!suggestionsListEl) return;
 
@@ -1319,12 +1482,14 @@ function initPublicPage() {
 
         suggestionsListEl.innerHTML = items.map(item => {
             const isLocked = item.is_locked && !unlockedMap[item.id];
+            const itemUni = getItemUniversity(item);
             const mode = normalizeStudyMode(item.study_mode);
             const modeBadge = mode !== 'Exam' ? `<span class="badge badge-paper">${escapeHtml(mode)}</span>` : '';
             return `
             <article class="sugg-card ${item.is_featured ? 'featured' : ''}">
                 <div>
                     <div class="qa-meta">
+                        <span class="badge badge-uni">${escapeHtml(itemUni)}</span>
                         <span class="badge badge-stream">${escapeHtml(item.stream)}</span>
                         ${modeBadge}
                         <span class="badge badge-subject">${escapeHtml(item.subject)}</span>
@@ -1356,20 +1521,26 @@ function initPublicPage() {
         }).join('');
     }
 
-    ['suggSearchInput', 'suggStreamFilter', 'suggStudyModeFilter', 'suggSubjectFilter', 'suggSemesterFilter', 'suggPaperTypeFilter', 'suggCategoryFilter', 'suggMediumFilter'].forEach(id => {
+    ['suggSearchInput', 'suggUniFilter', 'suggStreamFilter', 'suggStudyModeFilter', 'suggSubjectFilter', 'suggSemesterFilter', 'suggPaperTypeFilter', 'suggCategoryFilter', 'suggMediumFilter'].forEach(id => {
         on($(id), id === 'suggSearchInput' ? 'input' : 'change', renderSuggestionsSection);
     });
     on($('resetSuggFiltersBtn'), 'click', () => {
-        ['suggSearchInput', 'suggStreamFilter', 'suggStudyModeFilter', 'suggSubjectFilter', 'suggSemesterFilter', 'suggPaperTypeFilter', 'suggCategoryFilter', 'suggMediumFilter'].forEach(id => {
+        ['suggSearchInput', 'suggUniFilter', 'suggStreamFilter', 'suggStudyModeFilter', 'suggSubjectFilter', 'suggSemesterFilter', 'suggPaperTypeFilter', 'suggCategoryFilter', 'suggMediumFilter'].forEach(id => {
             if ($(id)) $(id).value = '';
         });
         renderSuggestionsSection();
     });
 
     on($('autoExportImpPdfBtn'), 'click', () => {
+        const uni = $('suggUniFilter')?.value || '';
+        const st = $('suggStreamFilter')?.value || '';
         const sub = $('suggSubjectFilter')?.value || '';
         const sem = $('suggSemesterFilter')?.value || '';
-        if (subjectFilter) subjectFilter.value = sub;
+        activeUni = uni;
+        activeStream = st;
+        syncUniPills();
+        syncStreamPills();
+        populateAllSubjectDropdowns(sub);
         if (semesterFilter) semesterFilter.value = sem;
         onlyImportant = true;
         onlyImportantBtn?.classList.add('btn-gold');
@@ -1434,8 +1605,9 @@ function initPublicPage() {
         if (shareBtn) {
             const item = allSuggestions.find(s => s.id === shareBtn.dataset.id);
             if (!item) return;
-            const link = buildShareUrl('suggestions', { subject: item.subject, semester: item.semester });
-            const msg = `*PorashonaX* — _Not Official, Just Essential_\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})\nDownload: ${link}\nChannel: ${siteSettings.whatsapp_channel_url}`;
+            const uni = getItemUniversity(item);
+            const link = buildShareUrl('suggestions', { university: uni, subject: item.subject, semester: item.semester });
+            const msg = `*PorashonaX* — _Not Official, Just Essential_\n*${item.title}*\n${uni} | ${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})\nDownload: ${link}\nChannel: ${siteSettings.whatsapp_channel_url}`;
             try { await navigator.clipboard.writeText(msg); showToast('Share message copied!'); }
             catch { showToast('Clipboard blocked'); }
             return;
@@ -1446,6 +1618,7 @@ function initPublicPage() {
             const item = allSuggestions.find(s => s.id === flagBtn.dataset.id);
             if (!item) return;
             if ($('reqType')) $('reqType').value = 'error_report';
+            if ($('reqUni')) $('reqUni').value = getItemUniversity(item);
             if ($('reqStream')) $('reqStream').value = item.stream || 'B.A.';
             if ($('reqSubject')) $('reqSubject').value = item.subject;
             if ($('reqSemester')) $('reqSemester').value = item.semester || 'Sem 1';
@@ -1496,12 +1669,14 @@ function initPublicPage() {
 
     // ---------- PAGE 4: MCQ PRACTICE ARENA ----------
     function getFilteredMcqs() {
+        const uni = $('mcqUniFilter')?.value || '';
         const st = $('mcqStreamFilter')?.value || '';
         const sub = $('mcqSubjectFilter')?.value || '';
         const sem = $('mcqSemesterFilter')?.value || '';
         const med = $('mcqMediumFilter')?.value || '';
         return allMcqs.filter(m =>
-            (!st || matchesUniversityFilter(m, st)) &&
+            (!uni || matchesUniversity(m, uni)) &&
+            (!st || m.stream === st) &&
             (!sub || m.subject === sub) &&
             (!sem || m.semester === sem) &&
             (!med || m.medium === med)
@@ -1513,7 +1688,7 @@ function initPublicPage() {
         if ($('mcqPoolNote')) $('mcqPoolNote').textContent = `${pool.length} MCQs available`;
     }
 
-    ['mcqStreamFilter', 'mcqSubjectFilter', 'mcqSemesterFilter', 'mcqMediumFilter'].forEach(id => {
+    ['mcqUniFilter', 'mcqStreamFilter', 'mcqSubjectFilter', 'mcqSemesterFilter', 'mcqMediumFilter'].forEach(id => {
         on($(id), 'change', updateMcqPoolInfo);
     });
 
@@ -1527,11 +1702,13 @@ function initPublicPage() {
         const q = mcqSession[mcqIdx];
         if (!q) return finishMcqQuiz();
         mcqAnswered = false;
+        const uni = getItemUniversity(q);
 
         if ($('mcqProgressText')) $('mcqProgressText').textContent = `Question ${mcqIdx + 1} of ${mcqSession.length}`;
         if ($('mcqScoreLive')) $('mcqScoreLive').textContent = `Score: ${mcqScore}`;
         if ($('mcqMetaTags')) {
             $('mcqMetaTags').innerHTML = `
+                <span class="badge badge-uni">${escapeHtml(uni)}</span>
                 <span class="badge badge-stream">${escapeHtml(q.stream)}</span>
                 <span class="badge badge-subject">${escapeHtml(q.subject)}</span>
                 <span class="badge badge-paper">${escapeHtml(q.semester)} • ${escapeHtml(q.paper_type)}</span>
@@ -1658,15 +1835,17 @@ function initPublicPage() {
         const el = $('cheatsList');
         if (!el) return;
         const qText = ($('cheatSearchInput')?.value || '').trim().toLowerCase();
+        const uni = $('cheatUniFilter')?.value || '';
         const st = $('cheatStreamFilter')?.value || '';
         const sub = $('cheatSubjectFilter')?.value || '';
         const sem = $('cheatSemesterFilter')?.value || '';
 
         const filtered = allCheatsheets.filter(c =>
-            (!st || matchesUniversityFilter(c, st)) &&
+            (!uni || matchesUniversity(c, uni)) &&
+            (!st || c.stream === st) &&
             (!sub || c.subject === sub) &&
             (!sem || c.semester === sem) &&
-            (!qText || `${c.title} ${c.subject} ${c.description}`.toLowerCase().includes(qText))
+            (!qText || `${getItemUniversity(c)} ${c.title} ${c.subject} ${c.description}`.toLowerCase().includes(qText))
         );
 
         if (filtered.length === 0) {
@@ -1676,11 +1855,13 @@ function initPublicPage() {
 
         el.innerHTML = filtered.map(c => {
             const img = sanitizeUrl(c.image_url, true);
+            const itemUni = getItemUniversity(c);
             return `
             <article class="sugg-card">
                 <div>
                     ${img ? `<img class="cheat-thumb" src="${escapeHtml(img)}" alt="${escapeHtml(c.title)}" data-id="${c.id}" loading="lazy" />` : ''}
                     <div class="qa-meta" style="margin-top:12px;">
+                        <span class="badge badge-uni">${escapeHtml(itemUni)}</span>
                         <span class="badge badge-stream">${escapeHtml(c.stream)}</span>
                         <span class="badge badge-subject">${escapeHtml(c.subject)}</span>
                         <span class="badge badge-paper">${escapeHtml(c.semester)}</span>
@@ -1696,7 +1877,7 @@ function initPublicPage() {
         }).join('');
     }
 
-    ['cheatSearchInput', 'cheatStreamFilter', 'cheatSubjectFilter', 'cheatSemesterFilter'].forEach(id => {
+    ['cheatSearchInput', 'cheatUniFilter', 'cheatStreamFilter', 'cheatSubjectFilter', 'cheatSemesterFilter'].forEach(id => {
         on($(id), id === 'cheatSearchInput' ? 'input' : 'change', renderCheatsheets);
     });
 
@@ -1880,12 +2061,18 @@ function initPublicPage() {
     function renderSyllabusTracker() {
         const el = $('syllabusList');
         if (!el) return;
+        const uni = $('sylUniFilter')?.value || '';
         const st = $('sylStreamFilter')?.value || '';
         const sub = $('sylSubjectFilter')?.value || '';
         const sem = $('sylSemesterFilter')?.value || '';
 
         const filtered = allSyllabus
-            .filter(u => (!st || matchesUniversityFilter(u, st)) && (!sub || u.subject === sub) && (!sem || u.semester === sem))
+            .filter(u =>
+                (!uni || matchesUniversity(u, uni)) &&
+                (!st || u.stream === st) &&
+                (!sub || u.subject === sub) &&
+                (!sem || u.semester === sem)
+            )
             .sort((a, b) => (a.unit_number || 1) - (b.unit_number || 1));
 
         const doneCount = filtered.filter(u => syllabusDoneIds.has(u.id)).length;
@@ -1900,11 +2087,13 @@ function initPublicPage() {
 
         el.innerHTML = filtered.map(u => {
             const done = syllabusDoneIds.has(u.id);
+            const itemUni = getItemUniversity(u);
             return `
             <label class="syllabus-unit-card ${done ? 'done' : ''}" style="cursor:pointer;">
                 <input type="checkbox" class="syl-cb" data-id="${u.id}" ${done ? 'checked' : ''} style="width:19px; height:19px; margin-top:3px; flex-shrink:0;" />
                 <div style="flex:1;">
                     <div class="qa-meta" style="margin-bottom:5px;">
+                        <span class="badge badge-uni">${escapeHtml(itemUni)}</span>
                         <span class="badge badge-stream">${escapeHtml(u.stream)}</span>
                         <span class="badge badge-subject">${escapeHtml(u.subject)}</span>
                         <span class="badge badge-paper">${escapeHtml(u.semester)} • ${escapeHtml(u.paper_type)}</span>
@@ -1917,7 +2106,7 @@ function initPublicPage() {
         }).join('');
     }
 
-    ['sylStreamFilter', 'sylSubjectFilter', 'sylSemesterFilter'].forEach(id => {
+    ['sylUniFilter', 'sylStreamFilter', 'sylSubjectFilter', 'sylSemesterFilter'].forEach(id => {
         on($(id), 'change', renderSyllabusTracker);
     });
     on($('syllabusList'), 'change', (e) => {
@@ -1969,13 +2158,16 @@ function initPublicPage() {
         const item = rapidList[rapidIndex];
         if (!item) return;
         const wordCount = countWords(item.answer);
+        const uni = getItemUniversity(item);
+        const mode = normalizeStudyMode(item.study_mode);
         if ($('rapidCounter')) $('rapidCounter').textContent = `${rapidIndex + 1} / ${rapidList.length}`;
         if ($('rapidMeta')) {
             $('rapidMeta').innerHTML = `
+                <span class="badge badge-uni">${escapeHtml(uni)}</span>
                 <span class="badge badge-stream">${escapeHtml(item.stream || '')}</span>
                 <span class="badge badge-subject">${escapeHtml(item.subject)}</span>
                 <span class="badge badge-paper">${escapeHtml(item.semester || '')}</span>
-                <span class="badge badge-tag">${wordCount} ${wordCount === 1 ? 'Word' : 'Words'}</span>
+                <span class="badge badge-tag">${wordCount} ${wordCount === 1 ? 'Word' : 'Words'} • ${escapeHtml(estimateMarksTier(wordCount, mode))}</span>
                 ${item.priority === 'sure_shot' ? '<span class="badge badge-sureshot">Sure-Shot</span>' : '<span class="badge badge-important">★ Important</span>'}`;
         }
         if ($('rapidQuestion')) $('rapidQuestion').textContent = item.question;
@@ -2032,7 +2224,11 @@ function initPublicPage() {
         const sem = $('mockSemester')?.value || '';
         const count = parseInt($('mockCount')?.value || '8', 10);
         const mins = parseInt($('mockDuration')?.value || '30', 10);
-        const pool = allQuestions.filter(q => (!sub || q.subject === sub) && (!sem || q.semester === sem));
+        const pool = allQuestions.filter(q =>
+            (!activeUni || matchesUniversity(q, activeUni)) &&
+            (!sub || q.subject === sub) &&
+            (!sem || q.semester === sem)
+        );
         if (pool.length === 0) return showToast('No questions found for that Subject/Semester');
 
         const shuffled = [...pool];
@@ -2042,13 +2238,16 @@ function initPublicPage() {
         }
         const picked = shuffled.slice(0, Math.min(count, shuffled.length));
 
-        if ($('mockPaperTitle')) $('mockPaperTitle').textContent = `PorashonaX Mock — ${sub || 'All Subjects'} (${sem || 'All Semesters'})`;
+        if ($('mockPaperTitle')) $('mockPaperTitle').textContent = `PorashonaX Mock — ${activeUni || 'CU/VU/NSOU'} • ${sub || 'All Subjects'} (${sem || 'All Semesters'})`;
         if ($('mockQuestionsList')) {
             $('mockQuestionsList').innerHTML = picked.map((q, idx) => {
                 const wc = countWords(q.answer);
+                const uni = getItemUniversity(q);
+                const mode = normalizeStudyMode(q.study_mode);
                 return `
                 <div class="mock-q-item">
                     <div class="qa-meta">
+                        <span class="badge badge-uni">${escapeHtml(uni)}</span>
                         <span class="badge badge-subject">${escapeHtml(q.subject)}</span>
                         <span class="badge badge-chapter">${escapeHtml(q.chapter)}</span>
                         ${q.marks ? `<span class="badge badge-tag">${escapeHtml(q.marks)}</span>` : ''}
@@ -2056,7 +2255,10 @@ function initPublicPage() {
                     <div class="qa-question" style="font-size:1rem; margin-bottom:10px;"><span class="q-num">Q${idx + 1}.</span>${escapeHtml(q.question)}</div>
                     <button class="btn btn-sm mock-reveal-btn" data-idx="${idx}">Check Model Answer</button>
                     <div class="qa-answer-box hidden" id="mock-ans-${idx}" style="margin-top:10px;">
-                        <div style="margin-bottom:6px;"><span class="badge badge-tag">${wc} ${wc === 1 ? 'Word' : 'Words'}</span></div>
+                        <div style="margin-bottom:6px; display:flex; gap:6px; flex-wrap:wrap;">
+                            <span class="badge badge-tag">${wc} ${wc === 1 ? 'Word' : 'Words'}</span>
+                            <span class="badge badge-paper">${escapeHtml(estimateMarksTier(wc, mode))}</span>
+                        </div>
                         <div class="qa-answer-text">${escapeHtml(q.answer)}</div>
                     </div>
                 </div>`;
@@ -2089,6 +2291,7 @@ function initPublicPage() {
 
     function openRequestModal() {
         closeMobileMenu();
+        if ($('reqUni') && activeUni) $('reqUni').value = activeUni;
         if ($('reqStream') && activeStream) $('reqStream').value = activeStream;
         if ($('reqSubject') && subjectFilter?.value) $('reqSubject').value = subjectFilter.value;
         if ($('reqSemester') && semesterFilter?.value) $('reqSemester').value = semesterFilter.value;
@@ -2107,6 +2310,7 @@ function initPublicPage() {
         try {
             const res = await portalPost('submit_request', {
                 request_type: $('reqType')?.value || 'suggestion',
+                university: $('reqUni')?.value || 'CU',
                 stream: $('reqStream')?.value || 'B.A.',
                 subject: $('reqSubject')?.value || '',
                 semester: $('reqSemester')?.value || 'Sem 1',
@@ -2157,6 +2361,7 @@ function initPublicPage() {
             const saved = loadSavedSetup() || {};
             const params = new URLSearchParams(window.location.search);
 
+            activeUni = params.get('university') || params.get('uni') || saved.university || '';
             activeStream = params.get('stream') ?? saved.stream ?? '';
             activeStudyMode = params.get('study_mode') ?? saved.studyMode ?? '';
             if (studyModeFilter) studyModeFilter.value = activeStudyMode;
@@ -2166,6 +2371,7 @@ function initPublicPage() {
             if (searchInput && params.get('q')) searchInput.value = params.get('q');
             if (params.get('important') === 'true') { onlyImportant = true; onlyImportantBtn?.classList.add('btn-gold'); }
 
+            syncUniPills();
             syncStreamPills();
             populateAllSubjectDropdowns(params.get('subject') || saved.subject || '');
             populateChapters(params.get('chapter') || '');
@@ -2176,6 +2382,9 @@ function initPublicPage() {
             const requestedPage = params.get('page') || (params.get('view') === 'suggestions' ? 'suggestions' : '');
             if (requestedPage && PAGE_IDS.includes(requestedPage)) {
                 if (requestedPage === 'suggestions') {
+                    if ($('suggUniFilter') && (params.get('university') || params.get('uni'))) {
+                        $('suggUniFilter').value = params.get('university') || params.get('uni');
+                    }
                     if ($('suggSubjectFilter') && params.get('subject')) $('suggSubjectFilter').value = params.get('subject');
                     if ($('suggSemesterFilter') && params.get('semester')) $('suggSemesterFilter').value = params.get('semester');
                 }
@@ -2227,6 +2436,11 @@ function initAdminPage() {
     function showLoginError(msg) { if (loginError) { loginError.textContent = msg; loginError.classList.remove('hidden'); } }
     function hideLoginError() { loginError?.classList.add('hidden'); }
     function showLogin() { dashboardView?.classList.add('hidden'); loginView?.classList.remove('hidden'); }
+
+    function refreshAnswerWordHint() {
+        const ansEl = $('answer');
+        if (ansEl) ansEl.dispatchEvent(new Event('input'));
+    }
 
     async function safeAdminCall(action, payload = {}) {
         try {
@@ -2400,7 +2614,8 @@ function initAdminPage() {
 
     async function copyWhatsAppPost(type, item) {
         const base = `${window.location.origin}${window.location.pathname.replace(/admin\.html.*$/i, 'index.html')}`;
-        const params = new URLSearchParams({ page: type === 'suggestion' ? 'suggestions' : 'qa' });
+        const uni = getItemUniversity(item);
+        const params = new URLSearchParams({ page: type === 'suggestion' ? 'suggestions' : 'qa', university: uni });
         if (item.stream) params.set('stream', item.stream);
         if (item.subject) params.set('subject', item.subject);
         if (item.semester) params.set('semester', item.semester);
@@ -2408,8 +2623,8 @@ function initAdminPage() {
         const wa = siteSettings.whatsapp_channel_url || DEFAULT_WHATSAPP_CHANNEL;
 
         const text = type === 'suggestion'
-            ? `*NEW SUGGESTION PDF — PorashonaX*\n_Not Official, Just Essential_\n\n*${item.title}*\n${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})${item.unlock_code ? `\nUnlock Code: *${item.unlock_code}*` : ''}\nDownload: ${link}\nChannel: ${wa}`
-            : `*NEW Q&A — PorashonaX*\n_Not Official, Just Essential_\n\n*${item.subject}* (${item.stream} • ${item.semester} • ${item.paper_type})\nUnit: ${item.chapter}\nQ: ${item.question.slice(0, 140)}...\nRead Answer: ${link}\nChannel: ${wa}`;
+            ? `*NEW SUGGESTION PDF — PorashonaX*\n_Not Official, Just Essential_\n\n*${item.title}*\n${uni} | ${item.stream} | ${item.subject} | ${item.semester} (${item.paper_type})${item.unlock_code ? `\nUnlock Code: *${item.unlock_code}*` : ''}\nDownload: ${link}\nChannel: ${wa}`
+            : `*NEW Q&A — PorashonaX*\n_Not Official, Just Essential_\n\n*${item.subject}* (${uni} • ${item.stream} • ${item.semester} • ${item.paper_type})\nUnit: ${item.chapter}\nQ: ${item.question.slice(0, 140)}...\nRead Answer: ${link}\nChannel: ${wa}`;
 
         try { await navigator.clipboard.writeText(text); showToast('Announcement copied for channel!'); }
         catch { showToast('Clipboard blocked'); }
@@ -2430,31 +2645,38 @@ function initAdminPage() {
         if (!listEl) return;
 
         const query = ($('adminSearch')?.value || '').trim().toLowerCase();
+        const uniFilter = $('adminUniFilter')?.value || '';
         const mode = $('adminFilter')?.value || 'all';
         const filtered = allItems.filter(item => {
+            if (uniFilter && !matchesUniversity(item, uniFilter)) return false;
             if (mode === 'important' && !item.is_important) return false;
             if (mode === 'sure_shot' && item.priority !== 'sure_shot') return false;
+            if (mode === 'assignment' && normalizeStudyMode(item.study_mode) !== 'Assignment') return false;
+            if (mode === 'pcp' && normalizeStudyMode(item.study_mode) !== 'PCP') return false;
             if (mode === 'draft' && item.is_published) return false;
-            if (query && !`${item.stream} ${item.study_mode || ''} ${item.subject} ${item.semester} ${item.chapter} ${item.question} ${item.answer}`.toLowerCase().includes(query)) return false;
+            if (query && !`${getItemUniversity(item)} ${item.stream} ${item.study_mode || ''} ${item.subject} ${item.semester} ${item.chapter} ${item.question} ${item.answer}`.toLowerCase().includes(query)) return false;
             return true;
         });
 
         listEl.innerHTML = filtered.length === 0
             ? '<p style="color:var(--muted); text-align:center; padding:26px;">No matching Q&As.</p>'
             : filtered.map(item => {
+                const uni = getItemUniversity(item);
                 const sMode = normalizeStudyMode(item.study_mode);
+                const wc = countWords(item.answer);
                 return `
             <div class="admin-qa-item ${item.is_important ? 'important-row' : ''}">
                 <div style="display:flex; align-items:flex-start; gap:10px;">
                     <input type="checkbox" class="qa-bulk-cb" data-id="${item.id}" ${selectedQaIds.has(item.id) ? 'checked' : ''} style="width:17px; height:17px; margin-top:3px; cursor:pointer;" />
                     <div style="flex:1; min-width:0;">
                         <div class="tags">
+                            <span class="tag tag-uni">${escapeHtml(uni)}</span>
                             <span class="tag">${escapeHtml(item.stream)}</span>
                             ${sMode !== 'Exam' ? `<span class="tag tag-high">${escapeHtml(sMode)}</span>` : ''}
                             <span class="tag tag-sub">${escapeHtml(item.subject)}</span>
                             <span class="tag tag-green">${escapeHtml(item.semester)} • ${escapeHtml(item.paper_type)}</span>
                             <span class="tag tag-chap">${escapeHtml(item.chapter)}</span>
-                            <span class="tag">${countWords(item.answer)} Words</span>
+                            <span class="tag">${wc} Words • ${escapeHtml(estimateMarksTier(wc, sMode))}</span>
                             ${item.video_url ? '<span class="tag tag-sureshot">Video</span>' : ''}
                             ${item.priority === 'sure_shot' ? '<span class="tag tag-sureshot">Sure-Shot</span>' : ''}
                             ${!item.is_published ? '<span class="tag tag-draft">DRAFT</span>' : ''}
@@ -2501,11 +2723,13 @@ function initAdminPage() {
     function resetQaForm() {
         $('qaForm')?.reset();
         if ($('editId')) $('editId').value = '';
+        if ($('university')) $('university').value = 'CU';
         if ($('studyMode')) $('studyMode').value = 'Exam';
         if ($('isPublished')) $('isPublished').checked = true;
         if ($('formHeading')) $('formHeading').textContent = 'Upload New Q&A';
         $('cancelEditBtn')?.classList.add('hidden');
         updateImagePreview('');
+        refreshAnswerWordHint();
     }
     on($('cancelEditBtn'), 'click', resetQaForm);
 
@@ -2517,6 +2741,7 @@ function initAdminPage() {
             const editId = $('editId')?.value || null;
             const res = await safeAdminCall('save_question', {
                 id: editId,
+                university: $('university')?.value || 'CU',
                 stream: $('stream')?.value || 'B.A.',
                 study_mode: $('studyMode')?.value || 'Exam',
                 subject: $('subject')?.value || '',
@@ -2576,6 +2801,7 @@ function initAdminPage() {
             const i = allItems.find(x => x.id === editBtn.dataset.id);
             if (!i) return;
             if ($('editId')) $('editId').value = i.id;
+            if ($('university')) $('university').value = getItemUniversity(i);
             if ($('stream')) $('stream').value = i.stream || 'B.A.';
             if ($('studyMode')) $('studyMode').value = normalizeStudyMode(i.study_mode);
             if ($('subject')) $('subject').value = i.subject;
@@ -2596,6 +2822,7 @@ function initAdminPage() {
             if ($('isPublished')) $('isPublished').checked = !!i.is_published;
             if ($('formHeading')) $('formHeading').textContent = 'Editing Q&A';
             $('cancelEditBtn')?.classList.remove('hidden');
+            refreshAnswerWordHint();
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }
@@ -2610,6 +2837,7 @@ function initAdminPage() {
         }
     });
     on($('adminSearch'), 'input', renderAdminQaList);
+    on($('adminUniFilter'), 'change', renderAdminQaList);
     on($('adminFilter'), 'change', renderAdminQaList);
 
     // ---------- TAB 2: SUGGESTION DOWNLOADS + SECURE UPLOAD ----------
@@ -2622,6 +2850,7 @@ function initAdminPage() {
         if (st) st.textContent = 'Uploading PDF securely...';
         try {
             const url = await adminUploadFile(file, 'pdf', adminToken, {
+                university: $('suggUni')?.value || 'CU',
                 stream: $('suggStream')?.value || '',
                 studyMode: $('suggStudyMode')?.value || 'Exam'
             });
@@ -2644,14 +2873,20 @@ function initAdminPage() {
         if (!el) return;
 
         const q = ($('suggAdminSearch')?.value || '').trim().toLowerCase();
-        const filtered = allSuggestions.filter(s => !q || `${s.title} ${s.study_mode || ''} ${s.subject} ${s.stream} ${s.semester}`.toLowerCase().includes(q));
+        const uniFilter = $('suggAdminUniFilter')?.value || '';
+        const filtered = allSuggestions.filter(s =>
+            (!uniFilter || matchesUniversity(s, uniFilter)) &&
+            (!q || `${getItemUniversity(s)} ${s.title} ${s.study_mode || ''} ${s.subject} ${s.stream} ${s.semester}`.toLowerCase().includes(q))
+        );
         el.innerHTML = filtered.length === 0
             ? '<p style="color:var(--muted); text-align:center; padding:26px;">No suggestion packs yet.</p>'
             : filtered.map(s => {
+                const uni = getItemUniversity(s);
                 const sMode = normalizeStudyMode(s.study_mode);
                 return `
             <div class="admin-qa-item ${s.is_featured ? 'important-row' : ''}">
                 <div class="tags">
+                    <span class="tag tag-uni">${escapeHtml(uni)}</span>
                     <span class="tag">${escapeHtml(s.stream)}</span>
                     ${sMode !== 'Exam' ? `<span class="tag tag-high">${escapeHtml(sMode)}</span>` : ''}
                     <span class="tag tag-sub">${escapeHtml(s.subject)}</span>
@@ -2675,11 +2910,12 @@ function initAdminPage() {
     function resetSuggForm() {
         $('suggForm')?.reset();
         if ($('suggEditId')) $('suggEditId').value = '';
+        if ($('suggUni')) $('suggUni').value = 'CU';
         if ($('suggStudyMode')) $('suggStudyMode').value = 'Exam';
         if ($('suggYear')) $('suggYear').value = '2026';
         if ($('suggPublished')) $('suggPublished').checked = true;
         if ($('suggUploadStatus')) $('suggUploadStatus').textContent = '';
-        if ($('suggFormHeading')) $('suggFormHeading').textContent = 'Add Suggestion PDF';
+        if ($('suggFormHeading')) $('suggFormHeading').textContent = 'Add Suggestion / Assignment PDF';
         $('suggCancelBtn')?.classList.add('hidden');
     }
     on($('suggCancelBtn'), 'click', resetSuggForm);
@@ -2693,6 +2929,7 @@ function initAdminPage() {
             const res = await safeAdminCall('save_suggestion', {
                 id: editId,
                 title: $('suggTitle')?.value || '',
+                university: $('suggUni')?.value || 'CU',
                 stream: $('suggStream')?.value || 'B.A.',
                 study_mode: $('suggStudyMode')?.value || 'Exam',
                 subject: $('suggSubject')?.value || '',
@@ -2738,6 +2975,7 @@ function initAdminPage() {
             if (!s) return;
             if ($('suggEditId')) $('suggEditId').value = s.id;
             if ($('suggTitle')) $('suggTitle').value = s.title;
+            if ($('suggUni')) $('suggUni').value = getItemUniversity(s);
             if ($('suggStream')) $('suggStream').value = s.stream;
             if ($('suggStudyMode')) $('suggStudyMode').value = normalizeStudyMode(s.study_mode);
             if ($('suggSubject')) $('suggSubject').value = s.subject;
@@ -2763,18 +3001,24 @@ function initAdminPage() {
         }
     });
     on($('suggAdminSearch'), 'input', renderAdminSuggList);
+    on($('suggAdminUniFilter'), 'change', renderAdminSuggList);
 
     // ---------- TAB 3: MCQ MANAGER ----------
     function renderAdminMcqList() {
         const el = $('adminMcqList');
         if (!el) return;
         const q = ($('mcqAdminSearch')?.value || '').trim().toLowerCase();
-        const filtered = allMcqs.filter(m => !q || `${m.subject} ${m.question} ${m.chapter}`.toLowerCase().includes(q));
+        const uniFilter = $('mcqAdminUniFilter')?.value || '';
+        const filtered = allMcqs.filter(m =>
+            (!uniFilter || matchesUniversity(m, uniFilter)) &&
+            (!q || `${getItemUniversity(m)} ${m.subject} ${m.question} ${m.chapter}`.toLowerCase().includes(q))
+        );
         el.innerHTML = filtered.length === 0
             ? '<p style="color:var(--muted); text-align:center; padding:26px;">No MCQs uploaded yet.</p>'
             : filtered.map(m => `
             <div class="admin-qa-item">
                 <div class="tags">
+                    <span class="tag tag-uni">${escapeHtml(getItemUniversity(m))}</span>
                     <span class="tag">${escapeHtml(m.stream)}</span>
                     <span class="tag tag-sub">${escapeHtml(m.subject)}</span>
                     <span class="tag tag-green">${escapeHtml(m.semester)} • ${escapeHtml(m.paper_type)}</span>
@@ -2794,6 +3038,7 @@ function initAdminPage() {
         try {
             const res = await safeAdminCall('save_mcq', {
                 id: $('mcqEditId')?.value || null,
+                university: $('mcqAdmUni')?.value || 'CU',
                 stream: $('mcqAdmStream')?.value || 'Common Papers',
                 subject: $('mcqAdmSubject')?.value || '',
                 semester: $('mcqAdmSemester')?.value || 'Sem 1',
@@ -2812,6 +3057,7 @@ function initAdminPage() {
             if (!res.success) return showToast(res.error || 'MCQ save failed');
             $('mcqForm')?.reset();
             if ($('mcqEditId')) $('mcqEditId').value = '';
+            if ($('mcqAdmUni')) $('mcqAdmUni').value = 'CU';
             if ($('mcqPublished')) $('mcqPublished').checked = true;
             showToast('MCQ saved!');
             await fetchAllAdminData();
@@ -2824,6 +3070,7 @@ function initAdminPage() {
             const m = allMcqs.find(x => x.id === editBtn.dataset.id);
             if (!m) return;
             if ($('mcqEditId')) $('mcqEditId').value = m.id;
+            if ($('mcqAdmUni')) $('mcqAdmUni').value = getItemUniversity(m);
             if ($('mcqAdmStream')) $('mcqAdmStream').value = m.stream;
             if ($('mcqAdmSubject')) $('mcqAdmSubject').value = m.subject;
             if ($('mcqAdmSemester')) $('mcqAdmSemester').value = m.semester;
@@ -2847,6 +3094,7 @@ function initAdminPage() {
         }
     });
     on($('mcqAdminSearch'), 'input', renderAdminMcqList);
+    on($('mcqAdminUniFilter'), 'change', renderAdminMcqList);
 
     // ---------- TAB 4: CHEAT-SHEETS, SYLLABUS, POLLS & GUIDES ----------
     on($('cheatImgFileInput'), 'change', async (e) => {
@@ -2857,6 +3105,7 @@ function initAdminPage() {
         if (st) st.textContent = 'Uploading image securely...';
         try {
             const url = await adminUploadFile(file, 'cheatsheet', adminToken, {
+                university: $('cheatUni')?.value || 'CU',
                 stream: $('cheatStream')?.value || ''
             });
             if ($('cheatImgUrl')) $('cheatImgUrl').value = url;
@@ -2874,7 +3123,7 @@ function initAdminPage() {
                 ? '<p style="color:var(--muted);">No cheat-sheets yet.</p>'
                 : allCheatsheets.map(c => `
                 <div class="admin-qa-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                    <div><strong>${escapeHtml(c.title)}</strong> <span class="tag tag-sub">${escapeHtml(c.subject)} • ${escapeHtml(c.semester)}</span></div>
+                    <div><span class="tag tag-uni">${escapeHtml(getItemUniversity(c))}</span> <strong>${escapeHtml(c.title)}</strong> <span class="tag tag-sub">${escapeHtml(c.subject)} • ${escapeHtml(c.semester)}</span></div>
                     <button class="btn btn-sm btn-danger cheat-del-btn" data-id="${c.id}">Delete</button>
                 </div>`).join('');
         }
@@ -2883,7 +3132,7 @@ function initAdminPage() {
                 ? '<p style="color:var(--muted);">No syllabus units yet.</p>'
                 : allSyllabus.map(u => `
                 <div class="admin-qa-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                    <div><strong>${escapeHtml(u.subject)} (${escapeHtml(u.semester)}) — Unit ${u.unit_number}: ${escapeHtml(u.unit_title)}</strong></div>
+                    <div><span class="tag tag-uni">${escapeHtml(getItemUniversity(u))}</span> <strong>${escapeHtml(u.subject)} (${escapeHtml(u.semester)}) — Unit ${u.unit_number}: ${escapeHtml(u.unit_title)}</strong></div>
                     <button class="btn btn-sm btn-danger syl-del-btn" data-id="${u.id}">Delete</button>
                 </div>`).join('');
         }
@@ -2911,6 +3160,7 @@ function initAdminPage() {
         try {
             const res = await safeAdminCall('save_cheatsheet', {
                 title: $('cheatTitle')?.value || '',
+                university: $('cheatUni')?.value || 'CU',
                 stream: $('cheatStream')?.value || 'B.A.',
                 subject: $('cheatSubject')?.value || '',
                 semester: $('cheatSemester')?.value || 'Sem 1',
@@ -2936,6 +3186,7 @@ function initAdminPage() {
         e.preventDefault();
         try {
             const res = await safeAdminCall('save_syllabus', {
+                university: $('sylAdmUni')?.value || 'CU',
                 stream: $('sylAdmStream')?.value || 'B.A.',
                 subject: $('sylAdmSubject')?.value || '',
                 semester: $('sylAdmSemester')?.value || 'Sem 1',
@@ -3002,13 +3253,19 @@ function initAdminPage() {
     function renderAdminInbox() {
         const el = $('adminReqList');
         if (!el) return;
+        const uniFilter = $('adminReqUniFilter')?.value || '';
         const filter = $('adminReqFilter')?.value || 'all';
-        const filtered = allRequests.filter(r => filter === 'all' || r.status === filter);
+        const filtered = allRequests.filter(r =>
+            (!uniFilter || matchesUniversity(r, uniFilter)) &&
+            (filter === 'all' || r.status === filter)
+        );
         el.innerHTML = filtered.length === 0
             ? '<p style="color:var(--muted); text-align:center; padding:26px;">No requests in this view.</p>'
             : filtered.map(r => `
             <div class="admin-qa-item ${r.status === 'pending' ? 'important-row' : ''}">
                 <div class="tags">
+                    <span class="tag tag-uni">${escapeHtml(getItemUniversity(r))}</span>
+                    <span class="tag">${escapeHtml(r.stream || '')}</span>
                     <span class="tag ${r.request_type === 'error_report' ? 'tag-sureshot' : 'tag-chap'}">${r.request_type === 'error_report' ? 'Error Report' : 'Suggestion Request'}</span>
                     <span class="tag tag-sub">${escapeHtml(r.subject)}</span>
                     <span class="tag tag-green">${escapeHtml(r.semester)}</span>
@@ -3022,6 +3279,7 @@ function initAdminPage() {
                 </div>
             </div>`).join('');
     }
+    on($('adminReqUniFilter'), 'change', renderAdminInbox);
     on($('adminReqFilter'), 'change', renderAdminInbox);
     on($('adminReqList'), 'click', async (e) => {
         const stBtn = e.target.closest('.req-status-btn');
@@ -3050,21 +3308,21 @@ function initAdminPage() {
         if ($('adminDeptList')) {
             $('adminDeptList').innerHTML = allDepartments.map(d => `
                 <div class="admin-qa-item" style="display:flex; justify-content:space-between; align-items:center;">
-                    <div>${escapeHtml(d.icon || '📚')} <strong>${escapeHtml(d.name)}</strong> <span class="tag tag-sub">${escapeHtml(d.stream)}</span></div>
+                    <div><span class="tag tag-uni">${escapeHtml(getItemUniversity(d))}</span> ${escapeHtml(d.icon || '📚')} <strong>${escapeHtml(d.name)}</strong> <span class="tag tag-sub">${escapeHtml(d.stream)}</span></div>
                     <button class="btn btn-sm btn-danger dept-del-btn" data-id="${d.id}">✕</button>
                 </div>`).join('');
         }
         if ($('adminCountdownList')) {
             $('adminCountdownList').innerHTML = allCountdowns.map(c => `
                 <div class="admin-qa-item" style="display:flex; justify-content:space-between; align-items:center;">
-                    <div><strong>${escapeHtml(c.title)}</strong> <div style="font-size:0.78rem; color:var(--muted);">${new Date(c.exam_date).toLocaleString()}</div></div>
+                    <div><strong>${escapeHtml(c.title)}</strong> <span class="tag tag-uni">${escapeHtml(c.university || 'All Universities')}</span><div style="font-size:0.78rem; color:var(--muted);">${new Date(c.exam_date).toLocaleString()}</div></div>
                     <button class="btn btn-sm btn-danger cd-del-btn" data-id="${c.id}">✕</button>
                 </div>`).join('');
         }
         if ($('adminPatternList')) {
             $('adminPatternList').innerHTML = allPatterns.map(p => `
                 <div class="admin-qa-item">
-                    <div class="tags"><span class="tag tag-sub">${escapeHtml(p.subject)}</span><span class="tag tag-green">${escapeHtml(p.semester)}</span><span class="tag tag-high">${escapeHtml(p.total_marks)}</span></div>
+                    <div class="tags"><span class="tag tag-uni">${escapeHtml(getItemUniversity(p))}</span><span class="tag tag-sub">${escapeHtml(p.subject)}</span><span class="tag tag-green">${escapeHtml(p.semester)}</span><span class="tag tag-high">${escapeHtml(p.total_marks)}</span></div>
                     <div class="a-preview">${escapeHtml(p.pattern_details)}</div>
                     <button class="btn btn-sm btn-danger pat-del-btn" data-id="${p.id}">Delete</button>
                 </div>`).join('');
@@ -3129,6 +3387,7 @@ function initAdminPage() {
         try {
             const res = await safeAdminCall('save_countdown', {
                 title: $('cdTitle')?.value || '',
+                university: $('cdUni')?.value || 'All Universities',
                 stream: $('cdStream')?.value || 'All Streams',
                 semester: $('cdSemester')?.value || 'All Semesters',
                 exam_date: new Date(raw).toISOString()
@@ -3151,6 +3410,7 @@ function initAdminPage() {
         e.preventDefault();
         try {
             const res = await safeAdminCall('save_pattern', {
+                university: $('patUni')?.value || 'CU',
                 stream: $('patStream')?.value || 'B.A.',
                 subject: $('patSubject')?.value || '',
                 semester: $('patSemester')?.value || 'Sem 1',
@@ -3176,6 +3436,7 @@ function initAdminPage() {
         e.preventDefault();
         try {
             const res = await safeAdminCall('save_department', {
+                university: $('deptUni')?.value || 'CU',
                 stream: $('deptStream')?.value || 'B.A.',
                 name: $('deptName')?.value || '',
                 icon: $('deptIcon')?.value || '📚'
@@ -3236,6 +3497,22 @@ function initAdminPage() {
             if ($('analyticsTopPacks')) {
                 const packs = a.top_suggestions || [];
                 $('analyticsTopPacks').innerHTML = packs.length ? packs.map((p, i) => `<div class="admin-qa-item" style="display:flex; justify-content:space-between;"><span>#${i + 1} ${escapeHtml(p.title)}</span><span class="tag tag-high">${p.download_count} DLs</span></div>`).join('') : '<p style="color:var(--muted);">No packs yet.</p>';
+            }
+            if ($('analyticsUniList')) {
+                const uniRows = ['CU', 'VU', 'NSOU'].map(u => {
+                    const qCount = allItems.filter(x => getItemUniversity(x) === u).length;
+                    const sCount = allSuggestions.filter(x => getItemUniversity(x) === u).length;
+                    const mCount = allMcqs.filter(x => getItemUniversity(x) === u).length;
+                    const dls = allSuggestions
+                        .filter(x => getItemUniversity(x) === u)
+                        .reduce((sum, s) => sum + (s.download_count || 0), 0);
+                    return `
+                    <div class="admin-qa-item" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div><span class="tag tag-uni">${u}</span> <strong>${qCount} Q&As • ${sCount} PDFs • ${mCount} MCQs</strong></div>
+                        <span class="tag tag-green">${dls} DLs</span>
+                    </div>`;
+                });
+                $('analyticsUniList').innerHTML = uniRows.join('');
             }
             if ($('analyticsEmptyDepts')) {
                 const empties = a.empty_departments || [];
