@@ -42,8 +42,7 @@ function withDefaultMeta(rows, { includeStudyMode = false, defaultUni = 'CU', al
             university: inferRowUniversity(row, defaultUni, allowAllUni)
         };
         if (includeStudyMode) {
-            const cleanMode = normalizeStudyMode(row?.study_mode);
-            next.study_mode = cleanMode || 'Exam';
+            next.study_mode = normalizeStudyMode(row?.study_mode) || 'Exam';
         }
         return next;
     });
@@ -68,7 +67,7 @@ async function fetchSuggestionsWithMeta(db) {
         .in('id', ids);
 
     if (metaErr || !Array.isArray(metaRows)) {
-        return { data: withDefaultMeta(baseList, { includeStudyMode: true }), error: rpcRes.error };
+        return { data: withDefaultMeta(baseList, { includeStudyMode: true }), error: null };
     }
 
     const metaMap = new Map(metaRows.map(r => [r.id, r]));
@@ -85,24 +84,28 @@ async function fetchSuggestionsWithMeta(db) {
 }
 
 async function syncRequestUniversity(db, result, payload, university) {
-    const reqId = result?.id || result?.request_id || null;
-    if (reqId) {
-        await db.from('student_requests').update({ university }).eq('id', reqId);
-        return;
-    }
+    try {
+        const reqId = result?.id || result?.request_id || null;
+        if (reqId) {
+            await db.from('student_requests').update({ university }).eq('id', reqId);
+            return;
+        }
 
-    const subject = String(payload.subject || '').trim();
-    const topicDetails = String(payload.topic_details || '').trim();
-    if (!subject && !topicDetails) return;
+        const subject = String(payload.subject || '').trim();
+        const topicDetails = String(payload.topic_details || '').trim();
+        if (!subject && !topicDetails) return;
 
-    let query = db.from('student_requests').select('id');
-    if (subject) query = query.eq('subject', subject);
-    if (topicDetails) query = query.eq('topic_details', topicDetails);
+        let query = db.from('student_requests').select('id');
+        if (subject) query = query.eq('subject', subject);
+        if (topicDetails) query = query.eq('topic_details', topicDetails);
 
-    const { data: rows } = await query.order('created_at', { ascending: false }).limit(1);
-    const matchedId = Array.isArray(rows) ? rows[0]?.id : null;
-    if (matchedId) {
-        await db.from('student_requests').update({ university }).eq('id', matchedId);
+        const { data: rows } = await query.order('created_at', { ascending: false }).limit(1);
+        const matchedId = Array.isArray(rows) ? rows[0]?.id : null;
+        if (matchedId) {
+            await db.from('student_requests').update({ university }).eq('id', matchedId);
+        }
+    } catch {
+        // Ignore if university column is not yet migrated
     }
 }
 
@@ -122,14 +125,14 @@ module.exports = async function handler(req, res) {
                 await Promise.all([
                     db.from('questions').select('*').eq('is_published', true).order('is_important', { ascending: false }).order('created_at', { ascending: false }),
                     fetchSuggestionsWithMeta(db),
-                    db.from('departments').select('*').order('university').order('stream').order('name'),
+                    db.from('departments').select('*').order('stream').order('name'),
                     db.from('notices').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(1),
                     db.from('site_settings').select('*'),
                     db.from('exam_countdowns').select('*').eq('is_active', true).order('exam_date', { ascending: true }),
-                    db.from('exam_patterns').select('*').order('university').order('stream').order('subject'),
+                    db.from('exam_patterns').select('*').order('stream').order('subject'),
                     db.from('mcqs').select('*').eq('is_published', true).order('created_at', { ascending: false }),
                     db.from('cheatsheets').select('*').eq('is_published', true).order('created_at', { ascending: false }),
-                    db.from('syllabus_units').select('*').order('university').order('stream').order('unit_number', { ascending: true }),
+                    db.from('syllabus_units').select('*').order('stream').order('unit_number', { ascending: true }),
                     db.from('polls').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(1),
                     db.from('writing_guides').select('*').eq('is_published', true).order('display_order', { ascending: true }),
                     db.from('quick_links').select('*').order('display_order', { ascending: true })
@@ -158,12 +161,23 @@ module.exports = async function handler(req, res) {
 
             let questions = withDefaultMeta(qRes.data || [], { includeStudyMode: true });
             let suggestions = withDefaultMeta(sRes.data || [], { includeStudyMode: true });
-            let departments = withDefaultMeta(dRes.data || []);
+            let departments = withDefaultMeta(dRes.data || []).sort((a, b) =>
+                a.university.localeCompare(b.university) ||
+                String(a.stream || '').localeCompare(String(b.stream || '')) ||
+                String(a.name || '').localeCompare(String(b.name || ''))
+            );
             let countdowns = withDefaultMeta(cdRes.data || [], { defaultUni: 'All Universities', allowAllUni: true });
-            let patterns = withDefaultMeta(patRes.data || []);
+            let patterns = withDefaultMeta(patRes.data || []).sort((a, b) =>
+                a.university.localeCompare(b.university) ||
+                String(a.subject || '').localeCompare(String(b.subject || ''))
+            );
             let mcqs = withDefaultMeta(mcqRes.data || []);
             let cheatsheets = withDefaultMeta(chRes.data || []);
-            let syllabus = withDefaultMeta(sylRes.data || []);
+            let syllabus = withDefaultMeta(sylRes.data || []).sort((a, b) =>
+                a.university.localeCompare(b.university) ||
+                String(a.subject || '').localeCompare(String(b.subject || '')) ||
+                (a.unit_number || 1) - (b.unit_number || 1)
+            );
 
             if (uniFilter) {
                 questions = questions.filter(x => x.university === uniFilter);
