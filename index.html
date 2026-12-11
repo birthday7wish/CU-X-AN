@@ -468,6 +468,7 @@
             display: inline-flex; align-items: center; gap: 4px;
             font-size: 0.72rem; font-weight: 700;
         }
+        .badge-uni { background: var(--gold-soft); color: var(--gold-text); font-family: 'JetBrains Mono', monospace; font-weight: 800; }
         .badge-stream { background: var(--cyan-soft); color: var(--cyan); }
         .badge-subject { background: var(--primary-soft); color: var(--primary); }
         .badge-chapter { background: var(--glass-soft); color: var(--text-soft); }
@@ -704,28 +705,34 @@
         .trending-title { font-size: 0.87rem; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 6px; }
         .trending-foot { font-size: 0.73rem; color: var(--emerald); font-family: 'JetBrains Mono', monospace; font-weight: 700; }
 
-        /* Stream Pills & Department Cards */
-        .stream-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-        .stream-pill {
+        /* University + Stream Pills & Department Cards */
+        .pill-group-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .pill-group-label {
+            font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
+            text-transform: uppercase; color: var(--muted); min-width: 78px;
+        }
+        .stream-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .stream-pill, .uni-pill {
             padding: 7px 14px; border-radius: 999px; border: none;
             background: var(--glass-soft); color: var(--text-soft);
             font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
             transition: background-color 0.18s, color 0.18s, transform 0.16s;
         }
-        .stream-pill:hover { background: var(--glass-hover); color: var(--text); }
+        .stream-pill:hover, .uni-pill:hover { background: var(--glass-hover); color: var(--text); }
         .stream-pill.active { background: var(--primary-grad); color: #ffffff; box-shadow: 0 5px 16px rgba(37, 99, 235, 0.34); }
+        .uni-pill.active { background: linear-gradient(135deg, #f59e0b 0%, #eab308 100%); color: #09132c; box-shadow: 0 5px 16px rgba(245, 158, 11, 0.35); }
 
-        .dept-grid-home { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
-        .dept-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+        .dept-grid-home { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; margin-top: 12px; }
+        .dept-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; margin-top: 8px; }
         .dept-card {
             background: var(--glass-soft); border: none; border-radius: 15px;
             padding: 12px 14px; cursor: pointer; text-align: left; color: var(--text); font-family: inherit;
-            transition: transform 0.18s, background-color 0.18s; min-width: 150px;
+            transition: transform 0.18s, background-color 0.18s; min-width: 156px;
         }
         .dept-card:hover { transform: translateY(-2px); background: var(--glass-hover); }
         .dept-card.active { background: var(--primary-grad); color: #ffffff; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.34); }
         .dept-card.active .dept-stream-mini, .dept-card.active .dept-meta { color: rgba(255, 255, 255, 0.85); }
-        .dept-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+        .dept-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
         .dept-icon { font-size: 1.2rem; }
         .dept-stream-mini { font-size: 0.65rem; font-weight: 800; color: var(--cyan); text-transform: uppercase; }
         [data-theme="light"] .dept-stream-mini { color: var(--primary); }
@@ -1210,7 +1217,7 @@
         <div class="print-banner">
             <h1>PorashonaX</h1>
             <div class="print-tag">Not Official, Just Essential</div>
-            <p id="printMeta">CU • VU • NSOU • Curated Exam Suggestion &amp; Q&amp;A Sheet</p>
+            <p id="printMeta">CU • VU • NSOU • B.A. • B.Sc. • B.Com. • Curated Exam Suggestion &amp; Q&amp;A Sheet</p>
         </div>
 
         <!-- ==========================================================
@@ -1218,10 +1225,10 @@
              ========================================================== -->
         <section id="page-home" class="page-view">
             <div class="hero-front">
-                <div class="hero-pill">Calcutta University (CU) • Vidyasagar University (VU) • NSOU • CCF &amp; CBCS</div>
+                <div class="hero-pill">CU • VU • NSOU &nbsp;|&nbsp; B.A. • B.Sc. • B.Com. • CCF &amp; CBCS</div>
                 <h1>Crack Every Exam with <span>PorashonaX</span></h1>
                 <div class="hero-tagline">Not Official, Just Essential</div>
-                <p>Select your university or department below to open verified Bangla &amp; English Q&amp;As, NSOU Assignment &amp; PCP notes, downloadable Suggestion PDFs, MCQ drills, and SGPA tools.</p>
+                <p>Select your university (CU, VU, or NSOU) and stream (B.A., B.Sc., B.Com.) below to open verified Bangla &amp; English Q&amp;As, NSOU Assignment &amp; PCP notes, Suggestion PDFs, MCQ drills, and SGPA tools.</p>
 
                 <div class="hero-cta-row">
                     <button class="btn btn-lg btn-primary" data-nav="qa">
@@ -1262,7 +1269,7 @@
                     </div>
                     <div>
                         <h3>Important Q&amp;A Vault</h3>
-                        <p>Active-recall answers for CU, VU &amp; NSOU with word counts, PYQ Repeat-Meter, Audio Read-Aloud &amp; PDF export.</p>
+                        <p>Active-recall answers for CU, VU &amp; NSOU across B.A., B.Sc. &amp; B.Com. with word counts, PYQ Repeat-Meter &amp; PDF export.</p>
                     </div>
                     <span class="hub-enter">Open Vault →</span>
                 </button>
@@ -1274,7 +1281,7 @@
                     </div>
                     <div>
                         <h3>Suggestion &amp; Assignment PDFs</h3>
-                        <p>Subject-wise last-minute suggestions, NSOU Assignment &amp; PCP notes, PYQs &amp; channel-exclusive packs.</p>
+                        <p>Last-minute suggestions, NSOU Assignment &amp; PCP notes, PYQs &amp; channel-exclusive packs by university &amp; stream.</p>
                     </div>
                     <span class="hub-enter">Download PDFs →</span>
                 </button>
@@ -1286,7 +1293,7 @@
                     </div>
                     <div>
                         <h3>MCQ Practice Arena</h3>
-                        <p>Timed 4-option quizzes built for CVAC (ENVS, Constitutional Values), AEC &amp; Core papers.</p>
+                        <p>Timed 4-option quizzes built for CVAC (ENVS, Constitutional Values), AEC &amp; Core papers across CU, VU &amp; NSOU.</p>
                     </div>
                     <span class="hub-enter">Start Quiz →</span>
                 </button>
@@ -1328,21 +1335,30 @@
                 </button>
             </div>
 
-            <!-- Browse by University / Department -->
+            <!-- Browse by University + Stream + Department -->
             <div class="elevated-panel" style="margin-bottom: 20px;">
                 <div class="section-heading" style="margin-top:0;">
                     <h2>Browse by University &amp; Department</h2>
-                    <span>Select a university or subject to open Q&amp;As</span>
+                    <span>Combine University + Stream to open Q&amp;As</span>
                 </div>
-                <div class="stream-pills" id="homeStreamPills">
-                    <button class="stream-pill active" data-stream="">All</button>
-                    <button class="stream-pill" data-stream="CU Specialized">CU Specialized</button>
-                    <button class="stream-pill" data-stream="VU">VU</button>
-                    <button class="stream-pill" data-stream="NSOU">NSOU</button>
-                    <button class="stream-pill" data-stream="B.A.">B.A.</button>
-                    <button class="stream-pill" data-stream="B.Sc.">B.Sc.</button>
-                    <button class="stream-pill" data-stream="B.Com.">B.Com.</button>
-                    <button class="stream-pill" data-stream="Common Papers">Common Papers</button>
+                <div class="pill-group-row">
+                    <span class="pill-group-label">University</span>
+                    <div class="stream-pills" id="homeUniPills">
+                        <button class="uni-pill active" data-uni="">All Universities</button>
+                        <button class="uni-pill" data-uni="CU">Calcutta Univ. (CU)</button>
+                        <button class="uni-pill" data-uni="VU">Vidyasagar Univ. (VU)</button>
+                        <button class="uni-pill" data-uni="NSOU">Netaji Subhas Open (NSOU)</button>
+                    </div>
+                </div>
+                <div class="pill-group-row">
+                    <span class="pill-group-label">Stream</span>
+                    <div class="stream-pills" id="homeStreamPills">
+                        <button class="stream-pill active" data-stream="">All Streams</button>
+                        <button class="stream-pill" data-stream="B.A.">B.A.</button>
+                        <button class="stream-pill" data-stream="B.Sc.">B.Sc.</button>
+                        <button class="stream-pill" data-stream="B.Com.">B.Com.</button>
+                        <button class="stream-pill" data-stream="Common Papers">Common Papers</button>
+                    </div>
                 </div>
                 <div id="homeDeptGrid" class="dept-grid-home">
                     <div class="empty-state" style="grid-column:1/-1; padding:24px;">Loading departments...</div>
@@ -1394,7 +1410,7 @@
                     </button>
                     <div>
                         <div class="page-heading">Important Q&amp;A Vault</div>
-                        <span class="page-sub">Filter by University (CU / VU / NSOU), Department, Term, Mode &amp; Medium</span>
+                        <span class="page-sub">Filter by University (CU / VU / NSOU), Stream (B.A. / B.Sc. / B.Com.), Term &amp; Mode</span>
                     </div>
                 </div>
                 <div class="toggle-group">
@@ -1406,6 +1422,7 @@
                         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                         Mock Exam
                     </button>
+                    <button class="btn btn-sm" id="copyStudySheetBtn" title="Copy filtered Q&As as study sheet">Copy Sheet</button>
                     <button class="btn btn-sm btn-gold" id="printPdfBtn" title="Export PDF">
                         <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                         PDF
@@ -1420,6 +1437,7 @@
                 <strong style="font-size:0.84rem; color:var(--emerald);" id="progressPct">0%</strong>
                 <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
                 <span style="font-size:0.79rem; color:var(--muted);" id="progressNote">0 of 0 revised</span>
+                <span class="badge badge-uni" id="readinessBadge" title="Priority & bookmark readiness">Readiness 0%</span>
                 <button class="btn btn-sm" id="saveSetupBtn">Save Setup</button>
                 <button class="btn btn-sm" id="clearSetupBtn" style="display:none;">Clear</button>
                 <button class="icon-btn" id="shareLinkBtn" style="width:32px; height:32px;" aria-label="Share Link" title="Share Filtered Link">
@@ -1428,15 +1446,24 @@
             </div>
 
             <div class="elevated-panel" style="padding:14px 16px; margin-bottom:16px;">
-                <div class="stream-pills" id="streamPills" style="margin-bottom:10px;">
-                    <button class="stream-pill active" data-stream="">All</button>
-                    <button class="stream-pill" data-stream="CU Specialized">CU Specialized</button>
-                    <button class="stream-pill" data-stream="VU">VU</button>
-                    <button class="stream-pill" data-stream="NSOU">NSOU</button>
-                    <button class="stream-pill" data-stream="B.A.">B.A.</button>
-                    <button class="stream-pill" data-stream="B.Sc.">B.Sc.</button>
-                    <button class="stream-pill" data-stream="B.Com.">B.Com.</button>
-                    <button class="stream-pill" data-stream="Common Papers">Common Papers</button>
+                <div class="pill-group-row">
+                    <span class="pill-group-label">University</span>
+                    <div class="stream-pills" id="uniPills">
+                        <button class="uni-pill active" data-uni="">All</button>
+                        <button class="uni-pill" data-uni="CU">CU</button>
+                        <button class="uni-pill" data-uni="VU">VU</button>
+                        <button class="uni-pill" data-uni="NSOU">NSOU</button>
+                    </div>
+                </div>
+                <div class="pill-group-row">
+                    <span class="pill-group-label">Stream</span>
+                    <div class="stream-pills" id="streamPills">
+                        <button class="stream-pill active" data-stream="">All Streams</button>
+                        <button class="stream-pill" data-stream="B.A.">B.A.</button>
+                        <button class="stream-pill" data-stream="B.Sc.">B.Sc.</button>
+                        <button class="stream-pill" data-stream="B.Com.">B.Com.</button>
+                        <button class="stream-pill" data-stream="Common Papers">Common Papers</button>
+                    </div>
                 </div>
                 <div class="dept-strip" id="deptStrip"></div>
             </div>
@@ -1494,6 +1521,7 @@
                 <div class="quick-toggles">
                     <div class="toggle-group">
                         <button class="btn btn-sm" id="onlyImportantBtn">Important Only</button>
+                        <button class="btn btn-sm" id="onlyUnrevisedBtn">Unrevised Only</button>
                         <button class="btn btn-sm" id="onlyBookmarkedBtn">Bookmarks</button>
                         <button class="btn btn-sm" id="resetFiltersBtn">Reset</button>
                     </div>
@@ -1526,7 +1554,7 @@
                     </button>
                     <div>
                         <div class="page-heading">Suggestion &amp; Assignment Downloads</div>
-                        <span class="page-sub">CU, VU &amp; NSOU PDF packs, PYQ papers, PCP Notes &amp; Channel-exclusive sheets</span>
+                        <span class="page-sub">CU, VU &amp; NSOU PDF packs across B.A., B.Sc., B.Com., PYQs &amp; PCP Notes</span>
                     </div>
                 </div>
                 <button class="btn btn-sm btn-gold" id="openRequestFromSuggBtn">Request PDF</button>
@@ -1535,19 +1563,22 @@
             <div class="auto-pack-banner">
                 <div>
                     <h3 style="color:var(--gold-text); font-size:1.02rem;">Auto-Compile Important Q&amp;A PDF</h3>
-                    <p id="autoPackDesc" style="font-size:0.85rem; color:var(--muted);">Export all Important &amp; Sure-Shot Q&amp;As for your chosen Subject &amp; Semester.</p>
+                    <p id="autoPackDesc" style="font-size:0.85rem; color:var(--muted);">Export all Important &amp; Sure-Shot Q&amp;As for your chosen University, Subject &amp; Semester.</p>
                 </div>
                 <button class="btn btn-gold" id="autoExportImpPdfBtn">Export Important PDF</button>
             </div>
 
             <div class="filters-panel">
-                <div class="filter-row-search">
+                <div class="filter-row-5">
                     <input type="text" id="suggSearchInput" placeholder="Search suggestion title, subject, year..." />
-                    <select id="suggStreamFilter">
-                        <option value="">All Universities / Streams</option>
-                        <option value="CU Specialized">CU Specialized</option>
+                    <select id="suggUniFilter">
+                        <option value="">All Universities</option>
+                        <option value="CU">Calcutta University (CU)</option>
                         <option value="VU">Vidyasagar University (VU)</option>
-                        <option value="NSOU">Netaji Subhas Open University (NSOU)</option>
+                        <option value="NSOU">Netaji Subhas Open (NSOU)</option>
+                    </select>
+                    <select id="suggStreamFilter">
+                        <option value="">All Streams</option>
                         <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
                         <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                     </select>
@@ -1619,21 +1650,25 @@
                     </button>
                     <div>
                         <div class="page-heading">MCQ Practice Arena</div>
-                        <span class="page-sub">Timed 4-option drills for CVAC, AEC &amp; Department papers</span>
+                        <span class="page-sub">Timed 4-option drills for CU, VU &amp; NSOU across B.A., B.Sc., B.Com. &amp; CVAC</span>
                     </div>
                 </div>
                 <span id="mcqTimerBadge" class="mock-timer hidden">10:00</span>
             </div>
 
             <div id="mcqSetupBox" class="elevated-panel">
-                <div class="filter-row" style="margin-bottom:14px;">
-                    <select id="mcqStreamFilter">
-                        <option value="">All Universities / Streams</option>
-                        <option value="CU Specialized">CU Specialized</option>
+                <div class="filter-row-5" style="margin-bottom:14px;">
+                    <select id="mcqUniFilter">
+                        <option value="">All Universities</option>
+                        <option value="CU">Calcutta University (CU)</option>
                         <option value="VU">Vidyasagar University (VU)</option>
-                        <option value="NSOU">Netaji Subhas Open University (NSOU)</option>
+                        <option value="NSOU">Netaji Subhas Open (NSOU)</option>
+                    </select>
+                    <select id="mcqStreamFilter">
+                        <option value="">All Streams</option>
+                        <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
+                        <option value="B.Com.">B.Com.</option>
                         <option value="Common Papers">Common Papers (CVAC/AEC)</option>
-                        <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option><option value="B.Com.">B.Com.</option>
                     </select>
                     <select id="mcqSubjectFilter"><option value="">All Subjects</option></select>
                     <select id="mcqSemesterFilter">
@@ -1724,13 +1759,16 @@
             </div>
 
             <div class="filters-panel">
-                <div class="filter-row">
+                <div class="filter-row-5">
                     <input type="text" id="cheatSearchInput" placeholder="Search cheat-sheet title..." />
-                    <select id="cheatStreamFilter">
-                        <option value="">All Universities / Streams</option>
-                        <option value="CU Specialized">CU Specialized</option>
+                    <select id="cheatUniFilter">
+                        <option value="">All Universities</option>
+                        <option value="CU">Calcutta University (CU)</option>
                         <option value="VU">Vidyasagar University (VU)</option>
-                        <option value="NSOU">Netaji Subhas Open University (NSOU)</option>
+                        <option value="NSOU">Netaji Subhas Open (NSOU)</option>
+                    </select>
+                    <select id="cheatStreamFilter">
+                        <option value="">All Streams</option>
                         <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
                         <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                     </select>
@@ -1836,12 +1874,15 @@
                     <h2>Unit-Wise Syllabus Tracker</h2>
                     <span id="syllabusPctBadge" class="badge badge-paper">0% Completed</span>
                 </div>
-                <div class="filter-row" style="margin-bottom:16px;">
-                    <select id="sylStreamFilter">
-                        <option value="">All Universities / Streams</option>
-                        <option value="CU Specialized">CU Specialized</option>
+                <div class="filter-row-5" style="margin-bottom:16px;">
+                    <select id="sylUniFilter">
+                        <option value="">All Universities</option>
+                        <option value="CU">Calcutta University (CU)</option>
                         <option value="VU">Vidyasagar University (VU)</option>
-                        <option value="NSOU">Netaji Subhas Open University (NSOU)</option>
+                        <option value="NSOU">Netaji Subhas Open (NSOU)</option>
+                    </select>
+                    <select id="sylStreamFilter">
+                        <option value="">All Streams</option>
                         <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
                         <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
                     </select>
@@ -2072,18 +2113,25 @@
                             </select>
                         </div>
                         <div class="field">
-                            <label for="reqStream">University / Stream</label>
-                            <select id="reqStream">
-                                <option value="CU Specialized">CU Specialized</option>
+                            <label for="reqUni">University</label>
+                            <select id="reqUni">
+                                <option value="CU">Calcutta University (CU)</option>
                                 <option value="VU">Vidyasagar University (VU)</option>
-                                <option value="NSOU">Netaji Subhas Open University (NSOU)</option>
-                                <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
-                                <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
+                                <option value="NSOU">Netaji Subhas Open (NSOU)</option>
                             </select>
                         </div>
                     </div>
                     <div class="form-grid-2">
+                        <div class="field">
+                            <label for="reqStream">Stream</label>
+                            <select id="reqStream">
+                                <option value="B.A.">B.A.</option><option value="B.Sc.">B.Sc.</option>
+                                <option value="B.Com.">B.Com.</option><option value="Common Papers">Common Papers</option>
+                            </select>
+                        </div>
                         <div class="field"><label for="reqSubject">Subject *</label><input type="text" id="reqSubject" required placeholder="e.g., History / ENVS / BDP" /></div>
+                    </div>
+                    <div class="form-grid-2">
                         <div class="field">
                             <label for="reqSemester">Semester / Part</label>
                             <select id="reqSemester">
@@ -2095,19 +2143,17 @@
                                 <option value="Part 3">Part 3 (NSOU)</option>
                             </select>
                         </div>
-                    </div>
-                    <div class="form-grid-2">
                         <div class="field"><label for="reqPaperType">Paper Type</label><input type="text" id="reqPaperType" placeholder="DSCC / Minor / CVAC / Assignment" /></div>
-                        <div class="field">
-                            <label for="reqMedium">Medium</label>
-                            <select id="reqMedium">
-                                <option value="Bengali">বাংলা (Bengali)</option>
-                                <option value="English">English</option>
-                                <option value="Bilingual">Bilingual</option>
-                            </select>
-                        </div>
                     </div>
-                    <div class="field"><label for="reqDetails">Details *</label><textarea id="reqDetails" required rows="3" placeholder="Mention university, chapter, paper code, or broken PDF details..."></textarea></div>
+                    <div class="field">
+                        <label for="reqMedium">Medium</label>
+                        <select id="reqMedium">
+                            <option value="Bengali">বাংলা (Bengali)</option>
+                            <option value="English">English</option>
+                            <option value="Bilingual">Bilingual</option>
+                        </select>
+                    </div>
+                    <div class="field"><label for="reqDetails">Details *</label><textarea id="reqDetails" required rows="3" placeholder="Mention university, stream, chapter, paper code, or broken PDF details..."></textarea></div>
                     <button type="submit" class="btn btn-primary" id="reqSubmitBtn" style="width:100%; padding:11px;">Send Request</button>
                 </form>
             </div>
@@ -2153,7 +2199,6 @@
             <button class="btn btn-sm btn-gold" id="footerSupportBtn">Support Us</button>
             <button class="btn btn-sm" id="footerRequestBtn">Request / Report</button>
             <a id="waFooterBtn" href="https://whatsapp.com/channel/0029VbE4UNf6RGJAqv48qm12" target="_blank" rel="noopener noreferrer" class="icon-btn wa-icon" style="width:36px; height:36px;" aria-label="Official Channel" title="Join Official Channel">
-                
                 <svg class="ico ico-sm ico-fill" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>
             </a>
         </div>
